@@ -18,6 +18,10 @@ from pathlib import Path
 
 import pcbnew
 
+import placer
+from placer import Frame, Occupancy, set_side
+from schlib import block_end
+
 ROOT = Path(__file__).resolve().parent.parent
 ORIGIN_X, ORIGIN_Y = 100.0, 50.0          # KiCad 上での基板の左上の角 [mm]
 WIDTH, HEIGHT = 65.0, 56.0                # 外形。Raspberry Pi の HAT と同じ
@@ -44,19 +48,68 @@ NET_CLASSES = [
 ]
 
 
-def xy(u, v):
-    """基板座標 (mm、左下原点) → KiCad の座標。"""
-    return pcbnew.VECTOR2I(pcbnew.FromMM(ORIGIN_X + u), pcbnew.FromMM(ORIGIN_Y + HEIGHT - v))
+FRAME = Frame((ORIGIN_X, ORIGIN_Y), WIDTH, HEIGHT)
+xy = FRAME.xy
+board_xy = FRAME.board_xy
 
-
-def board_xy(point):
-    """KiCad の座標 → 基板座標 (mm)。"""
-    return (round(pcbnew.ToMM(point.x) - ORIGIN_X, 4), round(ORIGIN_Y + HEIGHT - pcbnew.ToMM(point.y), 4))
-
-
-def set_side(fp, back):
-    if fp.IsFlipped() != back:
-        fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+# 位置を決めて置く部品: 名前 → (u, v, 回転, 面)。名前が "J901.1" の形なら、そのパッドを置く位置。
+ANCHORS = {
+    "common": {
+        "J901.1": (60.9, 45.5, 270, "F"),      # メインコネクタ: 右の縁に縦置き。1 番 (12V) が上
+        "U601": (47.6, 24.0, 90, "F"),         # ADC モジュール: アナログ側の辺をメインコネクタに向ける
+        "U501": (15.4, 33.3, 0, "F"),          # ZED: RF_IN が左上
+        "J502.1": (2.1, 39.35, 180, "F"),      # SMA: 左の縁。信号パッドを ZED の RF_IN と同じ高さに
+        "J501": (14.4, 16.6, 0, "F"),          # GNSS の USB-C (垂直)
+        "U701": (49.2, 6.9, 90, "F"),          # スイッチ入力 IC
+        # 降圧 (GNSS から遠い右側)。入力コンデンサは IC の VIN/PGND の両脇、SW は右のインダクタへ。
+        "U102": (45.5, 42.9, 0, "F"),
+        "C107": (46.5, 46.05, 0, "F"),          # 100 nF: VIN2-PGND2 の直近
+        "C105": (46.5, 48.1, 0, "F"),         # 4.7 µF
+        "C106": (46.5, 39.75, 0, "F"),          # 100 nF: VIN1-PGND1 の直近
+        "C104": (46.5, 37.7, 0, "F"),         # 4.7 µF
+        "L101": (52.6, 42.9, 0, "F"),
+        "C112": (55.3, 48.2, 0, "F"),          # 出力 47 µF
+        "C113": (55.3, 37.45, 0, "F"),
+        # 入力保護 (中央寄り)。12V はメインコネクタから内層で持ってくる。
+        "F101": (39.0, 48.2, 180, "F"),
+        "D101": (39.0, 43.8, 0, "F"),
+        "Q101": (32.6, 48.3, 180, "F"),
+        "U101": (32.6, 43.7, 0, "F"),
+        "C103": (31.0, 37.6, 0, "F"),
+        "FB101": (38.6, 39.0, 0, "F"),
+        # アンテナ給電のインダクタは RF の線のすぐ脇 (SMA と ZED の間)
+        "L501": (5.5, 38.2, 90, "F"),
+        # 裏面: 小さな IC は、つながる相手の近くに場所を決めておく (受動部品はそのまわりに自動で付く)
+        "U301": (54.5, 31.6, 0, "B"),          # CAN ch1 トランシーバ (ADC モジュールの裏)
+        "U401": (54.5, 26.4, 0, "B"),          # CAN ch2
+        "U202": (55.2, 42.6, 0, "B"),          # センサ用 5V の電流制限
+        "U203": (55.2, 38.2, 0, "B"),          # 外部向け 3.3V の電流制限
+        "U201": (31.0, 27.0, 0, "B"),          # 3.3V LDO (中央)
+        "BT501": (15.0, 28.0, 0, "B"),         # GNSS のバックアップ電池 (ZED の裏)
+        "U502": (23.2, 13.0, 0, "B"),          # V_USB 用 LDO
+    },
+    "debix": {
+        "U801": (33.0, 48.6, 90, "B"),         # RTC: J1 の I2C のピンの近く (ヘッダの上なので低い部品だけ)
+        "BT801": (27.0, 6.0, 0, "F"),          # RTC の電池
+        "J3.1": (20.0, 4.0, 270, "F"),         # デバッグ UART
+    },
+    "rpi5": {},
+}
+# 足が裏面から出る長さ [mm] (はんだの盛り上がりを含む)
+PROTRUSION = [("Harwin_Gecko", 2.0), ("USB_C_Receptacle", 1.0), ("PinHeader", 1.2)]
+OVERHANG = {"J502"}                            # 基板の縁からはみ出して付く部品
+# 自動配置の相手を個別に決める: 部品 → 相手のパッド
+AUTO_TARGET = {
+    "D301": "J901.11", "D401": "J901.12",      # CAN の TVS はコネクタの直近
+    "C110": "U102.14", "R104": "U102.13",      # ブートストラップは IC の直下
+    "C114": "L101.2", "C115": "L101.2", "D102": "C104.1",
+    "C101": "U101.6", "C102": "U101.1",
+}
+AUTO_SIDE = {}                                 # 自動配置の面を個別に決める: 部品 → "F" / "B"
+EDGE = 0.4                                     # 外形から部品までの最小距離
+HOLE_KEEPOUT = 3.2                             # 取付穴の中心から、スタンドオフの頭が来る範囲
+STACK = 8.35                                   # ホストの部品面から HAT の裏面まで (docs/mechanical.md)
+BOTTOM_MAX = 4.2                               # 裏面に置ける部品の高さの上限
 
 
 def place(fp, u, v, rot=0, back=False):
@@ -65,10 +118,27 @@ def place(fp, u, v, rot=0, back=False):
     fp.SetPosition(xy(u, v))
 
 
+def strip_outline(path):
+    """基板ファイルから外形線を消す。
+
+    pcbnew の Python API で図形を Remove すると、そのあと API が型の無いオブジェクトを返す
+    ようになる (KiCad 10.0.6) ので、読み込む前にファイルの文字列から取り除く。
+    """
+    text = path.read_text()
+    out, pos = [], 0
+    while True:
+        start = min((i for i in (text.find("\n\t(gr_line", pos), text.find("\n\t(gr_arc", pos)) if i >= 0),
+                    default=-1)
+        if start < 0:
+            break
+        end = block_end(text, start + 2)
+        out.append(text[pos:start] if '(layer "Edge.Cuts")' in text[start:end] else text[pos:end])
+        pos = end
+    out.append(text[pos:])
+    path.write_text("".join(out))
+
+
 def draw_outline(board):
-    for drawing in list(board.GetDrawings()):
-        if drawing.GetLayer() == pcbnew.Edge_Cuts:
-            board.Remove(drawing)
     r, w, h = CORNER, WIDTH, HEIGHT
 
     def add(shape):
@@ -120,6 +190,84 @@ def write_rules(target):
     path.write_text(json.dumps(pro, indent=2) + "\n")
 
 
+def place_pad(board, name, u, v, rot=0, back=False):
+    """部品を、指定したパッドが (u, v) に来るように置く。"""
+    ref, number = name.rsplit(".", 1)
+    fp = board.FindFootprintByReference(ref)
+    set_side(fp, back)
+    fp.SetOrientationDegrees(rot)
+    pad = next(p for p in fp.Pads() if p.GetNumber() == number)
+    fp.SetPosition(fp.GetPosition() + xy(u, v) - pad.GetPosition())
+    return fp
+
+
+def place_all(board, target):
+    """(置いた部品の集合, 問題の一覧) を返す。"""
+    host = json.loads((ROOT / "mech" / "debix-infinity.json").read_text())["parts"] if target == "debix" else []
+    occ = Occupancy(FRAME, HOLES, HOLE_KEEPOUT, EDGE, BOTTOM_MAX, host, STACK)
+    placed = set()
+    for i, (u, v) in enumerate(HOLES, start=1):
+        place(board.FindFootprintByReference(f"H{i}"), u, v)
+        placed.add(f"H{i}")
+    place_header(board, target)
+    placed.add("J1")
+    for name, (u, v, rot, side) in {**ANCHORS["common"], **ANCHORS[target]}.items():
+        if "." in name:
+            fp = place_pad(board, name, u, v, rot, side == "B")
+        else:
+            fp = board.FindFootprintByReference(name)
+            place(fp, u, v, rot, side == "B")
+        placed.add(fp.GetReference())
+    problems, marked = [], []
+    for ref in sorted(placed - {"H1", "H2", "H3", "H4"}):
+        fp = board.FindFootprintByReference(ref)
+        u0, v0, u1, v1 = FRAME.courtyard(fp)
+        rect = (max(u0, EDGE), max(v0, EDGE), min(u1, WIDTH - EDGE), min(v1, HEIGHT - EDGE)) \
+            if ref in OVERHANG else (u0, v0, u1, v1)
+        through = placer.footprint_name(fp).startswith(placer.THROUGH)
+        for back in ((False, True) if through else (fp.IsFlipped(),)):
+            height = 0.0 if through else placer.part_height(fp)
+            if ref != "J1" and not occ.fits(rect, back, height):
+                others = [r for r, (a, b, c, d), sides in marked
+                          if back in sides and a < rect[2] and c > rect[0] and b < rect[3] and d > rect[1]]
+                problems.append(f"{ref} ({'back' if back else 'front'}) at {tuple(round(x, 1) for x in rect)}: "
+                                + (f"overlaps {others}" if others else "outside the board, on a hole, or too tall here"))
+        # 足が裏面に出る部品は、その下のホストの部品に当たらないか
+        stick_out = next((h for prefix, h in PROTRUSION if placer.footprint_name(fp).startswith(prefix)), 0.0)
+        if stick_out > occ.limit(rect):
+            problems.append(f"{ref}: pins stick out {stick_out} mm below the board, only {occ.limit(rect):.1f} mm allowed here")
+        occ.mark(rect, fp.IsFlipped(), through)
+        marked.append((ref, rect, (False, True) if through else (fp.IsFlipped(),)))
+
+    # 残りを自動で置く。相手がまだ置かれていない部品は次の周回に回す。
+    def wants_back(fp):
+        ref = fp.GetReference()
+        return AUTO_SIDE.get(ref, "F" if ref[:2] in ("JP", "TP") else "B") == "B"
+
+    # IC やダイオードを先に置き、そのあとコンデンサ、抵抗の順に寄せる
+    def order(fp):
+        ref = fp.GetReference()
+        prefix = ref.rstrip("0123456789")
+        return ({"U": 0, "Q": 0, "D": 0, "Y": 0, "BT": 1, "L": 1, "FB": 1, "F": 1, "C": 2, "R": 3}.get(prefix, 4), ref)
+
+    pending = sorted((fp for fp in board.GetFootprints() if fp.GetReference() not in placed), key=order)
+    progress = True
+    while pending and progress:
+        progress = False
+        for fp in list(pending):
+            found = placer.find_target(FRAME, board, fp, placed, AUTO_TARGET)
+            if not found:
+                continue
+            point, own_pad = found
+            first = wants_back(fp)
+            if any(placer.auto_place(FRAME, occ, fp, point, own_pad, back, radius=16.0)
+                   for back in (first, not first)):
+                placed.add(fp.GetReference())
+                pending.remove(fp)
+                progress = True
+    return placed, problems
+
+
 def park_unplaced(board, placed):
     """まだ配置を決めていない部品を、基板の外に大きさ順で並べておく。"""
     rest = [fp for fp in board.GetFootprints() if fp.GetReference() not in placed]
@@ -142,34 +290,43 @@ def park_unplaced(board, placed):
 
 def view(target):
     """部品面と裏面 (裏から見た向き) の図を PNG にする。"""
+    from PIL import Image
     pcb = ROOT / target / f"{target}-hat.kicad_pcb"
     out = ROOT / "out"
     out.mkdir(exist_ok=True)
     for side, layers, mirror in (("top", "F.Cu,F.Fab,F.CrtYd,Edge.Cuts", []),
                                  ("bottom", "B.Cu,B.Fab,B.CrtYd,Edge.Cuts", ["--mirror"])):
         pdf = out / f"{target}-board-{side}.pdf"
+        png = out / f"{target}-board-{side}.png"
         subprocess.run(["kicad-cli", "pcb", "export", "pdf", str(pcb), "-o", str(pdf), "--layers", layers,
                         "--mode-single", "--drill-shape-opt", "2", *mirror], capture_output=True, text=True)
-        subprocess.run(["pdftoppm", "-r", "200", "-png", "-singlefile", str(pdf), str(out / f"{target}-board-{side}")])
-        print(out / f"{target}-board-{side}.png")
+        subprocess.run(["pdftoppm", "-r", "500", "-png", "-singlefile", str(pdf), str(png.with_suffix(""))])
+        image = Image.open(png).convert("RGB")
+        # 図は基板の外に並べた未配置部品も含むので、基板の範囲 (と少しの余白) だけ切り出す
+        scale = 500 / 25.4
+        page_w = image.width / scale
+        left = ORIGIN_X - 12 if not mirror else page_w - (ORIGIN_X + WIDTH) - 3
+        box = (int(left * scale), int((ORIGIN_Y - 3) * scale),
+               int((left + WIDTH + 15) * scale), int((ORIGIN_Y + HEIGHT + 3) * scale))
+        image.crop(box).save(png)
+        print(png)
 
 
 def main():
     target = sys.argv[1]
     path = ROOT / target / f"{target}-hat.kicad_pcb"
+    strip_outline(path)
     board = pcbnew.LoadBoard(str(path))
     board.SetCopperLayerCount(4)
     draw_outline(board)
-    placed = set()
-    for i, (u, v) in enumerate(HOLES, start=1):
-        place(board.FindFootprintByReference(f"H{i}"), u, v)
-        placed.add(f"H{i}")
-    place_header(board, target)
-    placed.add("J1")
+    placed, problems = place_all(board, target)
     rest = park_unplaced(board, placed)
     board.Save(str(path))
     write_rules(target)
-    print(f"{target}: placed {len(placed)}, not yet placed {len(rest)}")
+    back = sum(board.FindFootprintByReference(ref).IsFlipped() for ref in placed)
+    print(f"{target}: placed {len(placed)} (front {len(placed) - back}, back {back}), not placed {len(rest)} {rest[:30]}")
+    for line in problems:
+        print("   ", line)
     if "--view" in sys.argv:
         view(target)
 
