@@ -6,6 +6,7 @@ Raspberry Pi 5 の 40 ピンヘッダ (2.54 mm ピッチ) と HAT 上の回路�
 
 出典:
 - SPI3 が GPIO5〜7 (CS は GPIO4)、SPI1 が GPIO19〜21、SPI0 が GPIO9〜11、UART0 が GPIO14/15 であること: `raspberrypi/linux` rpi-6.6.y の `rp1.dtsi` と `spi3-1cs-pi5-overlay.dts`
+- 各 SPI の MISO / MOSI / SCLK の割り当て: RP1 ペリフェラルのデータシート (機能選択表)。SPI3 の MOSI = GPIO6、MISO = GPIO5 は、SPI0・SPI1 と同じ並びからの推定
 
 ## 全ピン
 
@@ -63,7 +64,10 @@ Raspberry Pi 5 の 40 ピンヘッダ (2.54 mm ピッチ) と HAT 上の回路�
 | SPI3 | GNSS (CS = GPIO4) | SPI0 の CE1 (GPIO7) は使わない |
 | UART0 | GNSS | ジャンパで ZED の UART2 か UART1 |
 
-- CAN トランシーバの STB は MCP2518FD の XSTBY 出力で駆動する。ホストの GPIO は使わない。
+- CAN トランシーバの STB はジャンパで常時動作に固定する (DEBIX 版と同じ)。MCP2518FD の XSTBY は、Raspberry Pi のカーネルが rpi-7.0.y まで駆動しないため使わない。
+- MCP2518FD は 40 MHz の発振器 1 個を 2 個で共用する。
+- SPI0 の CE1 と SPI3 の SCLK がどちらも GPIO7 なので、`dtoverlay=spi0-1cs` を指定する。
+- RP1 の SPI は Linux ドライバ (`spi_dw`) で SPI モード 1 に対応している。
 - CAN0 INT を GPIO25 にしたのは、既存の `kmm-yocto/kas/rpi5.yml` の設定と同じにするため。
 - RTC は載せない (Pi 5 本体に RTC がある)。
 
@@ -79,6 +83,5 @@ Raspberry Pi 5 の 40 ピンヘッダ (2.54 mm ピッチ) と HAT 上の回路�
 
 ## 未確認の点
 
-- SPI3 の GPIO5・6・7 のうち、どれが MISO・MOSI・SCLK かは RP1 のデータシートで要確認 (カーネルの定義では 3 本が SPI3 であることまで確認済み)
-- HAT から Pi 5 へ給電する場合の条件 (HAT+ 仕様、ID EEPROM への給電能力の書き方、5V ピンの電流容量)
-- `mcp251xfd` オーバーレイで SPI1 に 2 個つなぐ設定
+- 5V ピン 2 本の電流定格は公式資料に記載が無い (HAT+ 仕様には 3 A と 5 A の給電クラスがあるだけ)
+- ID EEPROM の `current_supply` による給電能力の申告は、仕様書 PDF には無く、公式ツール (eeptools) とブートローダのリリースノートに基づく。実機では未確認
