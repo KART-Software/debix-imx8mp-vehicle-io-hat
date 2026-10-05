@@ -17,6 +17,7 @@ from netlist import export_netlist, read_netlist
 
 ROOT = Path(__file__).resolve().parent.parent
 SERIES_VALUES = {"0", "27", "33"}
+OPENED = {"JP2", "JP3"}          # 両側を別々に照合したいジャンパ (導通として扱わない)
 
 # ADC モジュール (パッド番号はモジュールの PcbLib のもの)
 AIN_P = {0: 5, 1: 8, 2: 9, 3: 12, 4: 14, 5: 16, 6: 1, 7: 3}
@@ -80,7 +81,9 @@ EXPECT = {
         ("CAN1 TXD", "J1.31 U301.1"), ("CAN1 RXD", "J1.33 U301.4"),
         ("CAN2 TXD", "J1.35 U401.1"), ("CAN2 RXD", "J1.37 U401.4"),
         ("RTC INT", "J1.34 U801.2"),
-        ("PPS", "J1.36 J1.38 U501.53 JP1.3"),
+        # 36・38 番は既定で閉じたジャンパ JP2・JP3 を通って PPS につながる。J4 はその J2 側 (バックライト用)
+        ("PPS", "U501.53 JP1.3 JP2.1 JP3.1"),
+        ("J2 36 番 → J4", "J1.36 J4.1 JP2.2"), ("J2 38 番 → J4", "J1.38 J4.2 JP3.2"),
         ("RTC バックアップ", "U801.6 R801.1"),
     ]),
     "rpi5": ("rpi5/rpi5-hat.kicad_sch", COMMON + [
@@ -122,7 +125,7 @@ def merged_nets(comps, pad_net):
         return n
 
     for ref, comp in comps.items():
-        closed = "Bridged" in comp["footprint"]
+        closed = "Bridged" in comp["footprint"] and ref not in OPENED
         series = ref.startswith("R") and comp["value"] in SERIES_VALUES
         if (closed or series) and (ref, "1") in pad_net and (ref, "2") in pad_net:
             parent[find(pad_net[(ref, "1")])] = find(pad_net[(ref, "2")])

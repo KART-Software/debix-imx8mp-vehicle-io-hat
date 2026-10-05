@@ -50,9 +50,9 @@ DEBIX Infinity (EMB-IMX8MP-06) の 40 ピンヘッダ J2 と HAT 上の回路の
 | 33 | CAN1_RXD | CAN ch1 トランシーバ RXD | M | 入力 |
 | 34 | GPIO5_IO03 | RTC INT | Linux | 入力 (割り込み) |
 | 35 | CAN2_TXD | CAN ch2 トランシーバ TXD | M (現 DTS は Linux) | 出力 |
-| 36 | GPIO5_IO04 | GNSS TIMEPULSE (Linux 用 PPS) | Linux | 入力 (割り込み) |
+| 36 | GPIO5_IO04 | GNSS TIMEPULSE (Linux 用 PPS)。ジャンパ JP2 で切り離せる。LVDS 液晶を使うときは J4 からバックライト ENとして取り出す | Linux | 入力 (割り込み) |
 | 37 | CAN2_RXD | CAN ch2 トランシーバ RXD | M (現 DTS は Linux) | 入力 |
-| 38 | GPIO3_IO21 | GNSS TIMEPULSE (M コア用 PPS) | M | 入力 (割り込み) |
+| 38 | GPIO3_IO21 | GNSS TIMEPULSE (M コア用 PPS)。ジャンパ JP3 で切り離せる。LVDS 液晶を使うときは J4 からバックライト PWMとして取り出す | M | 入力 (割り込み) |
 | 39 | GND | GND | | |
 | 40 | GND | GND | | |
 

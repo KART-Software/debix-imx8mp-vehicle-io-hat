@@ -805,7 +805,7 @@ def debix():
           25: "SW_INT", 27: "GPIO3_IO20",
           29: "GNSS_SPI_CS", 30: "GNSS_RESET", 32: "GNSS_EXTINT",
           31: "CAN1_TXD", 33: "CAN1_RXD", 35: "CAN2_TXD", 37: "CAN2_RXD",
-          34: "RTC_INT", 36: "GNSS_PPS", 38: "GNSS_PPS"}
+          34: "RTC_INT", 36: "J2_36", 38: "J2_38"}
     p.part("Connector_Generic:Conn_02x20_Odd_Even", "J1", "DEBIX_J2",
            "Connector_PinSocket_2.00mm:PinSocket_2x20_P2.00mm_Vertical", (70, 170), j2)
     join_power(p, "GND", ["J1.5", "J1.7"], 22)
@@ -820,6 +820,12 @@ def debix():
            "Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical", (214, 164),
            {1: "GND", 2: "LNX_TXD", 3: "LNX_RXD", 4: "GND", 5: "M7_TXD", 6: "M7_RXD"})
     join_power(p, "GND", ["J3.1", "J3.4"], 12)
+    # J2 36・38 番: 既定は GNSS の PPS (36 = Linux 用、38 = M コア用)。DEBIX の LVDS 液晶は同じ 2 本を
+    # バックライトの EN と PWM に使うので、ジャンパで PPS から切り離し、J4 から取り出せるようにしてある。
+    p.part(JUMPER2, "JP2", "PPS_36", JP2, (176, 178), {1: "GNSS_PPS", 2: "J2_36"})
+    p.part(JUMPER2, "JP3", "PPS_38", JP2, (176, 188), {1: "GNSS_PPS", 2: "J2_38"})
+    p.part("Connector_Generic:Conn_01x02", "J4", "BACKLIGHT",
+           "Connector_PinHeader_2.00mm:PinHeader_1x02_P2.00mm_Vertical", (214, 184), {1: "J2_36", 2: "J2_38"})
     mounting_holes(p)
     return p, sheets
 

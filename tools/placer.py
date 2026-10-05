@@ -17,7 +17,7 @@ PART_HEIGHT = [("C_0402", 0.55), ("C_0603", 0.9), ("C_0805", 1.35), ("C_1206", 1
                ("Texas_DRB0008A", 1.0), ("Texas_DDF0008A", 1.1), ("HTSSOP-38", 1.2), ("Texas_RJR0014A", 0.9),
                ("MicroCrystal_C7", 0.8), ("Battery_Seiko", 2.3), ("CP_Elec_6.3x7.7", 7.9), ("L_Wuerth_XHMI", 6.1),
                ("ublox_ZED", 2.6), ("ADS8688A_Module", 3.5), ("USB_C_Receptacle", 7.5), ("Harwin_Gecko", 5.0),
-               ("SMA_Samtec", 3.2), ("PinHeader_1x06", 4.0), ("TSSOP-8", 1.2), ("DFN-14", 0.9),
+               ("SMA_Samtec", 3.2), ("PinHeader_1x06", 4.0), ("PinHeader_1x02", 6.0), ("TSSOP-8", 1.2), ("DFN-14", 0.9),
                ("Oscillator_SMD_SiT", 0.8), ("TestPoint", 0.0), ("SolderJumper", 0.0), ("MountingHole", 0.0),
                ("PinSocket", 6.35)]
 # 足が基板を貫通するので両面を占有する部品
