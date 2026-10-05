@@ -102,18 +102,15 @@ def power_in(directory, fuse_value):
     s.text("12V input: fuse, TVS, reverse-polarity protection (ideal diode), input filter, 5.1 V buck", (22, 14), 2.5)
     Y = 40                                             # 電源の幹線
 
-    # 入力コネクタ、ヒューズ、TVS
-    s.part("Connector:Conn_01x02_Pin", "J101", "12V_IN",
-           "Connector_Molex:Molex_Nano-Fit_105309-xx02_1x02_P2.50mm_Vertical", (22, Y),
-           {1: "VIN_RAW", 2: "GND"}, pin=1)
-    s.place_fields("J101", reference=(-2.5, -4.8, None), value=(-2.5, -2.8, None))
-    s.wire("J101.2", (26, 42), (26, 52))
+    # 12V はメインコネクタから入る (1〜3 番)。ヒューズ、TVS
+    s.port("VIN_12V", "passive", at=(22, Y))
+    two(s, "Device:Fuse", "F101", fuse_value, "Fuse:Fuse_Littelfuse-NANO2-451_453", (36, Y),
+        "VIN_12V", "VIN_FUSED", "right")
+    s.wire((22, Y), "F101.1")
+    s.wire((26, 50), (26, 52))
     s.power("GND", (26, 52))
     s.wire((26, 50), (32, 50))
     s.flag("GND", (32, 50))
-    two(s, "Device:Fuse", "F101", fuse_value, "Fuse:Fuse_Littelfuse-NANO2-451_453", (36, Y),
-        "VIN_RAW", "VIN_FUSED", "right")
-    s.wire("J101.1", "F101.1")
     two(s, "Device:D_TVS", "D101", "SMBJ24CA", "Diode_SMD:D_SMB", (50, Y), "VIN_FUSED", "GND", "down")
     s.flag("VIN_FUSED", (56, Y))
 
@@ -203,7 +200,7 @@ def power_in(directory, fuse_value):
     cap(s, "C113", "47u 10V", (291, Y), "+5V", "GND", fp=C1210)
     cap(s, "C114", "47u 10V", (302, Y), "+5V", "GND", fp=C1210)
     cap(s, "C115", "100n", (313, Y), "+5V", "GND")
-    return s, []
+    return s, [("VIN_12V", "passive", "L", "VIN_12V")]
 
 
 # --- 3.3V LDO と、外部向け電源出力の電流制限 -----------------------------------
@@ -654,12 +651,12 @@ def rtc():
 # --- メインコネクタ (Harwin Gecko 2x25) -----------------------------------------
 
 def main_conn():
-    """ピン n (1〜25) の真下が n + 25。左端の 3 列 (6 ピン) は未使用で空けてある。"""
+    """ピン n (1〜25) の真下が n + 25。左端の 3 列 (6 ピン) は 12V 入力とその GND。"""
     s = Sheet(COMMON / "main_conn.kicad_sch", 9)
     s.text("Main connector: Harwin Gecko G125, 2x25 (pin n sits above pin n+25)", (30, 14), 2.5)
-    s.text("Pins 1-3 and 26-28 are spare (reserved, e.g. for bringing the 12 V input in through this connector)",
+    s.text("12 V input: pins 1-3 in parallel (2 A per contact), return on pins 26-28. Wire all three pairs.",
            (30, 20), 1.5)
-    pins = {1: None, 2: None, 3: None, 26: None, 27: None, 28: None,
+    pins = {1: "VIN_12V", 2: "VIN_12V", 3: "VIN_12V", 26: "GND", 27: "GND", 28: "GND",
             4: "+5V_SENS", 29: "GND", 5: "+3V3_EXT", 30: "GND",
             10: "GND", 35: "GND",                              # アナログ入力の GND 戻り (センサは共通 GND)
             11: "CAN1_H", 36: "CAN1_L", 12: "CAN2_H", 37: "CAN2_L",
@@ -674,9 +671,13 @@ def main_conn():
     assert sorted(pins) == list(range(1, 51))
     s.part("Connector_Generic:Conn_02x25_Top_Bottom", "J901", "G125-MV15005L1P",
            "Connector_Harwin:Harwin_Gecko-G125-MVX5005L1X_2x25_P1.25mm_Vertical", (116, 84), pins)
-    ports = []
+    # 12V 入力の 3 ピンは外でまとめて、ポートは 1 個にする
+    ends = [s.stub(f"J901.{number}", 4) for number in (1, 2, 3)]
+    s.wire(*ends)
+    s.port("VIN_12V", "passive", at=ends[0])
+    ports = [("VIN_12V", "passive", "L", "VIN_12V")]
     for number, name in sorted(pins.items()):
-        if name in (None, "GND"):
+        if name in (None, "GND", "VIN_12V"):
             continue
         end = s.stub(f"J901.{number}", 4)
         s.port(name, "passive", at=end, angle=180 if number <= 25 else 0)

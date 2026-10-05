@@ -48,7 +48,6 @@
 | 部品 | 発注型番 | シンボル | フットプリント | 照合 |
 |---|---|---|---|---|
 | メイン | Harwin G125-MV15005L1P | `Connector_Generic:Conn_02x25_Top_Bottom` | `Connector_Harwin:Harwin_Gecko-G125-MVX5005L1X_2x25_P1.25mm_Vertical` | 済 |
-| 12V 入力 | Molex 105309-1102 | `Connector:Conn_01x02_Pin` | `Connector_Molex:Molex_Nano-Fit_105309-xx02_1x02_P2.50mm_Vertical` | 未 (1 番ピンの向きを Molex の図面で要確認) |
 | GNSS USB | GCT USB4145-03-0230-C | `Connector:USB_C_Receptacle_USB2.0_16P` | `hat:USB_C_Receptacle_GCT_USB4145-03-xxxx-C_16P_TopMnt_Vertical` | 済 (GCT 図面 rev A2 の寸法から作成) |
 | GNSS アンテナ (基板端) | Samtec SMA-J-P-H-ST-EM1 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount` | 済 |
 | GNSS アンテナ (垂直) | Würth 60312002114503 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Wurth_60312002114503_Vertical` | 済 |
@@ -61,7 +60,6 @@
 | コネクタ | ハウジング | 端子 | 適合電線 |
 |---|---|---|---|
 | メイン (Gecko) | G125-2045096L0 | G125-0010005 (26 AWG) / G125-0020005 (28〜32 AWG) | 26〜32 AWG。1 端子 2 A (全ピン通電時) |
-| 12V 入力 (Nano-Fit) | 105307-1202 | 105300-2100 (20〜22 AWG) / 105300-1100 (24〜26 AWG) | 20〜26 AWG |
 
 Gecko の圧着には専用工具が必要 (圧着 Z125-900、ポジショナ Z125-901、抜き差し Z125-902)。ラッチの耐久は 100 回。
 
