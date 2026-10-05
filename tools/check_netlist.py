@@ -48,11 +48,13 @@ COMMON = [
     ("GNSS バックアップ", "BT501.1 U501.36"),
     ("GNSS UART2 TX", "U501.27 J901.13"),
     ("GNSS UART2 RX (外部)", "J901.38 R515.1"),
+    ("GNSS RXD2 (ホストは 1 kΩ、外部は 100 Ω 経由)", "U501.26 R515.2 R516.2"),
     ("USB D+", "J501.A6 J501.B6 U503.5 U501.40"), ("USB D-", "J501.A7 J501.B7 U503.3 U501.39"),
     ("USB VBUS", "J501.A4 J501.A9 J501.B4 J501.B9 U502.1"), ("V_USB", "U502.5 U501.38"),
 ]
 COMMON += [(f"AIN_{ch}P", f"U601.{AIN_P[ch]} J901.{1 + ch}") for ch in range(8)]
-COMMON += [(f"AIN_{ch}GND", f"U601.{AIN_GND[ch]} J901.{26 + ch}") for ch in range(8)]
+# AIN_xGND はモジュール直近で GND。メインコネクタの下段 26〜33 も GND (センサの戻り)
+COMMON += [("GND", " ".join(f"U601.{AIN_GND[ch]} J901.{26 + ch}" for ch in range(8)))]
 COMMON += [(f"SW{i}", f"U701.{TIC_IN[i]} J901.{SW_PIN[i]}") for i in range(len(SW_PIN))]
 
 EXPECT = {
@@ -64,7 +66,7 @@ EXPECT = {
         ("3V3", "U801.7"),
         ("Linux コンソール RX", "J1.9 J3.3"), ("Linux コンソール TX", "J1.11 J3.2"),
         ("ONOFF", "J1.10 J901.39"), ("SYS_nRST", "J1.12 J901.15"),
-        ("GNSS UART2 TX", "J1.13"), ("UART3 TX → GNSS RXD2", "J1.15 U501.26"),
+        ("GNSS UART2 TX", "J1.13"), ("UART3 TX → R516 (1 kΩ)", "J1.15 R516.1"),
         ("ADC CS", "J1.14 U601.23"), ("ADC・SW MOSI", "J1.16"),
         ("ADC・SW MISO", "J1.18"), ("ADC・SW SCLK", "J1.20"),
         ("M7 コンソール RX", "J1.17 J3.6"), ("M7 コンソール TX", "J1.19 J3.5"),
@@ -91,7 +93,7 @@ EXPECT = {
         ("余り GPIO12", "J1.32 J901.15"), ("余り GPIO16", "J1.36 J901.40"),
         ("GNSS CS", "J1.7 U501.44"), ("SPI3 SCLK", "J1.26 U501.45"),
         ("SPI3 MISO", "J1.29 U501.42"), ("SPI3 MOSI", "J1.31 U501.43"),
-        ("UART0 TX → GNSS RXD2", "J1.8 U501.26"), ("GNSS UART2 TX", "J1.10"),
+        ("UART0 TX → R516 (1 kΩ)", "J1.8 R516.1"), ("GNSS UART2 TX", "J1.10"),
         ("GNSS RESET", "J1.13 U501.49"), ("GNSS EXTINT", "J1.15 U501.51"), ("PPS", "J1.16 U501.53"),
         ("CAN0 CS", "J1.12 U1001.13"), ("CAN1 CS", "J1.11 U1002.13"),
         ("CAN0 INT", "J1.22 U1001.4"), ("CAN1 INT", "J1.18 U1002.4"),

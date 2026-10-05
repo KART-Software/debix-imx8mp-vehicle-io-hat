@@ -410,13 +410,16 @@ def gnss():
     s.part(JUMPER3, "JP502", "UART_RX", JP3, (60, 102), {1: "UART2_TXD", 2: "UART_RX", 3: "ZED_P42"})
     s.wire("JP502.2", (60, 108), (30, 108))
     s.port("UART_RX", "output", at=(30, 108))
-    s.part(JUMPER3, "JP503", "UART_TX", JP3, (60, 118), {1: "ZED_RXD2", 2: "UART_TX", 3: "ZED_P43"})
+    s.part(JUMPER3, "JP503", "UART_TX", JP3, (60, 118), {1: "_HOST_RXD2", 2: "UART_TX", 3: "ZED_P43"})
     s.wire("JP503.2", (60, 124), (30, 124))
     s.port("UART_TX", "input", at=(30, 124))
-    # 外部機器側の RXD。ホストの TX とぶつかっても壊れないように 1 kΩ を通す。
+    # ZED の RXD2 にはホストの TX と外部機器 (メインコネクタ) の両方が来る。ホスト側を 1 kΩ、
+    # 外部側を 100 Ω にして、両方が駆動したときは外部機器が勝つようにする。
+    res(s, "R516", "1k", (52, 118), "_HOST_RXD2", "ZED_RXD2", "left")
+    s.wire("JP503.1", "R516.1")
     s.wire((30, 132), (44, 132))
     s.port("UART2_RXD", "input", at=(30, 132))
-    res(s, "R515", "1k", (44, 132), "UART2_RXD", "ZED_RXD2", "right")
+    res(s, "R515", "100", (44, 132), "UART2_RXD", "ZED_RXD2", "right")
     s.wire((30, 138), (38, 138))
     s.label((38, 138), "UART2_TXD")
     s.port("UART2_TXD", "output", at=(30, 138))
@@ -470,15 +473,17 @@ def gnss():
 def adc():
     s = Sheet(COMMON / "adc.kicad_sch", 6)
     s.text("ADC: ADS8688A castellated module (pin names follow the physical module)", (30, 14), 2.5)
+    s.text("AIN_xGND (the sense returns) are tied to GND right at the module: all sensors share the common ground",
+           (30, 20), 1.5)
     nets = {31: "+5V", 32: "+5V", 17: "+3V3", 18: "+3V3",
             19: "GND", 20: "GND", 28: "GND", 29: "GND", 30: "GND", 33: "GND", 34: "GND", 35: "GND", 36: "GND",
             23: "ADC_CS", 24: "SPI_SCLK", 26: "SPI_MOSI", 22: "SPI_MISO",
             25: "_RST", 27: "_DAISY", 21: "_ALARM"}
-    analog = {5: "AIN_0P", 6: "AIN_0GND", 8: "AIN_1P", 7: "AIN_1GND", 9: "AIN_2P", 10: "AIN_2GND",
-              12: "AIN_3P", 11: "AIN_3GND", 14: "AIN_4P", 13: "AIN_4GND", 16: "AIN_5P", 15: "AIN_5GND",
-              1: "AIN_6P", 2: "AIN_6GND", 3: "AIN_7P", 4: "AIN_7GND"}
-    s.part("hat_modules:ADS8688A_Module", "U601", "ADS8688A_Module", "hat:ADS8688A_Module", (120, 86),
-           {**nets, **analog})
+    ain_p = {0: 5, 1: 8, 2: 9, 3: 12, 4: 14, 5: 16, 6: 1, 7: 3}         # チャネル → AIN_xP のピン
+    ain_gnd = {0: 6, 1: 7, 2: 10, 3: 11, 4: 13, 5: 15, 6: 2, 7: 4}      # チャネル → AIN_xGND のピン
+    nets.update({pin: f"AIN_{ch}P" for ch, pin in ain_p.items()})
+    nets.update({pin: "GND" for pin in ain_gnd.values()})
+    s.part("hat_modules:ADS8688A_Module", "U601", "ADS8688A_Module", "hat:ADS8688A_Module", (120, 86), nets)
     s.place_fields("U601", reference=(17.0, 33.0, "left"), value=(17.0, 35.1, "left"))
 
     # 電源
@@ -513,13 +518,17 @@ def adc():
     testpoint(s, "TP601", "ALARM", (138, 100), "_ALARM")
     s.place_fields("TP601", reference=(2.0, 1.4, "left"), value=(2.0, 3.4, "left"))
 
-    # アナログ入力はメインコネクタへ直結 (入力フィルタと保護はモジュール側にある)
+    # アナログ入力。AIN_xP はメインコネクタへ直結 (入力フィルタと保護はモジュール側にある)。
+    # AIN_xGND はモジュールを出たところで GND に落とす (センサは共通 GND)。
     ports = [("ADC_CS", "input", "L", "ADC_CS"), ("SPI_SCLK", "input", "L", "MSPI_SCLK"),
              ("SPI_MOSI", "input", "L", "MSPI_MOSI"), ("SPI_MISO", "output", "L", "MSPI_MISO")]
-    for pin, name in sorted(analog.items(), key=lambda kv: (int(kv[1][4]), kv[1][5:] != "P")):
-        end = s.stub(f"U601.{pin}", 4)
-        s.port(name, "passive", at=end)
-        ports.append((name, "passive", "R", name))
+    for ch in range(8):
+        s.port(f"AIN_{ch}P", "passive", at=s.stub(f"U601.{ain_p[ch]}", 4))
+        ports.append((f"AIN_{ch}P", "passive", "R", f"AIN_{ch}P"))
+        s.wire(f"U601.{ain_gnd[ch]}", s.pin(f"U601.{ain_gnd[ch]}").at_x(90))
+    bottom = s.pin(f"U601.{ain_gnd[7]}").at_x(90).down(4)
+    s.wire(s.pin(f"U601.{ain_gnd[0]}").at_x(90), bottom)
+    s.power("GND", bottom)
     return s, ports
 
 
@@ -645,13 +654,13 @@ def rtc():
 # --- メインコネクタ (Harwin Gecko 2x25) -----------------------------------------
 
 def main_conn():
-    """ピン n (1〜25) の真下が n + 25。アナログは P を上段、GND センスを下段の同じ列に置く。"""
+    """ピン n (1〜25) の真下が n + 25。アナログ入力は上段、その真下を GND にする。"""
     s = Sheet(COMMON / "main_conn.kicad_sch", 9)
     s.text("Main connector: Harwin Gecko G125, 2x25 (pin n sits above pin n+25)", (30, 14), 2.5)
     pins = {}
     for ch in range(8):
         pins[1 + ch] = f"AIN_{ch}P"
-        pins[26 + ch] = f"AIN_{ch}GND"
+        pins[26 + ch] = "GND"                    # センサの GND 戻り。AIN_xP の真下
     pins.update({9: "+5V_SENS", 34: "GND", 10: "+3V3_EXT", 35: "GND",
                  11: "CAN1_H", 36: "CAN1_L", 12: "CAN2_H", 37: "CAN2_L",
                  13: "UART2_TXD", 38: "UART2_RXD",
@@ -670,9 +679,9 @@ def main_conn():
         ports.append((name, "passive", "L", name))
     # GND は、ほかの端子の名前より外側まで引き出してから落とす
     s.power("GND", s.stub("J901.16", 20))
-    a, b = s.stub("J901.34", 20), s.stub("J901.35", 20)
-    s.wire(a, b)
-    s.power("GND", b)
+    ends = [s.stub(f"J901.{number}", 20) for number in range(26, 36)]
+    s.wire(*ends)
+    s.power("GND", ends[-1])
     return s, ports
 
 
