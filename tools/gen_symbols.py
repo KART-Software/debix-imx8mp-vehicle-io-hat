@@ -37,7 +37,7 @@ PARTS = [
     {
         "name": "TPS7A8101DRB",
         "value": "TPS7A8101DRB",
-        "footprint": "Package_SON:VSON-8-1EP_3x3mm_P0.65mm_EP1.65x2.4mm",
+        "footprint": "Package_DFN_QFN:Texas_DRB0008A",
         "datasheet": "https://www.ti.com/lit/ds/symlink/tps7a8101.pdf",
         "description": "1-A low-noise high-PSRR adjustable LDO, SON-8 3x3 mm",
         "left": [("8", "IN", "power_in"), ("7", "IN", "passive"), None,
@@ -59,7 +59,7 @@ PARTS = [
     {
         "name": "TCAN1044AV",
         "value": "TCAN1044AVDDFRQ1",
-        "footprint": "Package_TO_SOT_SMD:TSOT-23-8",
+        "footprint": "Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm",
         "datasheet": "https://www.ti.com/lit/ds/symlink/tcan1044a-q1.pdf",
         "description": "Fault-protected CAN FD transceiver with standby and 1.8-V I/O support, SOT-23-THIN-8",
         "left": [("1", "TXD", "input"), ("4", "RXD", "output"), None, ("8", "STB", "input")],

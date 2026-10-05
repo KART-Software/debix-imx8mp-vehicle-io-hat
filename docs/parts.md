@@ -1,0 +1,69 @@
+# 部品とライブラリの対応
+
+更新: 2026-10-05
+
+選定した部品ごとに、発注型番、KiCad のシンボル、フットプリントをまとめる。「照合」は、フットプリントのランド寸法とピン番号をメーカーの図面と突き合わせたかどうか。
+
+`hat:` と `hat_modules:` はこのリポジトリの `lib/` にあるライブラリ、それ以外は KiCad 10 の標準ライブラリ。
+
+## IC
+
+| 部品 | 発注型番 | シンボル | フットプリント | 照合 |
+|---|---|---|---|---|
+| 降圧 | LM61460AASQRJRRQ1 | `hat:LM61460` | `hat:Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm` | 済 (TI 図面 4223976/H の輪郭と一致) |
+| 理想ダイオード制御 | LM74700QDBVRQ1 | `Power_Management:LM74700` | `Package_TO_SOT_SMD:SOT-23-6` | 未 |
+| 逆接保護 MOSFET | DMT6007LFG-7 | `Transistor_FET:DMT6008LFG` (S = 1〜3、G = 4、D = 5) | `Package_SON:Diodes_PowerDI3333-8` | 済 |
+| 3.3V LDO | TPS7A8101DRB | `hat:TPS7A8101DRB` | `Package_DFN_QFN:Texas_DRB0008A` | 済 |
+| 電流制限スイッチ | TPS2553DBVR | `hat:TPS2553DBV` | `Package_TO_SOT_SMD:SOT-23-6` | 未 |
+| CAN トランシーバ | TCAN1044AVDDFRQ1 | `hat:TCAN1044AV` | `Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm` | 済 (TI 図面 4222047/E と同一) |
+| CAN 用 TVS | ESD2CANFD24DBZRQ1 | `Power_Protection:NUP2105L` (1・2 = 信号線、3 = GND) | `Package_TO_SOT_SMD:SOT-23` | 済 (ピン配置) |
+| スイッチ入力 | TIC12400QDCPRQ1 | `hat:TIC12400-Q1` | `Package_SO:HTSSOP-38-1EP_4.4x9.7mm_P0.5mm_EP2.74x4.75mm_ThermalVias` | 済 |
+| GNSS | ZED-X20P | `RF_GPS:ZED-F9P` (ピン互換) | `RF_GPS:ublox_ZED` | 未 (マニュアルの推奨寸法との照合が残る) |
+| V_USB 用 LDO | TPS7A2033PDBVR | `Regulator_Linear:TPS7A20xxxDBV` | `Package_TO_SOT_SMD:SOT-23-5` | 未 |
+| USB の ESD 保護 | TPD2E2U06DRLR | `Power_Protection:TPD2E2U06DRL` | `Package_TO_SOT_SMD:SOT-553` | 未 |
+| RTC (DEBIX 版) | RV-3028-C7 | `Timer_RTC:RV-3028-C7` | `Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm` | 未 |
+| CAN コントローラ (Pi 5 版) | MCP2518FDT-E/QBB | `Interface_CAN_LIN:MCP2518FD-xQBB` | `Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm` | 未 |
+| 40 MHz 発振器 (Pi 5 版) | SiT8924BA-22-33E-40.000000 | `Oscillator:SiT8008xx-2x-xxE` | `Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm` | 済 |
+| ID EEPROM (Pi 5 版) | CAT24C32 | `Memory_EEPROM:CAT24C256` (ピン互換) | 未選定 | 未 |
+| ADC モジュール | (自作モジュール) | `hat_modules:ADS8688A_Module` | `hat:ADS8688A_Module` | 済 (Altium の PcbLib と全パッド一致) |
+
+## 受動部品・保護部品
+
+| 部品 | 発注型番 | フットプリント | 照合 |
+|---|---|---|---|
+| ヒューズ | 0452004.MRL (DEBIX 版) / 0452005.MRL (Pi 5 版) | `Fuse:Fuse_Littelfuse-NANO2-451_453` | 済 |
+| 12V 入力 TVS | SMBJ24CA (代替 TPSMB2616CA) | `Diode_SMD:D_SMB` | 未 |
+| インダクタ 4.7 µH | 74439346047 (代替 XAL6060-472MEC) | `Inductor_SMD:L_Wuerth_XHMI-6060` | 済 |
+| バックアップ電池 | MS621T-FL11E | `hat:Battery_Seiko_MS621T-FL11E_HandSolder` (1 = +、2 = −) | 済 (カタログの端子図から作成。推奨ランドは非公開) |
+| 充電用ショットキー | BAS70H | `Diode_SMD:D_SOD-123F` | 未 |
+| アンテナのバイアス用インダクタ | LQG15HS47NJ02 | `Inductor_SMD:L_0402_1005Metric` | 未 |
+| フェライトビーズ | BLM15HB121SH1 | `Inductor_SMD:L_0402_1005Metric` | 未 |
+
+## コネクタ
+
+| 部品 | 発注型番 | シンボル | フットプリント | 照合 |
+|---|---|---|---|---|
+| メイン | Harwin G125-MV15005L1P | `Connector_Generic:Conn_02x25_Top_Bottom` | `Connector_Harwin:Harwin_Gecko-G125-MVX5005L1X_2x25_P1.25mm_Vertical` | 済 |
+| 12V 入力 | Molex 105309-1102 | `Connector_Generic:Conn_01x02` | `Connector_Molex:Molex_Nano-Fit_105309-xx02_1x02_P2.50mm_Vertical` | 未 (1 番ピンの向きを Molex の図面で要確認) |
+| GNSS USB | GCT USB4145-03-0230-C | `Connector:USB_C_Receptacle_USB2.0_16P` | `hat:USB_C_Receptacle_GCT_USB4145-03-xxxx-C_16P_TopMnt_Vertical` | 済 (GCT 図面 rev A2 の寸法から作成) |
+| GNSS アンテナ (基板端) | Samtec SMA-J-P-H-ST-EM1 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount` | 済 |
+| GNSS アンテナ (垂直) | Würth 60312002114503 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Wurth_60312002114503_Vertical` | 済 |
+| DEBIX の J2 の相手 | 2×20、2.0 mm ピッチのソケット | `Connector_Generic:Conn_02x20_Odd_Even` | `Connector_PinSocket_2.00mm:PinSocket_2x20_P2.00mm_Vertical` | 未 |
+| Pi 5 の 40 ピンの相手 | 2×20、2.54 mm ピッチのソケット | `Connector_Generic:Conn_02x20_Odd_Even` | `Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical` | 未 |
+
+## コネクタの相手側 (ハーネス)
+
+| コネクタ | ハウジング | 端子 | 適合電線 |
+|---|---|---|---|
+| メイン (Gecko) | G125-2045096L0 | G125-0010005 (26 AWG) / G125-0020005 (28〜32 AWG) | 26〜32 AWG。1 端子 2 A (全ピン通電時) |
+| 12V 入力 (Nano-Fit) | 105307-1202 | 105300-2100 (20〜22 AWG) / 105300-1100 (24〜26 AWG) | 20〜26 AWG |
+
+Gecko の圧着には専用工具が必要 (圧着 Z125-900、ポジショナ Z125-901、抜き差し Z125-902)。ラッチの耐久は 100 回。
+
+## 注意点
+
+- **USB-C のシェル**: パッド名は `SH` (KiCad のシンボルと同じ)。固定脚 4 本を基板に貫通させてはんだ付けする。型番末尾 0230 は脚の長さ 2.3 mm で、1.6 mm 厚の基板を貫通する。固定脚のスロット幅 0.6 mm は基板メーカーの加工可否を確認する。
+- **TPS7A8101**: 標準の `VSON-8-1EP_3x3mm...EP1.65x2.4mm` は別の品種向けで、放熱パッドが合わない。`Texas_DRB0008A` を使う。
+- **MS621T**: リフロー不可。フットプリントにペースト層は無く、部品配置ファイルからも除外してある。− 側のタブは電池の下を通るので、その下に露出した銅箔やビアを置かない。
+- **Gecko のラッチ用スロット**: 標準フットプリントではめっき無し。ラッチの爪は位置決めだけで、はんだ固定にはならない。
+- **DMT6007LFG**: フットプリントのドレインはパッド 5 の 1 個だけ (6〜8 番は無い)。
