@@ -32,20 +32,34 @@ HOLES = [(3.5, 3.5), (3.5, 52.5), (61.5, 3.5), (61.5, 52.5)]     # M2.5、58 x 4
 HEADER = {
     # DEBIX の J2: 2.0 mm ピッチ。1 番は RJ45 側の端で基板の縁の列 (シルクとマニュアル図 20 で確認)
     "debix": {"1": (54.0, 54.7), "2": (54.0, 52.7), "39": (16.0, 54.7)},
+    # Raspberry Pi の 40 ピン: 2.54 mm ピッチ、中心は取付穴から 29 mm (X 32.5)、縁から 3.5 mm (Y 52.5)。
+    # 1 番は USB と反対側の端で内側の列 (Raspberry Pi の機械図面と HAT の設計ガイド)
+    "rpi5": {"1": (8.37, 51.23), "2": (8.37, 53.77), "39": (56.63, 51.23)},
 }
 
 # 設計ルール (4 層、標準的な製造条件を想定。製造先を決めたら見直す)
-RULES = {"min_clearance": 0.15, "min_track_width": 0.15, "min_via_diameter": 0.5,
-         "min_through_hole_diameter": 0.3, "min_via_annular_width": 0.1,
-         "min_copper_edge_clearance": 0.3, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25}
+# 穴径の下限 0.2 mm は、TI 推奨ランドの放熱ビア (U201、U701) のため。配線のビアは 0.3 mm 以上を使う。
+# 縁との間隔 0.25 mm は、メインコネクタの位置決め穴と隣のピンの間 (0.275 mm) が部品の寸法で決まるため。
+# 線幅の下限 0.1 mm は、メインコネクタのピンのあいだを抜ける区間だけで使う (ほかは 0.15 mm 以上)。
+# サーマルの足は 1 本でも可とする (挿入部品の GND ピンは内層 1 のベタにつながるので、表裏のベタとは 1 本で足りる)。
+RULES = {"min_clearance": 0.15, "min_track_width": 0.1, "min_via_diameter": 0.5,
+         "min_through_hole_diameter": 0.2, "min_via_annular_width": 0.1, "min_resolved_spokes": 1,
+         "min_copper_edge_clearance": 0.25, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25}
 NET_CLASSES = [
     # 名前、線幅、間隔、ビア径、ビア穴、当てはめるネット名 (ワイルドカード可)
-    ("Default", 0.2, 0.15, 0.6, 0.3, []),
-    ("Power", 0.6, 0.2, 0.8, 0.4, ["+12V", "+5V", "+3V3", "*VIN_12V", "*VIN_FUSED", "*BUCK_VIN", "*BUCK_SW",
+    ("Default", 0.15, 0.15, 0.5, 0.3, []),
+    # 電源の枝線。0.5 mm ピッチの足にも入れる幅にしておき、電流の大きい区間はベタで補う (route_board.py)
+    ("Power", 0.3, 0.15, 0.6, 0.3, ["+12V", "+5V", "+3V3", "*VIN_12V", "*VIN_FUSED", "*BUCK_VIN", "*BUCK_SW",
                                     "*+5V_SENS", "*+3V3_EXT", "*VBUS"]),
     # 50 Ω のマイクロストリップ: 表層と GND 層の間が 0.2 mm (7628 プリプレグ 1 枚、比誘電率 4.4) の場合
     ("RF", 0.35, 0.3, 0.6, 0.3, ["*/RF"]),
 ]
+
+
+# 挿入部品のパッド径を標準より小さくするもの: 部品 → 径 [mm]
+# メインコネクタは 1.25 mm ピッチの 2 列。標準の 0.95 mm だとピンの隙間が 0.30 mm で、外側の列を
+# 引き出す線が通らない。0.84 mm にして、0.1 mm の線を両側 0.15 mm 空けて通す (穴 0.55 mm、残り幅 0.145 mm)。
+PAD_DIAMETER = {"J901": 0.84}
 
 
 FRAME = Frame((ORIGIN_X, ORIGIN_Y), WIDTH, HEIGHT)
@@ -97,7 +111,28 @@ ANCHORS = {
         "J3.1": (30.0, 31.5, 0, "F"),          # デバッグ UART (ZED と ADC モジュールの間)
         "J4.1": (9.0, 47.6, 270, "F"),         # バックライト用の取り出し口 (LVDS 液晶の 2 ピンのプラグが挿さる)
     },
-    "rpi5": {},
+    "rpi5": {
+        # 5V のピン (2・4 番) がヘッダの左端にあるので、降圧の出力からヘッダ沿いに太い線を通す。
+        # その通路 (Y 47.7〜50) を空けるため、電源まわりを DEBIX 版より 2.3 mm、ADC モジュールまわりを 2 mm 下げる。
+        "U102": (45.5, 40.6, 0, "F"), "C107": (46.5, 43.75, 0, "F"), "C105": (46.5, 45.8, 0, "F"),
+        "C106": (46.5, 37.45, 0, "F"), "C104": (46.5, 35.4, 0, "F"), "L101": (52.6, 40.6, 0, "F"),
+        "C112": (55.3, 45.9, 0, "F"), "C113": (55.3, 35.15, 0, "F"),
+        "F101": (39.0, 45.9, 180, "F"), "D101": (39.0, 41.5, 0, "F"), "Q101": (32.6, 46.0, 180, "F"),
+        "U101": (32.6, 41.4, 0, "F"), "C103": (31.0, 35.3, 0, "F"), "FB101": (38.6, 36.7, 0, "F"),
+        "U202": (55.2, 40.3, 0, "B"), "U203": (55.2, 35.9, 0, "B"),
+        "U601": (47.6, 22.0, 90, "F"), "U301": (45.0, 29.0, 0, "B"), "U401": (45.0, 23.0, 0, "B"),
+        "JP301": (35.4, 30.4, 0, "F"), "JP302": (35.4, 27.6, 0, "F"), "JP303": (35.4, 19.2, 0, "F"),
+        "JP401": (35.4, 24.8, 0, "F"), "JP402": (35.4, 22.0, 0, "F"), "JP403": (35.4, 16.4, 0, "F"),
+        # CAN コントローラと発振器は裏面、入力保護回路の裏あたり (SPI1 のピンとトランシーバの間)
+        "U1001": (36.0, 44.5, 0, "B"), "U1002": (29.5, 44.5, 0, "B"), "Y1001": (33.0, 39.0, 0, "B"),
+        "U1": (21.0, 46.8, 0, "B"),            # ID EEPROM
+    },
+}
+# 自動配置で部品を置かない領域: (u0, v0, u1, v1, 面)。太い配線の通り道を空けておく。
+RESERVED = {
+    "debix": [],
+    "rpi5": [(6.0, 47.6, 58.5, 50.1, "F"),     # 5V: 降圧の出力からヘッダの 2・4 番へ
+             (42.0, 47.6, 60.0, 50.1, "B")],   # 12V: メインコネクタからヒューズへ
 }
 # 足が裏面から出る長さ [mm] (はんだの盛り上がりを含む)
 PROTRUSION = [("Harwin_Gecko", 2.0), ("USB_C_Receptacle", 1.0), ("PinHeader", 1.2)]
@@ -108,13 +143,18 @@ AUTO_TARGET = {
     "C110": "U102.14", "R104": "U102.13",      # ブートストラップは IC の直下
     "C114": "L101.2", "C115": "L101.2", "D102": "C104.1",
     "C101": "U101.6", "C102": "U101.1",
-    # ホスト側の直列抵抗は J1 のそば
-    "R1": "J1.20", "R2": "J1.16", "R3": "J1.14", "R4": "J1.22",
+    # ホスト側の直列抵抗は J1 の、つながるピンのそば
+    "R1": "J1", "R2": "J1", "R3": "J1", "R4": "J1",
 }
 AUTO_SIDE = {}                                 # 自動配置の面を個別に決める: 部品 → "F" / "B"
 EDGE = 0.4                                     # 外形から部品までの最小距離
 HOLE_KEEPOUT = 3.2                             # 取付穴の中心から、スタンドオフの頭が来る範囲
-STACK = 8.35                                   # ホストの部品面から HAT の裏面まで (docs/mechanical.md)
+# ホスト基板: 部品の高さのデータ (mech/) と、ホストの部品面から HAT の裏面までの距離 [mm]
+HOST = {
+    "debix": ("debix-infinity.json", 8.35),    # docs/mechanical.md
+    # Raspberry Pi: ヘッダの樹脂 (2.5 mm) の上に、高さ 8.5 mm の標準のソケットが載る
+    "rpi5": ("rpi5.json", 11.0),
+}
 BOTTOM_MAX = 4.2                               # 裏面に置ける部品の高さの上限
 
 
@@ -209,8 +249,9 @@ def place_pad(board, name, u, v, rot=0, back=False):
 
 def place_all(board, target):
     """(置いた部品の集合, 問題の一覧) を返す。"""
-    host = json.loads((ROOT / "mech" / "debix-infinity.json").read_text())["parts"] if target == "debix" else []
-    occ = Occupancy(FRAME, HOLES, HOLE_KEEPOUT, EDGE, BOTTOM_MAX, host, STACK)
+    host_file, stack = HOST[target]
+    host = json.loads((ROOT / "mech" / host_file).read_text())["parts"]
+    occ = Occupancy(FRAME, HOLES, HOLE_KEEPOUT, EDGE, BOTTOM_MAX, host, stack)
     placed = set()
     for i, (u, v) in enumerate(HOLES, start=1):
         place(board.FindFootprintByReference(f"H{i}"), u, v)
@@ -224,8 +265,20 @@ def place_all(board, target):
             fp = board.FindFootprintByReference(name)
             place(fp, u, v, rot, side == "B")
         placed.add(fp.GetReference())
+    for ref, diameter in PAD_DIAMETER.items():
+        for pad in board.FindFootprintByReference(ref).Pads():
+            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(diameter), pcbnew.FromMM(diameter)))
     problems, marked = [], []
-    for ref in sorted(placed - {"H1", "H2", "H3", "H4"}):
+    anchored = sorted(placed - {"H1", "H2", "H3", "H4"})
+    # 表面実装の部品でも、放熱ビアなど穴のあるパッドは反対の面に出る。先に塞いでおく。
+    for ref in anchored:
+        fp = board.FindFootprintByReference(ref)
+        if not placer.footprint_name(fp).startswith(placer.THROUGH):
+            for hole in placer.drilled_pads(FRAME, fp):
+                occ.mark(hole, not fp.IsFlipped())
+                marked.append((f"{ref} (via)", hole, (not fp.IsFlipped(),)))
+    for ref in anchored:
         fp = board.FindFootprintByReference(ref)
         u0, v0, u1, v1 = FRAME.courtyard(fp)
         rect = (max(u0, EDGE), max(v0, EDGE), min(u1, WIDTH - EDGE), min(v1, HEIGHT - EDGE)) \
@@ -234,8 +287,8 @@ def place_all(board, target):
         for back in ((False, True) if through else (fp.IsFlipped(),)):
             height = 0.0 if through else placer.part_height(fp)
             if ref != "J1" and not occ.fits(rect, back, height):
-                others = [r for r, (a, b, c, d), sides in marked
-                          if back in sides and a < rect[2] and c > rect[0] and b < rect[3] and d > rect[1]]
+                others = sorted({r for r, (a, b, c, d), sides in marked
+                                 if back in sides and a < rect[2] and c > rect[0] and b < rect[3] and d > rect[1]})
                 problems.append(f"{ref} ({'back' if back else 'front'}) at {tuple(round(x, 1) for x in rect)}: "
                                 + (f"overlaps {others}" if others else "outside the board, on a hole, or too tall here"))
         # 足が裏面に出る部品は、その下のホストの部品に当たらないか
@@ -245,6 +298,8 @@ def place_all(board, target):
         occ.mark(rect, fp.IsFlipped(), through)
         marked.append((ref, rect, (False, True) if through else (fp.IsFlipped(),)))
 
+    for u0, v0, u1, v1, side in RESERVED[target]:
+        occ.mark((u0, v0, u1, v1), side == "B")
     # 残りを自動で置く。相手がまだ置かれていない部品は次の周回に回す。
     def wants_back(fp):
         ref = fp.GetReference()

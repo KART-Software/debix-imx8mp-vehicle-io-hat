@@ -128,6 +128,17 @@ class Occupancy:
                 rows[r] |= mask
 
 
+def drilled_pads(frame, fp, margin=0.25):
+    """穴のあるパッド (放熱ビアなど) の外接箱の一覧。反対の面にも銅が出るので、そこには部品を置けない。"""
+    rects = []
+    for pad in fp.Pads():
+        if pad.GetDrillSize().x > 0:
+            box = pad.GetBoundingBox()
+            (u0, v1), (u1, v0) = frame.board_xy(box.GetOrigin()), frame.board_xy(box.GetEnd())
+            rects.append((u0 - margin, v0 - margin, u1 + margin, v1 + margin))
+    return rects
+
+
 def sheet_of(ref):
     digits = "".join(c for c in ref if c.isdigit())
     return int(digits) // 100 if digits else -1
@@ -142,6 +153,11 @@ def find_target(frame, board, fp, placed, overrides):
     ref = fp.GetReference()
     if ref in overrides:
         other = overrides[ref]
+        if "." not in other:
+            # 部品名だけなら、その部品のパッドのうち自分とつながるもの (GND と電源は除く)
+            mine = {p.GetNetname() for p in fp.Pads()}
+            other = next(f"{other}.{p.GetNumber()}" for p in board.FindFootprintByReference(other).Pads()
+                         if p.GetNetname() in mine and p.GetNetname().split("/")[-1] not in RAILS)
         owner, number = other.rsplit(".", 1)
         net = next(p.GetNetname() for p in board.FindFootprintByReference(owner).Pads() if p.GetNumber() == number)
         mine = [p.GetNumber() for p in fp.Pads() if p.GetNetname() == net]
@@ -169,8 +185,11 @@ def find_target(frame, board, fp, placed, overrides):
     return (best[1], best[2]) if best else None
 
 
-def auto_place(frame, occ, fp, target, own_pad, back, radius=12.0, step=0.25):
-    """fp を、own_pad が target のなるべく近くに来る空き場所に置く。置けたら True。"""
+def auto_place(frame, occ, fp, target, own_pad, back, radius=12.0, step=0.25, gap=0.35):
+    """fp を、own_pad が target のなるべく近くに来る空き場所に置く。置けたら True。
+
+    gap は、まわりの部品とのあいだに空けておく幅 (配線とビアを通すため)。
+    """
     height = part_height(fp)
     set_side(fp, back)
     options, candidates = {}, []
@@ -191,10 +210,10 @@ def auto_place(frame, occ, fp, target, own_pad, back, radius=12.0, step=0.25):
     candidates.sort(key=lambda c: c[0])
     for _, rot, u, v in candidates:
         b = options[rot]
-        rect = (u + b[0] - 0.05, v + b[1] - 0.05, u + b[2] + 0.05, v + b[3] + 0.05)
+        rect = (u + b[0] - gap, v + b[1] - gap, u + b[2] + gap, v + b[3] + gap)
         if occ.fits(rect, back, height):
             fp.SetOrientationDegrees(rot)
             fp.SetPosition(frame.xy(u, v))
-            occ.mark(rect, back)
+            occ.mark((u + b[0], v + b[1], u + b[2], v + b[3]), back)
             return True
     return False
