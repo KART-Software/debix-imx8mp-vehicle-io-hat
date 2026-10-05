@@ -4,7 +4,7 @@
 
 選定した部品ごとに、発注型番、KiCad のシンボル、フットプリントをまとめる。「照合」は、フットプリントのランド寸法とピン番号をメーカーの図面と突き合わせたかどうか。
 
-`hat:` と `hat_modules:` はこのリポジトリの `lib/` にあるライブラリ、それ以外は KiCad 10 の標準ライブラリ。
+`hat:` と `hat_modules:` はこのリポジトリの `lib/` にあるライブラリ、それ以外は KiCad 10 の標準ライブラリ。`lib/` のシンボルはどちらも `tools/gen_symbols.py` がピン表から生成する (手で編集しない)。
 
 ## IC
 
@@ -22,7 +22,7 @@
 | V_USB 用 LDO | TPS7A2033PDBVR | `Regulator_Linear:TPS7A20xxxDBV` | `Package_TO_SOT_SMD:SOT-23-5` | 未 |
 | USB の ESD 保護 | TPD2E2U06DRLR | `Power_Protection:TPD2E2U06DRL` | `Package_TO_SOT_SMD:SOT-553` | 未 |
 | RTC (DEBIX 版) | RV-3028-C7 | `Timer_RTC:RV-3028-C7` | `Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm` | 未 |
-| CAN コントローラ (Pi 5 版) | MCP2518FDT-E/QBB | `Interface_CAN_LIN:MCP2518FD-xQBB` | `Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm` | 未 |
+| CAN コントローラ (Pi 5 版) | MCP2518FDT-E/QBB | `hat:MCP2518FD_QBB` (ピン番号は標準の `Interface_CAN_LIN:MCP2518FD-xQBB` と同じ。配線しやすいピン並びにしたもの) | `Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm` | 未 |
 | 40 MHz 発振器 (Pi 5 版) | SiT8924BA-22-33E-40.000000 | `Oscillator:SiT8008xx-2x-xxE` | `Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm` | 済 |
 | ID EEPROM (Pi 5 版) | CAT24C32YI-GT3 | `Memory_EEPROM:CAT24C256` (ピン互換) | `Package_SO:TSSOP-8_4.4x3mm_P0.65mm` | 未 |
 | ADC モジュール | (自作モジュール) | `hat_modules:ADS8688A_Module` | `hat:ADS8688A_Module` | 済 (Altium の PcbLib と全パッド一致) |
@@ -48,7 +48,7 @@
 | 部品 | 発注型番 | シンボル | フットプリント | 照合 |
 |---|---|---|---|---|
 | メイン | Harwin G125-MV15005L1P | `Connector_Generic:Conn_02x25_Top_Bottom` | `Connector_Harwin:Harwin_Gecko-G125-MVX5005L1X_2x25_P1.25mm_Vertical` | 済 |
-| 12V 入力 | Molex 105309-1102 | `Connector_Generic:Conn_01x02` | `Connector_Molex:Molex_Nano-Fit_105309-xx02_1x02_P2.50mm_Vertical` | 未 (1 番ピンの向きを Molex の図面で要確認) |
+| 12V 入力 | Molex 105309-1102 | `Connector:Conn_01x02_Pin` | `Connector_Molex:Molex_Nano-Fit_105309-xx02_1x02_P2.50mm_Vertical` | 未 (1 番ピンの向きを Molex の図面で要確認) |
 | GNSS USB | GCT USB4145-03-0230-C | `Connector:USB_C_Receptacle_USB2.0_16P` | `hat:USB_C_Receptacle_GCT_USB4145-03-xxxx-C_16P_TopMnt_Vertical` | 済 (GCT 図面 rev A2 の寸法から作成) |
 | GNSS アンテナ (基板端) | Samtec SMA-J-P-H-ST-EM1 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount` | 済 |
 | GNSS アンテナ (垂直) | Würth 60312002114503 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Wurth_60312002114503_Vertical` | 済 |

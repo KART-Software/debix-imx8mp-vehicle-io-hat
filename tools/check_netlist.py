@@ -48,7 +48,7 @@ COMMON = [
     ("GNSS バックアップ", "BT501.1 U501.36"),
     ("GNSS UART2 TX", "U501.27 J901.13"),
     ("GNSS UART2 RX (外部)", "J901.38 R515.1"),
-    ("USB D+", "J501.A6 J501.B6 U503.3 U501.40"), ("USB D-", "J501.A7 J501.B7 U503.5 U501.39"),
+    ("USB D+", "J501.A6 J501.B6 U503.5 U501.40"), ("USB D-", "J501.A7 J501.B7 U503.3 U501.39"),
     ("USB VBUS", "J501.A4 J501.A9 J501.B4 J501.B9 U502.1"), ("V_USB", "U502.5 U501.38"),
 ]
 COMMON += [(f"AIN_{ch}P", f"U601.{AIN_P[ch]} J901.{1 + ch}") for ch in range(8)]

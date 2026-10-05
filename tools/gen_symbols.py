@@ -1,23 +1,34 @@
 #!/usr/bin/env python3
-"""lib/hat.kicad_sym を生成する。
+"""lib/hat.kicad_sym と lib/hat_modules.kicad_sym を生成する。
 
 標準ライブラリに無い IC のシンボルを、データシートのピン表から機械的に作る。
-ピン番号を直すときは PARTS を編集して再実行する:
+ピンの並びは回路図で周辺部品を線でつなぎやすいように決めてある (たとえば、プルアップを
+付けるピンは上の段、コンデンサをぶら下げるピンは下の段)。ピン番号や並びを直すときは
+PARTS を編集して再実行する:
 
-    python3 tools/gen_symbols.py && kicad-cli sym upgrade lib/hat.kicad_sym
+    python3 tools/gen_symbols.py
 
-ピン表の出典 (いずれも TI のデータシート「Pin Functions」表):
-  LM61460-Q1   SNVSB70F  表 7-1
-  TPS7A8101    SBVS179B  DRB パッケージ
-  TPS2553      DBV (SOT-23-6) の列
-  TCAN1044A-Q1 SLLSFJ3D  表 5-1 (5 番ピンが VIO の「V」付き品)
-  TIC12400-Q1  SCPS260C  DCP (HTSSOP-38)
+ピン表の出典:
+  LM61460-Q1    TI SNVSB70F  表 7-1
+  TPS7A8101     TI SBVS179B  DRB パッケージ
+  TPS2553       TI のデータシート、DBV (SOT-23-6) の列
+  TCAN1044A-Q1  TI SLLSFJ3D  表 5-1 (5 番ピンが VIO の「V」付き品)
+  TIC12400-Q1   TI SCPS260C  DCP (HTSSOP-38)
+  MCP2518FD     Microchip DS20006027、VDFN-14 (KiCad 標準シンボルと同じピン番号)
+  ADS8688A モジュール  github.com/ORyomei/ads8688a-module の PcbLib のパッド番号と、
+                       モジュール基板 (PcbDoc) で各パッドの下にある信号
 """
+import subprocess
 from pathlib import Path
 
 GRID = 2.54
 PIN_LEN = 2.54
 FONT = "(effects (font (size 1.27 1.27)))"
+
+AIN = [("5", "AIN_0P"), ("6", "AIN_0GND"), ("8", "AIN_1P"), ("7", "AIN_1GND"),
+       ("9", "AIN_2P"), ("10", "AIN_2GND"), ("12", "AIN_3P"), ("11", "AIN_3GND"),
+       ("14", "AIN_4P"), ("13", "AIN_4GND"), ("16", "AIN_5P"), ("15", "AIN_5GND"),
+       ("1", "AIN_6P"), ("2", "AIN_6GND"), ("3", "AIN_7P"), ("4", "AIN_7GND")]
 
 # 各ピン: (番号, 名前, 電気的種別)。None は 1 段ぶんの空き。
 PARTS = [
@@ -27,11 +38,12 @@ PARTS = [
         "footprint": "hat:Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm",
         "datasheet": "https://www.ti.com/lit/ds/symlink/lm61460-q1.pdf",
         "description": "3-V to 36-V, 6-A low-EMI synchronous step-down converter, VQFN-HR-14",
-        "left": [("8", "VIN1", "power_in"), ("12", "VIN2", "power_in"), None,
-                 ("7", "EN/SYNC", "input"), ("6", "RT", "passive"), None,
-                 ("1", "BIAS", "power_in")],
-        "right": [("10", "SW", "output"), ("14", "CBOOT", "passive"), ("13", "RBOOT", "passive"), None,
-                  ("4", "FB", "input"), ("5", "PGOOD", "open_collector"), ("2", "VCC", "power_out")],
+        "left": [("8", "VIN1", "power_in"), ("12", "VIN2", "power_in"), None, None,
+                 ("7", "EN/SYNC", "input"), None, None, None, None, None,
+                 ("1", "BIAS", "power_in"), None, ("6", "RT", "passive")],
+        "right": [("10", "SW", "output"), None, ("14", "CBOOT", "passive"), None, None,
+                  ("13", "RBOOT", "passive"), None, None, ("5", "PGOOD", "open_collector"), None,
+                  ("4", "FB", "input"), None, ("2", "VCC", "power_out")],
         "bottom": [("3", "AGND", "power_in"), ("9", "PGND1", "power_in"), ("11", "PGND2", "power_in")],
     },
     {
@@ -41,8 +53,8 @@ PARTS = [
         "datasheet": "https://www.ti.com/lit/ds/symlink/tps7a8101.pdf",
         "description": "1-A low-noise high-PSRR adjustable LDO, SON-8 3x3 mm",
         "left": [("8", "IN", "power_in"), ("7", "IN", "passive"), None,
-                 ("5", "EN", "input"), ("6", "NR", "passive")],
-        "right": [("1", "OUT", "power_out"), ("2", "OUT", "passive"), None,
+                 ("5", "EN", "input"), None, None, ("6", "NR", "passive")],
+        "right": [("1", "OUT", "power_out"), ("2", "OUT", "passive"), None, None,
                   ("3", "FB", "input")],
         "bottom": [("4", "GND", "power_in"), ("9", "EP", "passive")],
     },
@@ -52,8 +64,8 @@ PARTS = [
         "footprint": "Package_TO_SOT_SMD:SOT-23-6",
         "datasheet": "https://www.ti.com/lit/ds/symlink/tps2553.pdf",
         "description": "Adjustable current-limited power switch, active-high enable, SOT-23-6",
-        "left": [("1", "IN", "power_in"), None, ("3", "EN", "input"), ("5", "ILIM", "passive")],
-        "right": [("6", "OUT", "power_out"), None, ("4", "~{FAULT}", "open_collector")],
+        "left": [("1", "IN", "power_in"), None, ("3", "EN", "input"), None, None, ("5", "ILIM", "passive")],
+        "right": [("4", "~{FAULT}", "open_collector"), None, None, ("6", "OUT", "power_out")],
         "bottom": [("2", "GND", "power_in")],
     },
     {
@@ -62,9 +74,9 @@ PARTS = [
         "footprint": "Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm",
         "datasheet": "https://www.ti.com/lit/ds/symlink/tcan1044a-q1.pdf",
         "description": "Fault-protected CAN FD transceiver with standby and 1.8-V I/O support, SOT-23-THIN-8",
-        "left": [("1", "TXD", "input"), ("4", "RXD", "output"), None, ("8", "STB", "input")],
-        "right": [("7", "CANH", "bidirectional"), ("6", "CANL", "bidirectional")],
-        "top": [("3", "VCC", "power_in"), ("5", "VIO", "power_in")],
+        "left": [("1", "TXD", "input"), None, ("4", "RXD", "output"), None, None, ("8", "STB", "input")],
+        "right": [("7", "CANH", "bidirectional"), None, ("6", "CANL", "bidirectional")],
+        "top": [("3", "VCC", "power_in"), None, None, None, ("5", "VIO", "power_in")],
         "bottom": [("2", "GND", "power_in")],
     },
     {
@@ -81,12 +93,46 @@ PARTS = [
                  ("3", "IN15", "passive"), ("4", "IN16", "passive"), ("5", "IN17", "passive"),
                  ("6", "IN18", "passive"), ("7", "IN19", "passive"), ("8", "IN20", "passive"),
                  ("10", "IN21", "passive"), ("11", "IN22", "passive"), ("12", "IN23", "passive")],
-        "right": [("15", "~{CS}", "input"), ("16", "SCLK", "input"), ("17", "SI", "input"),
-                  ("18", "SO", "tri_state"), None, ("24", "~{INT}", "open_collector"),
-                  ("21", "RESET", "input"), None, ("20", "CAP_A", "passive"),
-                  ("23", "CAP_D", "passive"), ("22", "CAP_Pre", "passive")],
-        "top": [("37", "VS", "power_in"), ("38", "VS", "passive"), ("19", "VDD", "power_in")],
-        "bottom": [("9", "AGND", "power_in"), ("28", "DGND", "power_in"), ("39", "EP", "passive")],
+        "right": [("24", "~{INT}", "open_collector"), None, ("15", "~{CS}", "input"), ("16", "SCLK", "input"),
+                  ("17", "SI", "input"), ("18", "SO", "tri_state"), None, None, None,
+                  ("20", "CAP_A", "passive"), None, ("23", "CAP_D", "passive"), None,
+                  ("22", "CAP_Pre", "passive")],
+        "top": [("37", "VS", "power_in"), ("38", "VS", "passive"), None, None, ("19", "VDD", "power_in")],
+        "bottom": [("9", "AGND", "power_in"), ("28", "DGND", "power_in"), ("39", "EP", "passive"),
+                   ("21", "RESET", "input")],
+    },
+    {
+        "name": "MCP2518FD_QBB",
+        "value": "MCP2518FDT-E/QBB",
+        "footprint": "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm",
+        "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/External-CAN-FD-Controller-with-SPI-Interface-DS20006027B.pdf",
+        "description": "External CAN FD controller with SPI interface, VDFN-14",
+        "left": [("13", "~{CS}", "input"), None, ("10", "SCK", "input"), ("11", "SDI", "input"), None,
+                 ("12", "SDO", "tri_state"), None, None, ("6", "OSC1", "input"), ("5", "OSC2", "output")],
+        "right": [("4", "~{INT}", "output"), None, ("1", "TXCAN", "output"), ("2", "RXCAN", "input"), None,
+                  ("3", "CLKO/SOF", "output"), ("9", "GPIO0/XSTBY", "bidirectional"),
+                  ("8", "GPIO1", "bidirectional")],
+        "top": [("14", "VDD", "power_in")],
+        "bottom": [("7", "VSS", "power_in"), ("15", "EP", "passive")],
+    },
+    {
+        "lib": "hat_modules",
+        "name": "ADS8688A_Module",
+        "value": "ADS8688A_Module",
+        "footprint": "hat:ADS8688A_Module",
+        "datasheet": "https://github.com/ORyomei/ads8688a-module",
+        "description": "ADS8688A 8-channel 16-bit 500 kSPS SPI ADC on a 20.32 x 17.78 mm castellated module "
+                       "(ORyomei ads8688a-module). Pin numbers = carrier footprint pads: 1-16 analog edge, "
+                       "17-32 digital/power edge (counter-clockwise), 33-36 bottom GND lands",
+        "left": [(number, name, "passive") for number, name in AIN],
+        "right": [("23", "~{CS}", "input"), None, ("24", "SCLK", "input"), ("26", "SDI", "input"),
+                  ("22", "SDO", "tri_state"), None, None, ("25", "~{RST}/~{PD}", "input"), None, None,
+                  ("27", "DAISY", "input"), None, None, None, ("21", "ALARM", "output")],
+        "top": [("31", "5V", "power_in"), ("32", "5V", "power_in"), None, None, None,
+                ("17", "3V3", "power_in"), ("18", "3V3", "power_in")],
+        "bottom": [("19", "GND", "power_in"), ("20", "GND", "power_in"), ("28", "GND", "power_in"),
+                   ("29", "GND", "power_in"), ("30", "GND", "power_in"), ("33", "GND_PAD", "power_in"),
+                   ("34", "GND_PAD", "power_in"), ("35", "GND_PAD", "power_in"), ("36", "GND_PAD", "power_in")],
     },
 ]
 
@@ -164,16 +210,20 @@ def check(part):
 
 
 def main():
-    lib = Path(__file__).resolve().parent.parent / "lib" / "hat.kicad_sym"
-    lib.parent.mkdir(exist_ok=True)
-    body = ['(kicad_symbol_lib\n\t(version 20241209)\n\t(generator "hat_gen_symbols")\n\t(generator_version "1")\n']
-    for part in PARTS:
-        count = check(part)
-        body.append(symbol(part))
-        print(f'{part["name"]}: {count} pins')
-    body.append(')\n')
-    lib.write_text("".join(body))
-    print(f"wrote {lib}")
+    lib_dir = Path(__file__).resolve().parent.parent / "lib"
+    lib_dir.mkdir(exist_ok=True)
+    for lib in sorted({part.get("lib", "hat") for part in PARTS}):
+        body = ['(kicad_symbol_lib\n\t(version 20241209)\n\t(generator "hat_gen_symbols")\n'
+                '\t(generator_version "1")\n']
+        for part in PARTS:
+            if part.get("lib", "hat") == lib:
+                body.append(symbol(part))
+                print(f'{lib}:{part["name"]}: {check(part)} pins')
+        body.append(')\n')
+        path = lib_dir / f"{lib}.kicad_sym"
+        path.write_text("".join(body))
+        subprocess.run(["kicad-cli", "sym", "upgrade", str(path)], capture_output=True, check=True)
+        print(f"wrote {path}")
 
 
 if __name__ == "__main__":
