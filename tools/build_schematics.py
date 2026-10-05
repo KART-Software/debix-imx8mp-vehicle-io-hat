@@ -654,34 +654,38 @@ def rtc():
 # --- メインコネクタ (Harwin Gecko 2x25) -----------------------------------------
 
 def main_conn():
-    """ピン n (1〜25) の真下が n + 25。アナログ入力は上段、その真下を GND にする。"""
+    """ピン n (1〜25) の真下が n + 25。左端の 3 列 (6 ピン) は未使用で空けてある。"""
     s = Sheet(COMMON / "main_conn.kicad_sch", 9)
     s.text("Main connector: Harwin Gecko G125, 2x25 (pin n sits above pin n+25)", (30, 14), 2.5)
-    pins = {}
-    for ch in range(8):
-        pins[1 + ch] = f"AIN_{ch}P"
-        pins[26 + ch] = "GND"                    # センサの GND 戻り。AIN_xP の真下
-    pins.update({9: "+5V_SENS", 34: "GND", 10: "+3V3_EXT", 35: "GND",
-                 11: "CAN1_H", 36: "CAN1_L", 12: "CAN2_H", 37: "CAN2_L",
-                 13: "UART2_TXD", 38: "UART2_RXD",
-                 14: "SPARE0", 39: "SPARE1", 15: "SPARE2", 40: "SPARE3", 16: "GND"})
+    s.text("Pins 1-3 and 26-28 are spare (reserved, e.g. for bringing the 12 V input in through this connector)",
+           (30, 20), 1.5)
+    pins = {1: None, 2: None, 3: None, 26: None, 27: None, 28: None,
+            4: "+5V_SENS", 29: "GND", 5: "+3V3_EXT", 30: "GND",
+            10: "GND", 35: "GND",                              # アナログ入力の GND 戻り (センサは共通 GND)
+            11: "CAN1_H", 36: "CAN1_L", 12: "CAN2_H", 37: "CAN2_L",
+            13: "UART2_TXD", 38: "UART2_RXD",
+            14: "SPARE0", 39: "SPARE1", 15: "SPARE2", 40: "SPARE3", 16: "GND"}
+    for ch in range(4):
+        pins[6 + ch] = f"AIN_{ch}P"                            # 上段 6〜9: AIN_0P〜AIN_3P
+        pins[31 + ch] = f"AIN_{ch + 4}P"                       # 下段 31〜34: AIN_4P〜AIN_7P
     free = [41, 17, 42, 18, 43, 19, 44, 20, 45, 21, 46, 22, 47, 23, 48, 24, 49, 25, 50]
     for i, p in enumerate(free[:SW_COUNT]):
         pins[p] = f"SW{i}"
+    assert sorted(pins) == list(range(1, 51))
     s.part("Connector_Generic:Conn_02x25_Top_Bottom", "J901", "G125-MV15005L1P",
            "Connector_Harwin:Harwin_Gecko-G125-MVX5005L1X_2x25_P1.25mm_Vertical", (116, 84), pins)
     ports = []
-    for number, name in pins.items():
-        if name == "GND":
+    for number, name in sorted(pins.items()):
+        if name in (None, "GND"):
             continue
         end = s.stub(f"J901.{number}", 4)
         s.port(name, "passive", at=end, angle=180 if number <= 25 else 0)
         ports.append((name, "passive", "L", name))
-    # GND は、ほかの端子の名前より外側まで引き出してから落とす
-    s.power("GND", s.stub("J901.16", 20))
-    ends = [s.stub(f"J901.{number}", 20) for number in range(26, 36)]
-    s.wire(*ends)
-    s.power("GND", ends[-1])
+    # GND は、ほかの端子の名前より外側まで引き出してからまとめて落とす
+    for side in (range(1, 26), range(26, 51)):
+        ends = [s.stub(f"J901.{number}", 20) for number in side if pins[number] == "GND"]
+        s.wire(*ends)
+        s.power("GND", ends[-1])
     return s, ports
 
 
