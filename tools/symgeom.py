@@ -62,9 +62,9 @@ def pins(lib_id):
     found = {}
     for etype, x, y, angle, _length, pin_name, number in _PIN.findall(block):
         found[number] = (float(x), float(y), int(angle), pin_name, etype)
-    if not found:
+    if not found and "(pin " in block:
         raise ValueError(f"no pins parsed for {lib_id}")
-    return found
+    return found                      # ピンの無いシンボル (取付穴など) は空
 
 
 def _rotate(x, y, rot):

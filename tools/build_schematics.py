@@ -767,6 +767,14 @@ def place_blocks(p, sheets, layout, spare):
         p.block(sheet.path, name.upper(), layout[name], ports)
 
 
+def mounting_holes(p):
+    """取付穴 (M2.5、58 x 49 mm の配置)。回路にはつながない。"""
+    for i in range(4):
+        p.part("Mechanical:MountingHole", f"H{i + 1}", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5",
+               (262 + 12 * i, 170), {})
+        p.place_fields(f"H{i + 1}", reference=(0, -4.2, None), value=(0, 4.2, None))
+
+
 def join_power(p, rail, pins, reach):
     """同じ側に並んだ電源ピンを外へ引き出して 1 個の電源シンボルにまとめる。"""
     ends = [p.stub(pin, reach) for pin in pins]
@@ -812,6 +820,7 @@ def debix():
            "Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical", (214, 164),
            {1: "GND", 2: "LNX_TXD", 3: "LNX_RXD", 4: "GND", 5: "M7_TXD", 6: "M7_RXD"})
     join_power(p, "GND", ["J3.1", "J3.4"], 12)
+    mounting_holes(p)
     return p, sheets
 
 
@@ -875,6 +884,7 @@ def rpi5():
     p.wire("U1.7", (246, 178))
     testpoint(p, "TP1", "ID_WP", (246, 178), "_ID_WP")
     fields_left(p, "R5", "R6", "R7")
+    mounting_holes(p)
     return p, sheets
 
 
