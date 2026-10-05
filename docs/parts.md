@@ -24,7 +24,7 @@
 | RTC (DEBIX 版) | RV-3028-C7 | `Timer_RTC:RV-3028-C7` | `Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm` | 未 |
 | CAN コントローラ (Pi 5 版) | MCP2518FDT-E/QBB | `Interface_CAN_LIN:MCP2518FD-xQBB` | `Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm` | 未 |
 | 40 MHz 発振器 (Pi 5 版) | SiT8924BA-22-33E-40.000000 | `Oscillator:SiT8008xx-2x-xxE` | `Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm` | 済 |
-| ID EEPROM (Pi 5 版) | CAT24C32 | `Memory_EEPROM:CAT24C256` (ピン互換) | 未選定 | 未 |
+| ID EEPROM (Pi 5 版) | CAT24C32YI-GT3 | `Memory_EEPROM:CAT24C256` (ピン互換) | `Package_SO:TSSOP-8_4.4x3mm_P0.65mm` | 未 |
 | ADC モジュール | (自作モジュール) | `hat_modules:ADS8688A_Module` | `hat:ADS8688A_Module` | 済 (Altium の PcbLib と全パッド一致) |
 
 ## 受動部品・保護部品
@@ -33,6 +33,10 @@
 |---|---|---|---|
 | ヒューズ | 0452004.MRL (DEBIX 版) / 0452005.MRL (Pi 5 版) | `Fuse:Fuse_Littelfuse-NANO2-451_453` | 済 |
 | 12V 入力 TVS | SMBJ24CA (代替 TPSMB2616CA) | `Diode_SMD:D_SMB` | 未 |
+| 入力 EMI フィルタ | BLM31KN121SH1 (120 Ω / 100 MHz、6 A、9 mΩ) | `Inductor_SMD:L_1206_3216Metric` | 未 |
+| 5V → 降圧入力のショットキー | PMEG4010EH (40 V、1 A) | `Diode_SMD:D_SOD-123F` | 未 |
+| 入力の電解コンデンサ | 47 µF 50 V、6.3×7.7 mm (型番は未選定) | `Capacitor_SMD:CP_Elec_6.3x7.7` | 未 |
+| アンテナ給電のトランジスタ | BC857B ×2 | `Package_TO_SOT_SMD:SOT-23` | 未 |
 | インダクタ 4.7 µH | 74439346047 (代替 XAL6060-472MEC) | `Inductor_SMD:L_Wuerth_XHMI-6060` | 済 |
 | バックアップ電池 | MS621T-FL11E | `hat:Battery_Seiko_MS621T-FL11E_HandSolder` (1 = +、2 = −) | 済 (カタログの端子図から作成。推奨ランドは非公開) |
 | 充電用ショットキー | BAS70H | `Diode_SMD:D_SOD-123F` | 未 |
@@ -49,6 +53,7 @@
 | GNSS アンテナ (基板端) | Samtec SMA-J-P-H-ST-EM1 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount` | 済 |
 | GNSS アンテナ (垂直) | Würth 60312002114503 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Wurth_60312002114503_Vertical` | 済 |
 | DEBIX の J2 の相手 | 2×20、2.0 mm ピッチのソケット | `Connector_Generic:Conn_02x20_Odd_Even` | `Connector_PinSocket_2.00mm:PinSocket_2x20_P2.00mm_Vertical` | 未 |
+| デバッグ UART (DEBIX 版) | 1×6、1.27 mm ピッチのピンヘッダ | `Connector_Generic:Conn_01x06` | `Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical` | 未 |
 | Pi 5 の 40 ピンの相手 | 2×20、2.54 mm ピッチのソケット | `Connector_Generic:Conn_02x20_Odd_Even` | `Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical` | 未 |
 
 ## コネクタの相手側 (ハーネス)

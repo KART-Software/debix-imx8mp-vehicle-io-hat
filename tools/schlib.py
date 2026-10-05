@@ -14,6 +14,7 @@ import re
 import select
 import subprocess
 import time
+import uuid
 from pathlib import Path
 
 G = 1.27  # KiCad の回路図の接続格子 [mm]
@@ -106,6 +107,136 @@ def block_end(text, start):
     raise ValueError("unbalanced parentheses")
 
 
+# --- 部品番号と値の文字の置き場所 ---------------------------------------------
+#
+# MCP の自動配置は回転した部品の文字を本体に重ねてしまうので、決まった位置に置き直す。
+# ファイル上の文字の角度は部品の回転に対する相対値で、画面上の角度は「部品の回転 +
+# 文字の角度」になる。常に横書きで見せるため、90 度回した部品には 90 を書く。
+
+VERTICAL_AT_0 = {"Device:R", "Device:C", "Device:C_Polarized", "Device:L", "Device:FerriteBead",
+                 "Device:Fuse", "Device:Battery_Cell"}
+HORIZONTAL_AT_0 = {"Device:D_Schottky", "Device:D_TVS", "Jumper:SolderJumper_2_Bridged"}
+
+
+def body_rectangles(text):
+    """{lib_id: (左, 上)}。回路図に埋め込まれたシンボル定義から、本体の四角形の左上を拾う。
+
+    座標はシンボルの原点から見た回路図上の向き (Y は下向き)。四角形の無いシンボルは入らない。
+    """
+    found = {}
+    for m in re.finditer(r'\n\t\t\(symbol "([^"]+)"\n', text):
+        end = block_end(text, m.start() + 3)
+        best = None
+        for r in re.finditer(r'\(rectangle\s*\(start ([-\d.]+) ([-\d.]+)\)\s*\(end ([-\d.]+) ([-\d.]+)\)',
+                             text[m.start():end]):
+            x1, y1, x2, y2 = map(float, r.groups())
+            area = abs(x2 - x1) * abs(y2 - y1)
+            if best is None or area > best[0]:
+                best = (area, min(x1, x2), -max(y1, y2))
+        if best and best[0] > 5:
+            found[m.group(1)] = best[1:]
+    return found
+
+
+def field_layout(lib_id, ref, rot, corner=None):
+    """{欄の名前: (dx, dy, 揃え, 隠すか)} を返す。None なら自動配置のままにする。
+
+    corner は本体の四角形の左上 (あれば)。
+    """
+    turned = rot in (90, 270)
+    if ref.startswith("#PWR"):
+        return {"Reference": (0, 0, None, True), "Value": (0, 0, None, True)}
+    if ref.startswith("#FLG"):
+        return {"Reference": (0, 0, None, True), "Value": (0, -5.08, None, False)}
+    if lib_id in VERTICAL_AT_0 or lib_id in HORIZONTAL_AT_0:
+        if (lib_id in VERTICAL_AT_0) != turned:      # 本体が縦向き: 文字は右側
+            if turned:
+                return {"Reference": (7.62, -1.27, None, False), "Value": (7.62, 1.27, None, False)}
+            return {"Reference": (3.05, -1.27, "left", False), "Value": (3.05, 1.27, "left", False)}
+        return {"Reference": (0, -2.54, None, False), "Value": (0, 2.54, None, False)}
+    if lib_id == "Jumper:SolderJumper_3_Bridged12" and not turned:
+        return {"Reference": (0, -2.54, None, False), "Value": (0, -4.6, None, False)}
+    if lib_id == "Connector:TestPoint" and not turned:
+        return {"Reference": (2.54, -3.6, "left", False), "Value": (2.54, -1.6, "left", False)}
+    if lib_id.startswith("Transistor_FET:") and turned:
+        return {"Reference": (0, -7.4, None, False), "Value": (0, -5.3, None, False)}
+    if corner and rot == 0:
+        # IC やコネクタ: 本体の左上の角の外側に、右揃えで 2 行。上辺や左辺のピンのラベルと重ならない。
+        left, top = corner
+        return {"Reference": (left - 0.6, top - 4.4, "right", False),
+                "Value": (left - 0.6, top - 2.3, "right", False)}
+    return None
+
+
+def field_text(name, value, x, y, angle, justify, hide):
+    return (f'(property "{name}" "{value}"\n\t\t\t(at {x:.2f} {y:.2f} {angle})\n'
+            + ("\t\t\t(hide yes)\n" if hide else "")
+            + "\t\t\t(show_name no)\n\t\t\t(do_not_autoplace no)\n"
+            "\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)\n"
+            + (f"\t\t\t\t(justify {justify})\n" if justify else "")
+            + "\t\t\t)\n\t\t)")
+
+
+def tidy_fields(text):
+    """置いてある全部品について、部品番号と値の文字を field_layout の位置に置き直す。"""
+    out, pos = [], 0
+    corners = body_rectangles(text)
+    marker = "\n\t(symbol\n\t\t(lib_id "
+    while True:
+        start = text.find(marker, pos)
+        if start < 0:
+            break
+        start += 1
+        end = block_end(text, start + 1)
+        block = text[start:end]
+        head = re.search(r'\(lib_id "([^"]+)"\)\s*\(at ([-\d.]+) ([-\d.]+) (\d+)\)', block)
+        ref = re.search(r'\(property "Reference" "([^"]*)"', block).group(1)
+        lib_id, x, y, rot = head.group(1), float(head.group(2)), float(head.group(3)), int(head.group(4))
+        layout = field_layout(lib_id, ref, rot, corners.get(lib_id))
+        if layout:
+            for name, (dx, dy, justify, hide) in layout.items():
+                a = block.index(f'(property "{name}" "')
+                b = block_end(block, a)
+                value = re.match(r'\(property "[^"]+" "((?:[^"\\]|\\.)*)"', block[a:b]).group(1)
+                angle = 90 if rot in (90, 270) else 0
+                block = block[:a] + field_text(name, value, x + dx, y + dy, angle, justify, hide) + block[b:]
+        out.append(text[pos:start])
+        out.append(block)
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def untangle(text):
+    """MCP が引いた直結の線のうち、見づらいものをラベルに置き換える。
+
+    MCP は同じネットのピンが 14 mm 以内で向かい合っていると、ラベルを置かずに 2 本のピンを
+    直接結ぶ。縦に並んだ部品どうしなら見やすいが、2 列コネクタでは本体を斜めや横に
+    突っ切る線になるので、そういう線だけ消して、ラベルの無い側にラベルを置く。
+    """
+    labels = {(x, y): (name, int(angle)) for name, x, y, angle in
+              re.findall(r'\(label "([^"]+)"\s*\(at ([-\d.]+) ([-\d.]+) (\d+)\)', text)}
+    wires = list(re.finditer(r'\n\t\(wire\s*\(pts\s*\(xy ([-\d.]+) ([-\d.]+)\)\s*\(xy ([-\d.]+) ([-\d.]+)\)\s*\)',
+                             text))
+    for m in reversed(wires):
+        a, b = (m.group(1), m.group(2)), (m.group(3), m.group(4))
+        dx, dy = abs(float(a[0]) - float(b[0])), abs(float(a[1]) - float(b[1]))
+        diagonal = dx > 0.01 and dy > 0.01
+        across = dy <= 0.01 and dx >= 12
+        if not (diagonal or across) or (a in labels) == (b in labels):
+            continue
+        have, need = (a, b) if a in labels else (b, a)
+        name, angle = labels[have]
+        angle = (angle + 180) % 360
+        justify = "left" if angle in (0, 90) else "right"
+        label = (f'(label "{name}"\n\t\t(at {need[0]} {need[1]} {angle})\n\t\t(effects\n\t\t\t(font\n'
+                 f'\t\t\t\t(size 1.27 1.27)\n\t\t\t)\n\t\t\t(justify {justify} bottom)\n\t\t)\n'
+                 f'\t\t(uuid "{uuid.uuid4()}")\n\t)')
+        start = m.start() + 2
+        text = text[:start] + label + text[block_end(text, start):]
+    return text
+
+
 class Canvas:
     """部品・電源シンボル・未接続マーク・注記を溜めておき、回路図ファイルに書き出す。
 
@@ -170,9 +301,11 @@ class Canvas:
             m.call("add_schematic_text", schematicPath=sch, text=string, position=[x, y],
                    fontSize=size)
 
-    def _set_paper(self, path):
+    def _finish(self, path):
+        """MCP での編集が全部終わったあとの仕上げ (用紙サイズ、見づらい直結線、文字の位置)。"""
         text = path.read_text()
-        path.write_text(re.sub(r'\(paper "[^"]*"\)', f'(paper "{self.paper}")', text, count=1))
+        text = re.sub(r'\(paper "[^"]*"\)', f'(paper "{self.paper}")', text, count=1)
+        path.write_text(tidy_fields(untangle(text)))
 
 
 class Sheet(Canvas):
@@ -217,7 +350,7 @@ class Sheet(Canvas):
                                   r"\1passive", text)
                 assert n == 1, (self.path.name, name, n)
         self.path.write_text(text)
-        self._set_paper(self.path)
+        self._finish(self.path)
         return self
 
 
@@ -280,20 +413,23 @@ class Project(Canvas):
         for sheet_path, *_ in self.blocks:
             rel = os.path.relpath(sheet_path, self.dir)
             text = text.replace(f'"Sheetfile" "{sheet_path}"', f'"Sheetfile" "{rel}"')
-        # passive のシートピンを、そのシートの箱の中だけで書き換える。
         for _, title, _, pins, _ in self.blocks:
-            passive = [port for port, shape, _, _ in pins if shape == "passive"]
-            if not passive:
-                continue
             start = text.rfind("\n\t(sheet", 0, text.index(f'"Sheetname" "{title}"')) + 2
             end = block_end(text, start)
             block = text[start:end]
-            for port in passive:
-                block, n = re.subn(r'(\(pin "%s" )bidirectional' % re.escape(port), r"\1passive", block)
-                assert n == 1, (title, port, n)
+            # passive のシートピンを、そのシートの箱の中だけで書き換える。
+            for port, shape, _, _ in pins:
+                if shape == "passive":
+                    block, n = re.subn(r'(\(pin "%s" )bidirectional' % re.escape(port), r"\1passive", block)
+                    assert n == 1, (title, port, n)
+            # MCP はシートピンの文字の揃えを逆に書く (文字が箱の外に出る) ので直す。
+            block = re.sub(r'(\(pin "[^"]+" \w+\s*\(at [-\d.]+ [-\d.]+ 180\).*?\(justify )right', r"\1left",
+                           block, flags=re.S)
+            block = re.sub(r'(\(pin "[^"]+" \w+\s*\(at [-\d.]+ [-\d.]+ 0\).*?\(justify )left', r"\1right",
+                           block, flags=re.S)
             text = text[:start] + block + text[end:]
         self.top.write_text(text)
-        self._set_paper(self.top)
+        self._finish(self.top)
         return self
 
     def erc(self):

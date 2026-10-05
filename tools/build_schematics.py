@@ -62,58 +62,62 @@ def add_ports(s, ports):
 def power_in(directory, fuse_value):
     """ヒューズの定格が基板ごとに違うので、このシートだけは各プロジェクトのディレクトリに作る。"""
     s = Sheet(directory / "power_in.kicad_sch", 1)
-    s.text("12V input: fuse, reverse-polarity protection (ideal diode), TVS, 5.1 V buck", (30, 14), 2.5)
+    s.text("12V input: fuse, TVS, reverse-polarity protection (ideal diode), input filter, 5.1 V buck", (30, 14), 2.5)
 
     # 入力コネクタとヒューズ
     s.part("Connector_Generic:Conn_01x02", "J101", "12V_IN",
-           "Connector_Molex:Molex_Nano-Fit_105309-xx02_1x02_P2.50mm_Vertical", (40, 40),
+           "Connector_Molex:Molex_Nano-Fit_105309-xx02_1x02_P2.50mm_Vertical", (36, 40),
            {1: "VIN_RAW", 2: "GND"})
-    s.part("Device:Fuse", "F101", fuse_value, "Fuse:Fuse_Littelfuse-NANO2-451_453", (60, 30),
+    s.part("Device:Fuse", "F101", fuse_value, "Fuse:Fuse_Littelfuse-NANO2-451_453", (56, 30),
            {1: "VIN_RAW", 2: "VIN_FUSED"}, rot=90)
-    s.part("Device:D_TVS", "D101", "SMBJ24CA", "Diode_SMD:D_SMB", (72, 44),
+    s.part("Device:D_TVS", "D101", "SMBJ24CA", "Diode_SMD:D_SMB", (60, 46),
            {1: "VIN_FUSED", 2: "GND"}, rot=90)
 
     # 理想ダイオード (LM74700 + N-ch MOSFET)。ソースが入力側、ドレインが出力側。
     s.part("Transistor_FET:DMT6008LFG", "Q101", "DMT6007LFG-7", "Package_SON:Diodes_PowerDI3333-8",
-           (96, 30), {1: "VIN_FUSED", 2: "VIN_FUSED", 3: "VIN_FUSED", 4: "IDEAL_GATE", 5: "+12V"}, rot=90)
+           (104, 30), {1: "VIN_FUSED", 2: "VIN_FUSED", 3: "VIN_FUSED", 4: "IDEAL_GATE", 5: "+12V"}, rot=90)
     s.part("Power_Management:LM74700", "U101", "LM74700QDBVRQ1", "Package_TO_SOT_SMD:SOT-23-6",
-           (96, 56), {1: "IDEAL_VCAP", 2: "GND", 3: "VIN_FUSED", 4: "+12V", 5: "IDEAL_GATE", 6: "VIN_FUSED"})
-    cap(s, "C101", "22n 50V", (84, 70), "VIN_FUSED", "GND", C0603)
-    cap(s, "C102", "100n 50V", (108, 70), "IDEAL_VCAP", "VIN_FUSED", C0603)
-    s.part("Device:C_Polarized", "C103", "47u 50V", "Capacitor_SMD:CP_Elec_6.3x7.7", (124, 44),
+           (104, 56), {1: "IDEAL_VCAP", 2: "GND", 3: "VIN_FUSED", 4: "+12V", 5: "IDEAL_GATE", 6: "VIN_FUSED"})
+    cap(s, "C101", "22n 50V", (90, 72), "VIN_FUSED", "GND", C0603)
+    cap(s, "C102", "100n 50V", (118, 72), "IDEAL_VCAP", "VIN_FUSED", C0603)
+    s.part("Device:C_Polarized", "C103", "47u 50V", "Capacitor_SMD:CP_Elec_6.3x7.7", (132, 44),
            {1: "+12V", 2: "GND"})
+
+    # 入力 EMI フィルタ。C103 と降圧側のセラミックで π 型になる。不要なら 0 Ω に載せ替える。
+    s.part("Device:FerriteBead", "FB101", "BLM31KN121SH1", "Inductor_SMD:L_1206_3216Metric", (134, 22),
+           {1: "+12V", 2: "BUCK_VIN"}, rot=90)
 
     # 降圧 LM61460 (400 kHz、5.1 V)
     s.part("hat:LM61460", "U102", "LM61460AASQRJRRQ1", "hat:Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm",
-           (176, 60), {8: "+12V", 12: "+12V", 7: "BUCK_EN", 6: "BUCK_RT", 1: "+5V",
+           (188, 60), {8: "BUCK_VIN", 12: "BUCK_VIN", 7: "BUCK_EN", 6: "BUCK_RT", 1: "+5V",
                        10: "BUCK_SW", 14: "BUCK_CBOOT", 13: "BUCK_RBOOT", 4: "BUCK_FB",
                        5: "BUCK_PGOOD", 2: "BUCK_VCC", 3: "GND", 9: "GND", 11: "GND"})
-    cap(s, "C104", "4.7u 50V", (140, 30), "+12V", "GND", C1206)
-    cap(s, "C105", "4.7u 50V", (150, 30), "+12V", "GND", C1206)
-    cap(s, "C106", "100n 50V", (160, 30), "+12V", "GND", C0603)
-    cap(s, "C107", "100n 50V", (170, 30), "+12V", "GND", C0603)
-    res(s, "R101", "100k", (140, 56), "+12V", "BUCK_EN")          # EN の分圧: 約 6.5 V で起動
-    res(s, "R102", "24.3k", (140, 72), "BUCK_EN", "GND")
-    res(s, "R103", "33.2k", (152, 78), "BUCK_RT", "GND")          # 400 kHz
-    cap(s, "C108", "100n", (152, 94), "+5V", "GND")               # BIAS
-    cap(s, "C109", "1u", (200, 86), "BUCK_VCC", "GND")
-    res(s, "R104", "0", (204, 44), "BUCK_RBOOT", "BUCK_CBOOT", rot=90)   # 0〜100 Ω で立ち上がりを調整
-    cap(s, "C110", "100n", (216, 52), "BUCK_CBOOT", "BUCK_SW")
-    s.part("Device:L", "L101", "4.7u", "Inductor_SMD:L_Wuerth_XHMI-6060", (232, 40),
+    cap(s, "C104", "4.7u 50V", (146, 30), "BUCK_VIN", "GND", C1206)
+    cap(s, "C105", "4.7u 50V", (160, 30), "BUCK_VIN", "GND", C1206)
+    cap(s, "C106", "100n 50V", (174, 30), "BUCK_VIN", "GND", C0603)
+    cap(s, "C107", "100n 50V", (188, 30), "BUCK_VIN", "GND", C0603)
+    res(s, "R101", "100k", (146, 56), "BUCK_VIN", "BUCK_EN")          # EN の分圧: 約 6.5 V で起動
+    res(s, "R102", "24.3k", (146, 72), "BUCK_EN", "GND")
+    res(s, "R103", "33.2k", (160, 78), "BUCK_RT", "GND")          # 400 kHz
+    cap(s, "C108", "100n", (160, 94), "+5V", "GND")               # BIAS
+    cap(s, "C109", "1u", (212, 86), "BUCK_VCC", "GND")
+    res(s, "R104", "0", (216, 44), "BUCK_RBOOT", "BUCK_CBOOT", rot=90)   # 0〜100 Ω で立ち上がりを調整
+    cap(s, "C110", "100n", (228, 52), "BUCK_CBOOT", "BUCK_SW")
+    s.part("Device:L", "L101", "4.7u", "Inductor_SMD:L_Wuerth_XHMI-6060", (244, 40),
            {1: "BUCK_SW", 2: "+5V"}, rot=90)
-    res(s, "R105", "100k", (228, 62), "+5V", "BUCK_FB")           # 5.1 V = 1.0 V x (1 + 100k/24.3k)
-    res(s, "R107", "24.3k", (228, 78), "BUCK_FB", "GND")
-    res(s, "R106", "1k", (240, 62), "+5V", "BUCK_FF")             # フィードフォワード 22 pF + 1 kΩ
-    cap(s, "C111", "22p", (240, 78), "BUCK_FF", "BUCK_FB")
-    res(s, "R108", "100k", (252, 62), "+5V", "BUCK_PGOOD")
-    testpoint(s, "TP101", "PGOOD", (252, 78), "BUCK_PGOOD")
-    cap(s, "C112", "47u 10V", (264, 44), "+5V", "GND", C1210)
-    cap(s, "C113", "47u 10V", (274, 44), "+5V", "GND", C1210)
-    cap(s, "C114", "47u 10V", (284, 44), "+5V", "GND", C1210)
-    cap(s, "C115", "100n", (294, 44), "+5V", "GND")
-    # 12V が無いまま 5V が外から入った場合に、降圧 IC の内蔵ダイオードを迂回させる
-    s.part("Device:D_Schottky", "D102", "PMEG4010", "Diode_SMD:D_SOD-123F", (204, 20),
-           {1: "+12V", 2: "+5V"})
+    res(s, "R105", "100k", (240, 62), "+5V", "BUCK_FB")           # 5.1 V = 1.0 V x (1 + 100k/24.3k)
+    res(s, "R107", "24.3k", (240, 78), "BUCK_FB", "GND")
+    res(s, "R106", "1k", (252, 62), "+5V", "BUCK_FF")             # フィードフォワード 22 pF + 1 kΩ
+    cap(s, "C111", "22p", (252, 78), "BUCK_FF", "BUCK_FB")
+    res(s, "R108", "100k", (264, 62), "+5V", "BUCK_PGOOD")
+    testpoint(s, "TP101", "PGOOD", (264, 78), "BUCK_PGOOD")
+    cap(s, "C112", "47u 10V", (272, 44), "+5V", "GND", C1210)
+    cap(s, "C113", "47u 10V", (285, 44), "+5V", "GND", C1210)
+    cap(s, "C114", "47u 10V", (298, 44), "+5V", "GND", C1210)
+    cap(s, "C115", "100n", (311, 44), "+5V", "GND")
+    # 12V が無いまま 5V が外から入った場合に、降圧 IC の内蔵ダイオードを迂回させる (5V → 降圧の入力)
+    s.part("Device:D_Schottky", "D102", "PMEG4010EH", "Diode_SMD:D_SOD-123F", (216, 20),
+           {1: "BUCK_VIN", 2: "+5V"})
 
     s.power("+12V", (120, 100))
     s.power("+5V", (132, 100))
@@ -121,8 +125,9 @@ def power_in(directory, fuse_value):
     s.flag("+12V", (120, 112))
     s.flag("+5V", (132, 112))
     s.flag("GND", (156, 112))
-    s.flag("VIN_RAW", (40, 56))
-    s.flag("VIN_FUSED", (60, 56))
+    s.flag("BUCK_VIN", (168, 112))
+    s.flag("VIN_RAW", (36, 60))
+    s.flag("VIN_FUSED", (50, 60))
     s.paper = "A3"
     return s, []
 
@@ -223,7 +228,7 @@ def gnss():
     s.part("Device:L", "L501", "LQG15HS47NJ02", L0402, (68, 96), {1: "ANT_A", 2: "RF"})
     cap(s, "C506", "10n", (56, 108), "ANT_A", "GND")
     s.part("Device:FerriteBead", "FB501", "BLM15HB121SH1", L0402, (40, 132), {1: "+3V3", 2: "ANT_S"}, rot=90)
-    cap(s, "C505", "100n", (52, 140), "ANT_S", "GND")
+    cap(s, "C505", "100n", (44, 150), "ANT_S", "GND")
     res(s, "R507", "10", (64, 126), "ANT_S", "ANT_E", rot=90)     # 電流検出
     res(s, "R508", "220", (64, 140), "ANT_S", "ANT_T7E", rot=90)
     s.part("Transistor_BJT:BC857", "Q502", "BC857", SOT23, (84, 144), {1: "ANT_E", 2: "ANT_T7E", 3: "ANT_B"})
@@ -232,8 +237,8 @@ def gnss():
 
     # バックアップ電池 (3.3V から充電)
     s.part("Device:D_Schottky", "D501", "BAS70H", "Diode_SMD:D_SOD-123F", (196, 40), {2: "+3V3", 1: "VBCKP_CHG"})
-    res(s, "R501", "1k", (210, 40), "VBCKP_CHG", "VBCKP", rot=90)
-    s.part("Device:Battery_Cell", "BT501", "MS621T-FL11E", BATT, (224, 50), {1: "VBCKP", 2: "GND"})
+    res(s, "R501", "1k", (224, 40), "VBCKP_CHG", "VBCKP", rot=90)
+    s.part("Device:Battery_Cell", "BT501", "MS621T-FL11E", BATT, (244, 50), {1: "VBCKP", 2: "GND"})
 
     # インターフェース切替 (既定は SPI + UART2)
     s.part("Jumper:SolderJumper_2_Bridged", "JP501", "D_SEL", JP2, (196, 70), {1: "D_SEL", 2: "GND"})
@@ -273,7 +278,7 @@ def gnss():
     s.power("+3V3", (120, 30))
     s.power("GND", (120, 210))
     s.flag("VBUS", (100, 196))
-    s.flag("VBCKP", (240, 40))
+    s.flag("VBCKP", (262, 44))
     ports = [("SPI_CS", "input", "L", "GNSS_SPI_CS"), ("SPI_CLK", "input", "L", "GNSS_SPI_CLK"),
              ("SPI_MOSI", "input", "L", "GNSS_SPI_MOSI"), ("SPI_MISO", "output", "L", "GNSS_SPI_MISO"),
              ("UART_TX", "input", "L", "GNSS_UART_TX"), ("UART_RX", "output", "L", "GNSS_UART_RX"),
@@ -303,7 +308,8 @@ def adc():
     res(s, "R601", "10k", (190, 60), "+3V3", "ADC_CS")           # ホストが入力状態でも非選択を保つ
     res(s, "R602", "10k", (200, 60), "+3V3", "ADC_RST")          # RST/PD は High 固定 (リセットは SPI コマンド)
     res(s, "R603", "10k", (190, 110), "ADC_DAISY", "GND")
-    testpoint(s, "TP601", "ALARM", (200, 110), "ADC_ALARM")
+    testpoint(s, "TP601", "ALARM", (204, 110), "ADC_ALARM")
+    testpoint(s, "TP602", "DAISY", (176, 110), "ADC_DAISY")
     s.power("+5V", (100, 30))
     s.power("+3V3", (160, 30))
     s.power("GND", (130, 150))
@@ -375,7 +381,8 @@ def rtc():
     res(s, "R803", "4.7k", (160, 50), "+3V3", "I2C_SCL")
     res(s, "R804", "4.7k", (170, 50), "+3V3", "I2C_SDA")
     res(s, "R805", "10k", (90, 110), "RTC_EVI", "GND")           # 未使用の入力は固定
-    testpoint(s, "TP801", "CLKOUT", (90, 96), "RTC_CLKOUT")
+    testpoint(s, "TP802", "EVI", (76, 110), "RTC_EVI")
+    testpoint(s, "TP801", "CLKOUT", (64, 96), "RTC_CLKOUT")
     s.power("+3V3", (110, 36))
     s.power("GND", (120, 124))
     s.flag("RTC_VBAT", (164, 104))
@@ -462,7 +469,91 @@ def debix():
     return p, sheets
 
 
-TARGETS = {"debix": debix}
+# --- Pi 5 版: CAN コントローラ (MCP2518FD x2) ------------------------------------
+
+def can_ctrl(directory):
+    s = Sheet(directory / "can_ctrl.kicad_sch", 10)
+    s.text("CAN controllers: MCP2518FD x2 on SPI1, one 40 MHz oscillator feeding both", (50, 14), 2.5)
+    for k, y in ((1, 60), (2, 116)):
+        u = f"U100{k}"
+        s.part("Interface_CAN_LIN:MCP2518FD-xQBB", u, "MCP2518FDT-E/QBB",
+               "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm", (110, y),
+               {14: "+3V3", 7: "GND", 15: "GND",
+                10: "SPI_SCK", 11: "SPI_MOSI", 12: f"SDO{k}", 13: f"CAN{k}_CS",
+                6: f"OSC1_{k}", 5: None,                       # 外部クロックを入れるので OSC2 は開放
+                1: f"CAN{k}_TXD", 2: f"CAN{k}_RXD", 4: f"CAN{k}_INT",
+                3: None, 8: None, 9: None})                    # CLKO、GPIO1、GPIO0/XSTBY は使わない
+        cap(s, f"C100{k}", "100n", (72, y - 24), "+3V3", "GND")
+        res(s, f"R10{k}1", "10k", (84, y - 24), "+3V3", f"CAN{k}_CS")       # ホストが入力状態でも非選択を保つ
+        res(s, f"R10{k}2", "10k", (150, y - 24), "+3V3", f"CAN{k}_INT")
+        # SDO は 2 個を 1 本にまとめるので、それぞれ直列抵抗を通す
+        res(s, f"R10{k}3", "33", (72, y + 20), f"SDO{k}", "SPI_MISO", rot=90)
+        res(s, f"R10{k}4", "33", (196, 88 + 10 * k), "CLK_40M", f"OSC1_{k}", rot=90)
+    s.part("Oscillator:SiT8008xx-2x-xxE", "Y1001", "SiT8924BA-22-33E-40.000000",
+           "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm", (196, 66),
+           {4: "+3V3", 2: "GND", 1: "+3V3", 3: "CLK_40M"})     # OE は High 固定 (常時出力)
+    cap(s, "C1003", "100n", (176, 44), "+3V3", "GND")
+    cap(s, "C1004", "10u", (164, 44), "+3V3", "GND", C0805)
+    s.power("+3V3", (212, 36))
+    s.power("GND", (128, 144))
+    ports = [("SPI_SCK", "input", "L", "CAN_SPI_SCK"), ("SPI_MOSI", "input", "L", "CAN_SPI_MOSI"),
+             ("SPI_MISO", "output", "L", "CAN_SPI_MISO"),
+             ("CAN1_CS", "input", "L", "CAN1_CS"), ("CAN2_CS", "input", "L", "CAN2_CS"),
+             ("CAN1_INT", "output", "L", "CAN1_INT"), ("CAN2_INT", "output", "L", "CAN2_INT"),
+             ("CAN1_TXD", "output", "R", "CAN1_TXD"), ("CAN1_RXD", "input", "R", "CAN1_RXD"),
+             ("CAN2_TXD", "output", "R", "CAN2_TXD"), ("CAN2_RXD", "input", "R", "CAN2_RXD")]
+    add_ports(s, ports)
+    return s, ports
+
+
+# --- Pi 5 版の最上位 -------------------------------------------------------------
+
+def rpi5():
+    p = Project(ROOT / "rpi5", "rpi5-hat")
+    sheets = [power_in(p.dir, "5A (0452005.MRL)")] + common_sheets() + [can_ctrl(p.dir)]
+    p.paper = "A3"
+    p.text("Raspberry Pi 5 HAT - top level (J1 = 40-pin header; CAN ch1 = can0, ch2 = can1 on the Pi)", (30, 16), 3)
+    layout = {"power_in": (30, 28), "power_3v3": (30, 40), "can1": (30, 54), "can2": (30, 68),
+              "can_ctrl": (30, 82), "gnss": (100, 28), "adc": (100, 56), "sw_in": (170, 28),
+              "main_conn": (250, 28)}
+    spare = {"SPARE0": "GPIO2", "SPARE1": "GPIO3", "SPARE2": "GPIO12", "SPARE3": "GPIO16"}
+    for sheet, ports in sheets:
+        name = sheet.path.stem
+        ports = [(port, shape, side, spare.get(net, net)) for port, shape, side, net in ports]
+        p.block(sheet.path, name.upper(), layout[name], ports)
+
+    header = {1: "+3V3_PI", 17: None,                                  # 3.3V は ID EEPROM にだけ使う
+              2: "+5V", 4: "+5V",
+              6: "GND", 9: "GND", 14: "GND", 20: "GND", 25: "GND", 30: "GND", 34: "GND", 39: "GND",
+              3: "GPIO2", 5: "GPIO3", 32: "GPIO12", 36: "GPIO16",
+              7: "GNSS_SPI_CS", 26: "GNSS_SPI_CLK", 29: "GNSS_SPI_MISO", 31: "GNSS_SPI_MOSI",
+              8: "GNSS_UART_TX", 10: "GNSS_UART_RX",
+              13: "GNSS_RESET", 15: "GNSS_EXTINT", 16: "GNSS_PPS",
+              12: "CAN1_CS", 11: "CAN2_CS", 22: "CAN1_INT", 18: "CAN2_INT",
+              35: "CAN_SPI_MISO", 38: "CAN_SPI_MOSI", 40: "CAN_SPI_SCK",
+              19: "HDR_MSPI_MOSI", 21: "MSPI_MISO", 23: "HDR_MSPI_SCLK", 24: "HDR_ADC_CS",
+              33: "SW_INT", 37: "HDR_SW_CS",
+              27: "ID_SD", 28: "ID_SC"}
+    p.part("Connector_Generic:Conn_02x20_Odd_Even", "J1", "RPI_40PIN",
+           "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical", (70, 170), header)
+    for i, (ref, a, b) in enumerate([("R1", "HDR_MSPI_SCLK", "MSPI_SCLK"), ("R2", "HDR_MSPI_MOSI", "MSPI_MOSI"),
+                                     ("R3", "HDR_ADC_CS", "ADC_CS"), ("R4", "HDR_SW_CS", "SW_CS")]):
+        res(p, ref, "33", (124, 154 + 8 * i), a, b, rot=90)
+    # HAT+ の ID EEPROM (アドレス 0x50)。書き込むときは TP1 を GND に落とす。
+    p.part("Memory_EEPROM:CAT24C256", "U1", "CAT24C32YI-GT3", "Package_SO:TSSOP-8_4.4x3mm_P0.65mm", (176, 170),
+           {1: "GND", 2: "GND", 3: "GND", 4: "GND", 5: "ID_SD", 6: "ID_SC", 7: "ID_WP", 8: "+3V3_PI"})
+    cap(p, "C1", "100n", (156, 152), "+3V3_PI", "GND")
+    res(p, "R5", "3.9k", (200, 152), "+3V3_PI", "ID_SD")
+    res(p, "R6", "3.9k", (212, 152), "+3V3_PI", "ID_SC")
+    res(p, "R7", "1k", (224, 152), "+3V3_PI", "ID_WP")
+    testpoint(p, "TP1", "ID_WP", (224, 176), "ID_WP")
+    p.flag("+3V3_PI", (156, 180))
+    p.power("+5V", (110, 196))
+    p.power("GND", (124, 196))
+    return p, sheets
+
+
+TARGETS = {"debix": debix, "rpi5": rpi5}
 
 
 RAILS = {"+12V", "+5V", "+3V3", "GND"}
