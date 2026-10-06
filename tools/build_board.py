@@ -12,6 +12,7 @@ DEBIX 本体の 3D データの座標 (mech/debix-infinity.json) と同じ向き
 DEBIX の部品との位置関係をそのまま読める。KiCad 上では左上が (ORIGIN_X, ORIGIN_Y)。
 """
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -66,15 +67,21 @@ FRAME = Frame((ORIGIN_X, ORIGIN_Y), WIDTH, HEIGHT)
 xy = FRAME.xy
 board_xy = FRAME.board_xy
 
+ADC_SHIFT = float(os.environ.get("HAT_ADC_SHIFT", "0"))
 # 位置を決めて置く部品: 名前 → (u, v, 回転, 面)。名前が "J901.1" の形なら、そのパッドを置く位置。
 ANCHORS = {
     "common": {
         "J901.1": (60.9, 45.5, 270, "F"),      # メインコネクタ: 右の縁に縦置き。1 番 (12V) が上
-        "U601": (47.6, 24.0, 90, "F"),         # ADC モジュール: アナログ側の辺をメインコネクタに向ける
+        # ADC モジュール: アナログ側の辺をメインコネクタに向ける。モジュールとコネクタのあいだは、アナログ入力・
+        # スイッチ入力・CAN・UART が並んで通る通路なので、HAT_ADC_SHIFT mm だけ西へ寄せて広げられるようにしてある
+        "U601": (47.6 - ADC_SHIFT, 24.0, 90, "F"),
         "U501": (15.4, 33.3, 0, "F"),          # ZED: RF_IN が左上
         "J502.1": (2.1, 39.35, 180, "F"),      # SMA: 左の縁。信号パッドを ZED の RF_IN と同じ高さに
         "J501": (14.4, 16.6, 0, "F"),          # GNSS の USB-C (垂直)
-        "U701": (49.2, 6.9, 90, "F"),          # スイッチ入力 IC
+        # スイッチ入力 IC は裏面。裏返すと入力ピンの並びがメインコネクタの並びと同じ向きになり、
+        # 19 本を交差させずに裏面だけで引ける (部品面に置くと全部が逆順になる)。
+        "U701": (49.2, 6.9, 90, "B"),
+        "R702": (41.0, 4.5, 90, "B"),           # スイッチ IC の CS のプルアップ。IC の西を回る線の外側
         # 降圧 (GNSS から遠い右側)。入力コンデンサは IC の VIN/PGND の両脇、SW は右のインダクタへ。
         "U102": (45.5, 42.9, 0, "F"),
         "C107": (46.5, 46.05, 0, "F"),          # 100 nF: VIN2-PGND2 の直近
@@ -94,11 +101,12 @@ ANCHORS = {
         # アンテナ給電のインダクタは RF の線のすぐ脇 (SMA と ZED の間)
         "L501": (5.5, 38.2, 90, "F"),
         # 裏面: 小さな IC は、つながる相手の近くに場所を決めておく (受動部品はそのまわりに自動で付く)
-        "U301": (45.0, 31.0, 0, "B"),          # CAN ch1 トランシーバ (ADC モジュールの裏)
-        "U401": (45.0, 25.0, 0, "B"),          # CAN ch2
+        "U301": (45.0, 31.6, 0, "B"),          # CAN ch1 トランシーバ (ADC モジュールの裏)
+        "U401": (46.0, 28.0, 0, "B"),          # CAN ch2 (スイッチ入力 SW0・SW1 が IC の西へ回る通り道 Y 25〜27 を空ける)
         # CAN の終端と STB のジャンパは、HAT を載せたまま触れるよう部品面の中央にまとめる
-        "JP301": (35.4, 32.4, 0, "F"), "JP302": (35.4, 29.6, 0, "F"), "JP303": (35.4, 21.2, 0, "F"),
-        "JP401": (35.4, 26.8, 0, "F"), "JP402": (35.4, 24.0, 0, "F"), "JP403": (35.4, 18.4, 0, "F"),
+        "JP301": (35.4 - ADC_SHIFT, 32.4, 0, "F"), "JP302": (35.4 - ADC_SHIFT, 29.6, 0, "F"),
+        "JP303": (35.4 - ADC_SHIFT, 21.2, 0, "F"), "JP401": (35.4 - ADC_SHIFT, 26.8, 0, "F"),
+        "JP402": (35.4 - ADC_SHIFT, 24.0, 0, "F"), "JP403": (35.4 - ADC_SHIFT, 18.4, 0, "F"),
         "U202": (55.2, 42.6, 0, "B"),          # センサ用 5V の電流制限
         "U203": (55.2, 38.2, 0, "B"),          # 外部向け 3.3V の電流制限
         "U201": (29.5, 17.5, 0, "B"),          # 3.3V LDO (中央)
@@ -137,6 +145,8 @@ RESERVED = {
 # 足が裏面から出る長さ [mm] (はんだの盛り上がりを含む)
 PROTRUSION = [("Harwin_Gecko", 2.0), ("USB_C_Receptacle", 1.0), ("PinHeader", 1.2)]
 OVERHANG = {"J502"}                            # 基板の縁からはみ出して付く部品
+# コートヤードが重なってもよい組: メインコネクタ (裏面はピンが出ているだけ) と、そのピンの脇に置く 15 nF
+ALLOWED_OVERLAP = [("J901", "C7")]
 # 自動配置の相手を個別に決める: 部品 → 相手のパッド
 AUTO_TARGET = {
     "D301": "J901.11", "D401": "J901.12",      # CAN の TVS はコネクタの直近
@@ -147,6 +157,15 @@ AUTO_TARGET = {
     "R1": "J1", "R2": "J1", "R3": "J1", "R4": "J1",
 }
 AUTO_SIDE = {}                                 # 自動配置の面を個別に決める: 部品 → "F" / "B"
+# スイッチ入力の 15 nF: 外側の列のピンのぶん (偶数) はコネクタのピンの脇 (裏面、基板の縁側) に置く
+# (connector_caps)。内側の列のぶん (奇数) は、ピンの脇に置く場所が無いので部品面に置き、裏面の
+# 直列抵抗のコネクタ側のパッドとビアでつなぐ。裏面は線が 0.5 mm 間隔で並ぶので、線の横には置けない。
+for _k in range(1, 19, 2):
+    AUTO_SIDE[f"C{711 + _k}"] = "F"
+    AUTO_TARGET[f"C{711 + _k}"] = f"R{711 + _k}.1"
+# スイッチ IC の電源のパスコンも部品面 (裏面は IC のまわりを 19 本の線が囲んでいて、置くと線の通り道を塞ぐ)
+AUTO_SIDE["C701"], AUTO_TARGET["C701"] = "F", "U701.37"
+AUTO_SIDE["C702"], AUTO_TARGET["C702"] = "F", "U701.19"
 EDGE = 0.4                                     # 外形から部品までの最小距離
 HOLE_KEEPOUT = 3.2                             # 取付穴の中心から、スタンドオフの頭が来る範囲
 # ホスト基板: 部品の高さのデータ (mech/) と、ホストの部品面から HAT の裏面までの距離 [mm]
@@ -236,6 +255,71 @@ def write_rules(target):
     path.write_text(json.dumps(pro, indent=2) + "\n")
 
 
+def switch_comb(board):
+    """スイッチ入力 IC (U701) のまわりの 0402 を、ピンから伸ばした線の上に櫛の形で並べる。{部品: (u, v, 回転)} を返す。
+
+    対象は入力の直列抵抗 (R711〜) と、上の列の西端にある内部 LDO のコンデンサ (C703〜C705) と INT のプルアップ
+    (R701)。ピンは 0.5 mm 間隔なので 3 段にずらして置く (同じ段の部品は 1.5 mm 間隔。線は隣の部品の
+    パッドを少し避けて通る。4 段にすると櫛が高くなり、自動配線の結果はかえって悪かった)。
+    上の列のピンは真上へ、下の列のピンは IC の東か西を回り込む線の上へ。どの部品もピン側のパッドを下にする。
+    """
+    ic = board.FindFootprintByReference("U701")
+    cx, cy = board_xy(ic.GetPosition())
+    pins = {pad.GetNetname(): board_xy(pad.GetPosition()) for pad in ic.Pads()
+            if "/IN" in pad.GetNetname() or "CAP_" in pad.GetNetname() or pad.GetNetname().endswith("SW_INT")}
+    groups = {"top": [], "east": [], "west": []}
+    for fp in board.GetFootprints():
+        nets = [p.GetNetname() for p in fp.Pads() if p.GetNetname() in pins]
+        if fp.GetReference() in ("C703", "C704", "C705", "R701") or (fp.GetReference().startswith("R7") and nets):
+            px, py = pins[nets[0]]
+            groups["top" if py > cy else "east" if px > cx else "west"].append((px, py, fp, nets[0]))
+    # 上の列は線の間隔を 0.5 → 0.575 mm に少し広げる (隣の 0402 のパッドの横を線が通れる最小の間隔)
+    spots, rows, spread = [], 2.0, 1.15
+    top = sorted(groups["top"], key=lambda g: g[0])
+    middle = (top[0][0] + top[-1][0]) / 2
+    for i, (px, py, fp, net) in enumerate(top):
+        spots.append((fp, net, middle + (px - middle) * spread, py + 2.05 + rows * (i % 3)))
+    # 下の列の東側: 東端のピンほど IC に近い線。西側: 西のピンほど IC に近い線
+    for i, (px, py, fp, net) in enumerate(sorted(groups["east"], key=lambda g: -g[0])):
+        spots.append((fp, net, cx + 6.0 + 0.7 * i, cy + 6.4 - rows * (i % 3)))
+    for i, (px, py, fp, net) in enumerate(sorted(groups["west"], key=lambda g: g[0])):
+        spots.append((fp, net, cx - 5.8 - 0.6 * i, cy + 0.8 - rows * (i % 3)))
+    out = {}
+    for fp, net, u, v in spots:
+        for rot in (90, 270):
+            place(fp, u, v, rot, True)
+            lower = min(fp.Pads(), key=lambda p: board_xy(p.GetPosition())[1])
+            if lower.GetNetname() == net:
+                break
+        out[fp.GetReference()] = (u, v, rot)
+    # IC の東と西を回る線の通り道には、ほかの部品を置かない (裏面)
+    reserved = [(cx + 5.4, 0.4, cx + 10.6, 17.0, "B"), (cx - 7.6, 0.4, cx - 5.2, 12.5, "B")]
+    return out, reserved
+
+
+def connector_caps(board):
+    """スイッチ入力の 15 nF のうち、メインコネクタの外側の列につながるものを、そのピンの脇 (裏面、基板の縁側) に
+    横向きに置く。{部品: (u, v, 回転)} を返す。GND 側のパッドは裏面のベタで GND ピンにつながる。"""
+    j = board.FindFootprintByReference("J901")
+    pins = {pad.GetNetname(): board_xy(pad.GetPosition()) for pad in j.Pads() if pad.GetNumber().isdigit()}
+    out = {}
+    for fp in board.GetFootprints():
+        ref = fp.GetReference()
+        if not (ref.startswith("C7") and 711 <= int(ref[1:]) <= 729):
+            continue
+        net = next(p.GetNetname() for p in fp.Pads() if p.GetNetname() in pins)
+        px, py = pins[net]
+        if px < 61.5:
+            continue                          # 内側の列: 部品面に自動で置く
+        for rot in (0, 180):
+            place(fp, 63.5, py, rot, True)
+            west = min(fp.Pads(), key=lambda p: board_xy(p.GetPosition())[0])
+            if west.GetNetname() == net:
+                break
+        out[ref] = (63.5, py, rot)
+    return out
+
+
 def place_pad(board, name, u, v, rot=0, back=False):
     """部品を、指定したパッドが (u, v) に来るように置く。"""
     ref, number = name.rsplit(".", 1)
@@ -265,6 +349,13 @@ def place_all(board, target):
             fp = board.FindFootprintByReference(name)
             place(fp, u, v, rot, side == "B")
         placed.add(fp.GetReference())
+    comb, comb_reserved = switch_comb(board)
+    placed.update(comb)
+    placed.update(connector_caps(board))
+    # メインコネクタの GND ピンはベタにべったりつなぐ (スイッチ入力のコンデンサの GND がこのベタ経由)
+    for pad in board.FindFootprintByReference("J901").Pads():
+        if pad.GetNetname() == "GND":
+            pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
     for ref, diameter in PAD_DIAMETER.items():
         for pad in board.FindFootprintByReference(ref).Pads():
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
@@ -287,10 +378,14 @@ def place_all(board, target):
         for back in ((False, True) if through else (fp.IsFlipped(),)):
             height = 0.0 if through else placer.part_height(fp)
             if ref != "J1" and not occ.fits(rect, back, height):
-                others = sorted({r for r, (a, b, c, d), sides in marked
-                                 if back in sides and a < rect[2] and c > rect[0] and b < rect[3] and d > rect[1]})
-                problems.append(f"{ref} ({'back' if back else 'front'}) at {tuple(round(x, 1) for x in rect)}: "
-                                + (f"overlaps {others}" if others else "outside the board, on a hole, or too tall here"))
+                hits = sorted({r for r, (a, b, c, d), sides in marked
+                               if back in sides and a < rect[2] and c > rect[0] and b < rect[3] and d > rect[1]})
+                allowed = lambda r: any({ref, r.split(" ")[0]} == {x, r.split(" ")[0]} and r.startswith(y)
+                                        or (ref.startswith(y) and r.split(" ")[0] == x) for x, y in ALLOWED_OVERLAP)
+                others = [r for r in hits if not allowed(r)]
+                if others or not hits:
+                    problems.append(f"{ref} ({'back' if back else 'front'}) at {tuple(round(x, 1) for x in rect)}: "
+                                    + (f"overlaps {others}" if others else "outside the board, on a hole, or too tall here"))
         # 足が裏面に出る部品は、その下のホストの部品に当たらないか
         stick_out = next((h for prefix, h in PROTRUSION if placer.footprint_name(fp).startswith(prefix)), 0.0)
         if stick_out > occ.limit(rect):
@@ -298,7 +393,7 @@ def place_all(board, target):
         occ.mark(rect, fp.IsFlipped(), through)
         marked.append((ref, rect, (False, True) if through else (fp.IsFlipped(),)))
 
-    for u0, v0, u1, v1, side in RESERVED[target]:
+    for u0, v0, u1, v1, side in RESERVED[target] + comb_reserved:
         occ.mark((u0, v0, u1, v1), side == "B")
     # 残りを自動で置く。相手がまだ置かれていない部品は次の周回に回す。
     def wants_back(fp):

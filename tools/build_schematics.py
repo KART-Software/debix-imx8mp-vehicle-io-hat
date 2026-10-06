@@ -559,7 +559,8 @@ def sw_in():
         a = Pt(44 + 56 * col, 36 + 16 * row)
         s.wire(a, a.right(14))
         s.port(f"SW{i}", "passive", at=a)
-        cap(s, f"C{711 + i}", "15n 50V", a.right(6), f"SW{i}", "GND", fp=C0603)
+        # 0402: 外側の列のぶんはメインコネクタのピンの脇 (裏面) に置くので、1.25 mm ピッチに収まる大きさにする
+        cap(s, f"C{711 + i}", "15n 50V", a.right(6), f"SW{i}", "GND")
         res(s, f"R{711 + i}", "33", a.right(14), f"SW{i}", f"IN{i}", "right")
         fields_above(s, f"R{711 + i}")
         ports.append((f"SW{i}", "passive", "R", f"SW{i}"))

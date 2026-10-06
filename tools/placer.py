@@ -4,6 +4,7 @@
 変換は Frame が受け持つ。
 """
 import math
+import os
 
 import pcbnew
 
@@ -200,7 +201,10 @@ def auto_place(frame, occ, fp, target, own_pad, back, radius=12.0, step=0.25, ga
         options[rot] = frame.courtyard(fp)
         pu, pv = next(frame.board_xy(p.GetPosition()) for p in fp.Pads() if p.GetNumber() == own_pad)
         # 部品の原点を格子に乗せる。距離は、自分のパッドから相手のパッドまで。
-        u_base, v_base = round((target[0] - pu) / step) * step, round((target[1] - pv) / step) * step
+        # HAT_JITTER を与えると格子を少しずらす (配置をわずかに変えて自動配線を何通りか試すため)
+        jitter = float(os.environ.get("HAT_JITTER", "0")) * 0.05
+        u_base = round((target[0] - pu) / step) * step + jitter
+        v_base = round((target[1] - pv) / step) * step + jitter
         for i in range(-n, n + 1):
             for j in range(-n, n + 1):
                 u, v = u_base + i * step, v_base + j * step

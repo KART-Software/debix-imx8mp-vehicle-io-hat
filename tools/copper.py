@@ -11,8 +11,8 @@ import math
 import pcbnew
 
 CELL = 1.0             # 近くの物を探すための格子 [mm]
-EPS = 0.02             # 丸め誤差ぶんの余裕
-HOLE_CLEARANCE = 0.35  # 穴の壁と、ほかのネットの銅箔のあいだ (穴のまわりの禁止領域 0.3 mm より少し広く)
+EPS = 0.005            # 丸め誤差ぶんの余裕
+HOLE_KEEPOUT = 0.3     # 穴のまわりの、ほかのネットの銅箔を置かない幅 (route_board.hole_keepouts の領域と同じ四角形)
 HOLE_TO_HOLE = 0.3     # 穴の壁どうし
 SAME_NET_GAP = 0.1     # 同じネットのパッドとビアのあいだ (パッドの中にビアを打たない)
 COPPER = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
@@ -50,9 +50,13 @@ def segment_rect(a, b, rect):
     return min(segment_segment(a, b, corners[i], corners[(i + 1) % 4]) for i in range(4))
 
 
+def grow(rect, by):
+    return (rect[0] - by, rect[1] - by, rect[2] + by, rect[3] + by)
+
+
 Pad = collections.namedtuple("Pad", "kind rect layers net hole smd name")
-Via = collections.namedtuple("Via", "kind x y r drill net")
-Track = collections.namedtuple("Track", "kind a b width layer net")
+Via = collections.namedtuple("Via", "kind x y r drill net locked")
+Track = collections.namedtuple("Track", "kind a b width layer net locked")
 
 
 class Copper:
@@ -81,10 +85,11 @@ class Copper:
             if track.GetClass() == "PCB_VIA":
                 x, y = frame.board_xy(track.GetPosition())
                 self._register(Via("via", x, y, pcbnew.ToMM(track.GetWidth(pcbnew.F_Cu)) / 2,
-                                   pcbnew.ToMM(track.GetDrill()), track.GetNetname()))
+                                   pcbnew.ToMM(track.GetDrill()), track.GetNetname(), track.IsLocked()))
             else:
                 self._register(Track("track", frame.board_xy(track.GetStart()), frame.board_xy(track.GetEnd()),
-                                     pcbnew.ToMM(track.GetWidth()), track.GetLayer(), track.GetNetname()))
+                                     pcbnew.ToMM(track.GetWidth()), track.GetLayer(), track.GetNetname(),
+                                     track.IsLocked()))
 
     def _pad(self, pad):
         box = pad.GetBoundingBox()
@@ -139,7 +144,9 @@ class Copper:
     def _gap(self, net, other):
         return max(self.clearance, self.net_clearance.get(net, 0.0), self.net_clearance.get(other, 0.0))
 
-    def via_ok(self, x, y, diameter, drill, net):
+    def via_ok(self, x, y, diameter, drill, net, soft=None):
+        """soft に集合を渡すと、固定していないほかのネットの配線・ビアには当たってもよいことにし、
+        当たった配線・ビアそのものを soft に入れる (どの配線をどければ通れるかを調べるため)。"""
         r = diameter / 2
         if self._outside(x, y, r) or any(rect_point(k, x, y) < r + EPS for k in self.keepouts):
             return False
@@ -150,18 +157,22 @@ class Copper:
                 if d < r + (c if item.net != net else SAME_NET_GAP):
                     return False
                 if item.hole:
-                    h = rect_point(item.hole, x, y)
-                    if h < drill / 2 + HOLE_TO_HOLE or (item.net != net and h < r + HOLE_CLEARANCE):
+                    if rect_point(item.hole, x, y) < drill / 2 + HOLE_TO_HOLE \
+                            or (item.net != net and rect_point(grow(item.hole, HOLE_KEEPOUT), x, y) < r + 0.03):
                         return False
             elif item.kind == "via":
                 d = math.hypot(x - item.x, y - item.y)
                 if d < (r + item.r + c if item.net != net else drill / 2 + item.drill / 2 + HOLE_TO_HOLE):
-                    return False
+                    if soft is None or item.net == net or item.locked:
+                        return False
+                    soft.add(item)
             elif item.net != net and point_segment(x, y, *item.a, *item.b) < r + item.width / 2 + c:
-                return False
+                if soft is None or item.locked:
+                    return False
+                soft.add(item)
         return True
 
-    def track_ok(self, a, b, width, layer, net):
+    def track_ok(self, a, b, width, layer, net, soft=None):
         half = width / 2
         if self._outside(*a, half) or self._outside(*b, half) \
                 or any(segment_rect(a, b, k) < half + EPS for k in self.keepouts):
@@ -174,13 +185,17 @@ class Copper:
             if item.kind == "pad":
                 if layer in item.layers and segment_rect(a, b, item.rect) < half + c:
                     return False
-                if item.hole and segment_rect(a, b, item.hole) < half + HOLE_CLEARANCE:
+                if item.hole and segment_rect(a, b, grow(item.hole, HOLE_KEEPOUT)) < half + 0.03:
                     return False
             elif item.kind == "via":
                 if point_segment(item.x, item.y, *a, *b) < half + item.r + c:
-                    return False
+                    if soft is None or item.locked:
+                        return False
+                    soft.add(item)
             elif item.layer == layer and segment_segment(a, b, item.a, item.b) < half + item.width / 2 + c:
-                return False
+                if soft is None or item.locked:
+                    return False
+                soft.add(item)
         return True
 
     def add_via(self, x, y, diameter, drill, net, locked=True):
@@ -193,7 +208,7 @@ class Copper:
         via.SetNetCode(self.board.GetNetcodeFromNetname(net))
         via.SetLocked(locked)
         self.board.Add(via)
-        self._register(Via("via", x, y, diameter / 2, drill, net))
+        self._register(Via("via", x, y, diameter / 2, drill, net, locked))
 
     def add_track(self, a, b, width, layer, net, locked=True):
         track = pcbnew.PCB_TRACK(self.board)
@@ -204,7 +219,7 @@ class Copper:
         track.SetNetCode(self.board.GetNetcodeFromNetname(net))
         track.SetLocked(locked)
         self.board.Add(track)
-        self._register(Track("track", tuple(a), tuple(b), width, layer, net))
+        self._register(Track("track", tuple(a), tuple(b), width, layer, net, locked))
 
     def fanout(self, nets, diameter=0.5, drill=0.3, max_width=0.3, reach=2.5, step=0.1, skip=(), more=None):
         """nets のパッド (表面実装) それぞれを、すぐ横のビアで内層のベタにつなぐ。
@@ -259,7 +274,14 @@ class Copper:
                 if len(used) == wanted:
                     break
             if not used:
-                failed.append(pad.name)
+                # まっすぐな 1 本で届く場所が無い。近くの同じネットのビアか挿入部品の足 (放熱パッドの
+                # ビアも含む) まで、曲がった線で探す。
+                near = [(math.hypot(v.x - cx, v.y - cy), (v.x, v.y, [layer])) for v in self.vias if v.net == pad.net]
+                near += [(rect_point(p.rect, cx, cy), p.name) for p in self.pads.values()
+                         if p.net == pad.net and p.hole and p.name != pad.name]
+                if not any(self.route(pad.net, pad.name, goal, width, [layer], margin=2.0, limit=15000)
+                           for d, goal in sorted(near, key=lambda n: n[0])[:4] if d <= 6.0):
+                    failed.append(pad.name)
         return failed
 
     # ---- 太い配線の経路探索 ----
@@ -277,18 +299,35 @@ class Copper:
         return x, y, None, [layers[0]]
 
     def route(self, net, start, goal, width, layers, via=(0.9, 0.5), margin=6.0, turn=0.3, via_cost=4.0,
-              other_layer=1.3, limit=400000, locked=True):
+              other_layer=1.3, limit=1500000, locked=True, probe=False):
         """net の配線を start から goal まで、幅 width で引く。引けたら True。
 
         start と goal はパッド名 ("F101.1") か座標。layers は使ってよい層で、先頭を優先する。
-        格子の上を 45 度刻みで探し、見つけた経路を実際の幅で確かめてから基板に足す。
+        格子の上を 45 度刻みで探し、見つけた経路を実際の幅で確かめてから基板に足す。確かめて通らなかった
+        点は避けて探し直す。
+
+        probe=True のときは引かずに調べるだけ。固定していないほかのネットの配線をまたいでよいことにして
+        経路を探し、またいだ配線・ビア (Track / Via) の集合を返す (経路が無ければ None)。
         """
+        # 格子は始点に合わせるので、細いパッド (IC の足) の側から出発する。終点は格子が少しずれても入れる。
+        narrow = lambda name: min(self.pads[name].rect[2] - self.pads[name].rect[0],
+                                  self.pads[name].rect[3] - self.pads[name].rect[1])
+        if isinstance(start, str) and isinstance(goal, str) and narrow(goal) < narrow(start):
+            start, goal = goal, start
         sx, sy, _, start_layers = self._end(start, layers)
         gx, gy, goal_rect, goal_layers = self._end(goal, layers)
-        g = max(0.1, min(0.25, width / 2))
-        disc = width + 0.12                  # 格子の点で調べるので、点と点のあいだのぶん広めに見る
+        # 格子の点で調べるので、点と点のあいだのぶん広めに見る。細い線の短い区間は格子を細かくして、
+        # 0.5 mm ピッチの足のあいだのような狭い所を通れるようにする。
+        if width <= 0.2 and math.hypot(gx - sx, gy - sy) <= 8.0:
+            g, disc, limit = 0.05, width + 0.04, limit * 4      # 格子が細かいぶん、調べる点の上限も増やす
+        else:
+            g, disc = max(0.1, min(0.25, width / 2)), width + 0.06
+            # 格子を基板の 0.1 mm の目に合わせる (ヘッダのピンのあいだのような隙間の真ん中に点が来るように)。
+            # 始点は格子の点にずれるが、パッドの中には収まる
+            sx, sy = round(sx / g) * g, round(sy / g) * g
         box = (min(sx, gx) - margin, min(sy, gy) - margin, max(sx, gx) + margin, max(sy, gy) + margin)
-        free, via_free = {}, {}
+        free, via_free, crossed = {}, {}, {}
+        moves = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
 
         def at(i, j):
             return sx + i * g, sy + j * g
@@ -297,13 +336,17 @@ class Copper:
             key = (i, j, layer)
             if key not in free:
                 x, y = at(i, j)
+                hit = set() if probe else None
                 free[key] = (i, j) == (0, 0) or (box[0] <= x <= box[2] and box[1] <= y <= box[3]
-                                                 and self.track_ok((x, y), (x, y), disc, layer, net))
+                                                 and self.track_ok((x, y), (x, y), disc, layer, net, hit))
+                crossed[key] = hit or ()
             return free[key]
 
         def can_via(i, j):
             if (i, j) not in via_free:
-                via_free[(i, j)] = self.via_ok(*at(i, j), via[0] + 0.1, via[1], net)
+                hit = set() if probe else None
+                via_free[(i, j)] = self.via_ok(*at(i, j), via[0] + 2 * (disc - width), via[1], net, hit)
+                crossed[(i, j)] = hit or ()
             return via_free[(i, j)]
 
         def done(i, j, layer):
@@ -316,54 +359,93 @@ class Copper:
             dx, dy = abs(at(i, j)[0] - gx), abs(at(i, j)[1] - gy)
             return max(dx, dy) + 0.4142 * min(dx, dy)
 
-        moves = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
-        counter = itertools.count()
-        heap, best, parent = [], {}, {}
-        for layer in start_layers:
-            state = (0, 0, layer, 8)
-            best[state] = 0.0
-            heapq.heappush(heap, (remaining(0, 0), next(counter), 0.0, state))
-        final = None
-        while heap and len(best) < limit:
-            _, _, cost, state = heapq.heappop(heap)
-            if cost > best.get(state, 1e18):
-                continue
-            i, j, layer, heading = state
-            if done(i, j, layer):
-                final = state
-                break
-            options = []
-            for k, (di, dj) in enumerate(moves):
-                bend = 0 if heading == 8 else min((k - heading) % 8, (heading - k) % 8)
-                if bend > 2 or not is_free(i + di, j + dj, layer):
+        def search():
+            counter = itertools.count()
+            heap, best, parent = [], {}, {}
+            for layer in start_layers:
+                state = (0, 0, layer, 8)
+                best[state] = 0.0
+                heapq.heappush(heap, (remaining(0, 0), next(counter), 0.0, state))
+            while heap and len(best) < limit:
+                _, _, cost, state = heapq.heappop(heap)
+                if cost > best.get(state, 1e18):
                     continue
-                step = g * math.hypot(di, dj) * (1.0 if layer == layers[0] else other_layer)
-                options.append((cost + step + turn * bend, (i + di, j + dj, layer, k)))
-            if (i, j) != (0, 0) or len(start_layers) > 1:
-                for other in layers:
-                    if other != layer and is_free(i, j, other) and can_via(i, j):
-                        options.append((cost + via_cost, (i, j, other, 8)))
-            for new_cost, new_state in options:
-                if new_cost < best.get(new_state, 1e18):
-                    best[new_state] = new_cost
-                    parent[new_state] = state
-                    heapq.heappush(heap, (new_cost + remaining(new_state[0], new_state[1]), next(counter),
-                                          new_cost, new_state))
-        if final is None:
+                i, j, layer, heading = state
+                if done(i, j, layer):
+                    nodes = []
+                    while state is not None:
+                        nodes.append(state)
+                        state = parent.get(state)
+                    return nodes[::-1]
+                options = []
+                for k, (di, dj) in enumerate(moves):
+                    bend = 0 if heading == 8 else min((k - heading) % 8, (heading - k) % 8)
+                    if bend > 2 or not is_free(i + di, j + dj, layer):
+                        continue
+                    step = g * math.hypot(di, dj) * (1.0 if layer == layers[0] else other_layer)
+                    if crossed.get((i + di, j + dj, layer)):
+                        step += 3.0          # ほかの配線をまたぐ所は高くつける (またぐ本数を減らす)
+                    # 曲がりに罰を付けないときは向きを状態に入れない (長い線で調べる状態の数を 1/9 にする)
+                    options.append((cost + step + turn * bend, (i + di, j + dj, layer, k if turn > 0 else 8)))
+                if (i, j) != (0, 0) or len(start_layers) > 1:
+                    for other in layers:
+                        if other != layer and is_free(i, j, other) and can_via(i, j):
+                            options.append((cost + via_cost, (i, j, other, 8)))
+                for new_cost, new_state in options:
+                    if new_cost < best.get(new_state, 1e18):
+                        best[new_state] = new_cost
+                        parent[new_state] = state
+                        heapq.heappush(heap, (new_cost + remaining(new_state[0], new_state[1]), next(counter),
+                                              new_cost, new_state))
+            return None
+
+        for _ in range(25):
+            nodes = search()
+            self.explored = [at(i, j) + (layer,) for (i, j, layer), ok in free.items() if ok]   # 調査用
+            if nodes is None:
+                return None if probe else False
+            if probe:
+                victims = set()
+                for a, b in zip(nodes, nodes[1:] + nodes[-1:]):
+                    victims.update(crossed.get(a[:3], ()))
+                    if a[2] != b[2]:
+                        victims.update(crossed.get(a[:2], ()))
+                return victims
+            # 実際の幅で 1 歩ずつ確かめる。通らない点は使えない点として覚えて、探し直す。
+            bad = False
+            for a, b in zip(nodes, nodes[1:]):
+                if a[2] != b[2]:
+                    if not self.via_ok(*at(a[0], a[1]), via[0], via[1], net):
+                        via_free[(a[0], a[1])] = False
+                        bad = True
+                        self.last_failure = ("via", at(a[0], a[1]))
+                elif not self.track_ok(at(a[0], a[1]), at(b[0], b[1]), width, a[2], net):
+                    free[b[:3]] = False
+                    if a[:2] != (0, 0):
+                        free[a[:3]] = False
+                    bad = True
+                    self.last_failure = ("track", at(a[0], a[1]), at(b[0], b[1]), a[2])
+            last = at(nodes[-1][0], nodes[-1][1])
+            tail = goal_rect is None and math.hypot(last[0] - gx, last[1] - gy) > 1e-6
+            if tail and not self.track_ok(last, (gx, gy), width, nodes[-1][2], net):
+                free[nodes[-1][:3]] = False
+                bad = True
+            if not bad:
+                break
+        else:
             return False
-        nodes = []
-        while final is not None:
-            nodes.append(final)
-            final = parent.get(final)
-        nodes.reverse()
         # 同じ向きに続く点をまとめて線分にする。層が変わる所はビア。
+        # (向きは座標の差で見る。状態の向きの欄は、曲がりに罰を付けないときは使っていない)
+        def direction(a, b):
+            return (b[0] > a[0]) - (b[0] < a[0]), (b[1] > a[1]) - (b[1] < a[1])
+
         tracks, vias, run = [], [], [nodes[0]]
         for node in nodes[1:]:
             if node[2] != run[-1][2]:
                 tracks.append(run)
                 vias.append(at(node[0], node[1]))
                 run = [node]
-            elif len(run) >= 2 and node[3] == run[-1][3]:
+            elif len(run) >= 2 and direction(run[-2], run[-1]) == direction(run[-1], node):
                 run[-1] = node
             else:
                 run.append(node)
@@ -372,12 +454,8 @@ class Copper:
         for run in tracks:
             points = [at(n[0], n[1]) for n in run]
             segments += [(a, b, run[0][2]) for a, b in zip(points, points[1:])]
-        last = at(nodes[-1][0], nodes[-1][1])
-        if goal_rect is None and math.hypot(last[0] - gx, last[1] - gy) > 1e-6:
+        if tail:
             segments.append((last, (gx, gy), nodes[-1][2]))
-        if not all(self.track_ok(a, b, width, layer, net) for a, b, layer in segments) \
-                or not all(self.via_ok(x, y, via[0], via[1], net) for x, y in vias):
-            return False
         for x, y in vias:
             self.add_via(x, y, via[0], via[1], net, locked)
         for a, b, layer in segments:
@@ -409,7 +487,7 @@ class Copper:
                     dist[k] = (new, i)
         return edges
 
-    def short_links(self, widths, skip, max_length=3.5, via=(0.5, 0.3)):
+    def short_links(self, widths, skip, max_length=4.6, via=(0.5, 0.3), locked=True):
         """まだ何も引いていないネットの、近いパッドどうし (max_length 以内) を先につなぐ。
 
         IC の足と、その真裏や隣に置いた受動部品をつなぐ短い線が対象。自動配線に任せると、
@@ -428,7 +506,8 @@ class Copper:
         for d, net, a, b in sorted(jobs, key=lambda job: (job[0], job[1])):
             first = pcbnew.F_Cu if pcbnew.F_Cu in a.layers else pcbnew.B_Cu
             layers = [first, pcbnew.B_Cu if first == pcbnew.F_Cu else pcbnew.F_Cu]
-            if self.route(net, a.name, b.name, widths.get(net, 0.15), layers, via=via, margin=2.5, limit=30000):
+            if self.route(net, a.name, b.name, widths.get(net, 0.15), layers, via=via, margin=2.5, limit=30000,
+                          locked=locked):
                 ok += 1
             else:
                 failed += 1
