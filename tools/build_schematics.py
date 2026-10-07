@@ -657,15 +657,17 @@ def main_conn():
     s.text("Main connector: Harwin Gecko G125, 2x25 (pin n sits above pin n+25)", (30, 14), 2.5)
     s.text("12 V input: pins 1-3 in parallel (2 A per contact), return on pins 26-28. Wire all three pairs.",
            (30, 20), 1.5)
+    # UART2 と予備ピンは 12V 入力のすぐ下 (基板の上の縁に近く、ホストのヘッダへ短く出られる)
     pins = {1: "VIN_12V", 2: "VIN_12V", 3: "VIN_12V", 26: "GND", 27: "GND", 28: "GND",
-            4: "+5V_SENS", 29: "GND", 5: "+3V3_EXT", 30: "GND",
-            10: "GND", 35: "GND",                              # アナログ入力の GND 戻り (センサは共通 GND)
-            11: "CAN1_H", 36: "CAN1_L", 12: "CAN2_H", 37: "CAN2_L",
-            13: "UART2_TXD", 38: "UART2_RXD",
-            14: "SPARE0", 39: "SPARE1", 15: "SPARE2", 40: "SPARE3", 16: "GND"}
+            4: "UART2_TXD", 29: "UART2_RXD",
+            5: "SPARE0", 30: "SPARE1", 6: "SPARE2", 31: "SPARE3",
+            7: "CAN1_H", 32: "CAN1_L", 8: "CAN2_H", 33: "CAN2_L",
+            9: "+5V_SENS", 34: "GND", 10: "+3V3_EXT", 35: "GND",
+            15: "GND", 40: "GND",                              # アナログ入力の GND 戻り (センサは共通 GND)
+            16: "GND"}
     for ch in range(4):
-        pins[6 + ch] = f"AIN_{ch}P"                            # 上段 6〜9: AIN_0P〜AIN_3P
-        pins[31 + ch] = f"AIN_{ch + 4}P"                       # 下段 31〜34: AIN_4P〜AIN_7P
+        pins[11 + ch] = f"AIN_{ch}P"                           # 上段 11〜14: AIN_0P〜AIN_3P
+        pins[36 + ch] = f"AIN_{ch + 4}P"                       # 下段 36〜39: AIN_4P〜AIN_7P
     free = [41, 17, 42, 18, 43, 19, 44, 20, 45, 21, 46, 22, 47, 23, 48, 24, 49, 25, 50]
     for i, p in enumerate(free[:SW_COUNT]):
         pins[p] = f"SW{i}"

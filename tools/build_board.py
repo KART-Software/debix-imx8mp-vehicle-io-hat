@@ -43,12 +43,13 @@ HEADER = {
 # 縁との間隔 0.25 mm は、メインコネクタの位置決め穴と隣のピンの間 (0.275 mm) が部品の寸法で決まるため。
 # 線幅の下限 0.1 mm は、メインコネクタのピンのあいだを抜ける区間だけで使う (ほかは 0.15 mm 以上)。
 # サーマルの足は 1 本でも可とする (挿入部品の GND ピンは内層 1 のベタにつながるので、表裏のベタとは 1 本で足りる)。
-RULES = {"min_clearance": 0.15, "min_track_width": 0.1, "min_via_diameter": 0.5,
+FINE = float(os.environ.get("HAT_FINE", "0.15"))   # 信号の線幅と間隔 [mm]
+RULES = {"min_clearance": min(0.15, FINE), "min_track_width": 0.1, "min_via_diameter": 0.5,
          "min_through_hole_diameter": 0.2, "min_via_annular_width": 0.1, "min_resolved_spokes": 1,
          "min_copper_edge_clearance": 0.25, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25}
 NET_CLASSES = [
     # 名前、線幅、間隔、ビア径、ビア穴、当てはめるネット名 (ワイルドカード可)
-    ("Default", 0.15, 0.15, 0.5, 0.3, []),
+    ("Default", FINE, FINE, 0.5, 0.3, []),
     # 電源の枝線。0.5 mm ピッチの足にも入れる幅にしておき、電流の大きい区間はベタで補う (route_board.py)
     ("Power", 0.3, 0.15, 0.6, 0.3, ["+12V", "+5V", "+3V3", "*VIN_12V", "*VIN_FUSED", "*BUCK_VIN", "*BUCK_SW",
                                     "*+5V_SENS", "*+3V3_EXT", "*VBUS"]),
@@ -67,6 +68,7 @@ FRAME = Frame((ORIGIN_X, ORIGIN_Y), WIDTH, HEIGHT)
 xy = FRAME.xy
 board_xy = FRAME.board_xy
 
+LAYERS = int(os.environ.get("HAT_LAYERS", "4"))   # 銅箔の層の数 (4 か 6)
 ADC_SHIFT = float(os.environ.get("HAT_ADC_SHIFT", "0"))
 # 位置を決めて置く部品: 名前 → (u, v, 回転, 面)。名前が "J901.1" の形なら、そのパッドを置く位置。
 ANCHORS = {
@@ -114,7 +116,9 @@ ANCHORS = {
         "U502": (23.2, 13.0, 0, "B"),          # V_USB 用 LDO
     },
     "debix": {
-        "U801": (33.0, 48.6, 90, "B"),         # RTC: J1 の I2C のピンの近く (ヘッダの上なので低い部品だけ)
+        # RTC: 電池 (BT801) の裏。ヘッダの上 (低い部品しか置けず、ホストの信号が集まる) は配線が詰まったので離した。
+        # I2C と INT は 400 kHz 以下なので、ヘッダまで 40 mm ほど引いても問題ない
+        "U801": (33.0, 8.0, 0, "B"),
         "BT801": (27.0, 6.0, 0, "F"),          # RTC の電池
         "J3.1": (30.0, 31.5, 0, "F"),          # デバッグ UART (ZED と ADC モジュールの間)
         "J4.1": (9.0, 47.6, 270, "F"),         # バックライト用の取り出し口 (LVDS 液晶の 2 ピンのプラグが挿さる)
@@ -149,7 +153,7 @@ OVERHANG = {"J502"}                            # 基板の縁からはみ出し�
 ALLOWED_OVERLAP = [("J901", "C7")]
 # 自動配置の相手を個別に決める: 部品 → 相手のパッド
 AUTO_TARGET = {
-    "D301": "J901.11", "D401": "J901.12",      # CAN の TVS はコネクタの直近
+    "D301": "J901:/CAN1_H", "D401": "J901:/CAN2_H",      # CAN の TVS はコネクタの直近
     "C110": "U102.14", "R104": "U102.13",      # ブートストラップは IC の直下
     "C114": "L101.2", "C115": "L101.2", "D102": "C104.1",
     "C101": "U101.6", "C102": "U101.1",
@@ -473,7 +477,7 @@ def main():
     path = ROOT / target / f"{target}-hat.kicad_pcb"
     strip_outline(path)
     board = pcbnew.LoadBoard(str(path))
-    board.SetCopperLayerCount(4)
+    board.SetCopperLayerCount(LAYERS)
     draw_outline(board)
     placed, problems = place_all(board, target)
     rest = park_unplaced(board, placed)

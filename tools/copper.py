@@ -15,7 +15,7 @@ EPS = 0.005            # 丸め誤差ぶんの余裕
 HOLE_KEEPOUT = 0.3     # 穴のまわりの、ほかのネットの銅箔を置かない幅 (route_board.hole_keepouts の領域と同じ四角形)
 HOLE_TO_HOLE = 0.3     # 穴の壁どうし
 SAME_NET_GAP = 0.1     # 同じネットのパッドとビアのあいだ (パッドの中にビアを打たない)
-COPPER = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+COPPER = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu)
 
 
 def point_segment(px, py, ax, ay, bx, by):

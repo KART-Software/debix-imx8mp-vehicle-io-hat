@@ -154,6 +154,11 @@ def find_target(frame, board, fp, placed, overrides):
     ref = fp.GetReference()
     if ref in overrides:
         other = overrides[ref]
+        if ":" in other:
+            # "J901:/CAN1_H" の形は、その部品のうちそのネットのパッド
+            owner, net = other.split(":", 1)
+            other = next(f"{owner}.{p.GetNumber()}" for p in board.FindFootprintByReference(owner).Pads()
+                         if p.GetNetname() == net)
         if "." not in other:
             # 部品名だけなら、その部品のパッドのうち自分とつながるもの (GND と電源は除く)
             mine = {p.GetNetname() for p in fp.Pads()}
