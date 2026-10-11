@@ -221,12 +221,12 @@ class Copper:
         self.board.Add(track)
         self._register(Track("track", tuple(a), tuple(b), width, layer, net, locked))
 
-    def fanout(self, nets, diameter=0.5, drill=0.3, max_width=0.3, reach=2.5, step=0.1, skip=(), more=None):
+    def fanout(self, nets, diameter=0.5, drill=0.3, max_width=0.3, reach=2.5, step=0.1, skip=(), more=None, only=None):
         """nets のパッド (表面実装) それぞれを、すぐ横のビアで内層のベタにつなぐ。
 
         近くに同じネットのビアが既にあれば、それに相乗りする。つなげなかったパッドの名前の一覧を返す。
         細いパッド (IC の足) から先に処理する。more は、ビアを多く打つパッドの {パッド名: 個数}
-        (電流や熱を逃がしたい所)。
+        (電流や熱を逃がしたい所)。only を与えると、そのパッド名だけを対象にする。
         """
         # 放熱ビア付きの放熱パッドは、フットプリントのビアで既にベタにつながっている
         drilled = {self._pad(pad).name for pad in self.board.GetPads() if pad.GetDrillSize().x > 0}
@@ -234,15 +234,19 @@ class Copper:
         for pad in self.board.GetPads():
             if pad.GetNetname() in nets and pad.GetDrillSize().x == 0:
                 item = self._pad(pad)
-                if item.name not in skip and item.name not in drilled:
+                if item.name not in skip and item.name not in drilled and (only is None or item.name in only):
                     todo.append(item)
         todo.sort(key=lambda p: (min(p.rect[2] - p.rect[0], p.rect[3] - p.rect[1]), p.name))
-        failed = []
-        for pad in todo:
+        pending, served = [], set()
+
+        def geometry(pad):
             u0, v0, u1, v1 = pad.rect
             cx, cy, hw, hh = (u0 + u1) / 2, (v0 + v1) / 2, (u1 - u0) / 2, (v1 - v0) / 2
             layer = pcbnew.F_Cu if pcbnew.F_Cu in pad.layers else pcbnew.B_Cu
-            width = max(0.15, min(max_width, 2 * min(hw, hh)))
+            return cx, cy, hw, hh, layer, max(0.15, min(max_width, 2 * min(hw, hh)))
+
+        for pad in todo:
+            cx, cy, hw, hh, layer, width = geometry(pad)
             options = []
             # 既にあるビアに相乗りする (少しだけ優先)
             for via in self.vias:
@@ -265,24 +269,43 @@ class Copper:
                     continue
                 if new and not self.via_ok(x, y, diameter, drill, pad.net):
                     continue
-                if not self.track_ok((cx, cy), (x, y), width, layer, pad.net):
+                # IC の足のあいだを抜ける所は、線を最小幅まで細くしてみる
+                w = next((w for w in sorted({width, 0.15}, reverse=True)
+                          if self.track_ok((cx, cy), (x, y), w, layer, pad.net)), None)
+                if w is None:
                     continue
                 if new:
                     self.add_via(x, y, diameter, drill, pad.net)
-                self.add_track((cx, cy), (x, y), width, layer, pad.net)
+                self.add_track((cx, cy), (x, y), w, layer, pad.net)
                 used.append((x, y))
                 if len(used) == wanted:
                     break
-            if not used:
-                # まっすぐな 1 本で届く場所が無い。近くの同じネットのビアか挿入部品の足 (放熱パッドの
-                # ビアも含む) まで、曲がった線で探す。
+            if used:
+                served.add(pad.name)
+            else:
+                pending.append(pad)
+        # まっすぐな 1 本で届く場所が無かったパッド: 近くの同じネットのビア、挿入部品の足 (放熱パッドのビアも含む)、
+        # 同じ面のビア付きのパッドまで、曲がった線で探す。ビアを全部打ってからにする (ビアの無いパッドどうしを
+        # つないでも、内層にはつながらない)。つながったパッドは次のパッドの相手になれるので、2 周する
+        failed = []
+        for round_ in range(2):
+            still = []
+            for pad in pending:
+                cx, cy, hw, hh, layer, width = geometry(pad)
                 near = [(math.hypot(v.x - cx, v.y - cy), (v.x, v.y, [layer])) for v in self.vias if v.net == pad.net]
                 near += [(rect_point(p.rect, cx, cy), p.name) for p in self.pads.values()
-                         if p.net == pad.net and p.hole and p.name != pad.name]
-                if not any(self.route(pad.net, pad.name, goal, width, [layer], margin=2.0, limit=15000)
-                           for d, goal in sorted(near, key=lambda n: n[0])[:4] if d <= 6.0):
-                    failed.append(pad.name)
-        return failed
+                         if p.net == pad.net and p.name != pad.name
+                         and (p.hole or (layer in p.layers and p.name in served))]
+                if any(self.route(pad.net, pad.name, goal, w, [layer], margin=2.5, limit=40000)
+                       for w in sorted({width, 0.15}, reverse=True)
+                       for d, goal in sorted(near, key=lambda n: n[0])[:4] if d <= 6.0):
+                    served.add(pad.name)
+                else:
+                    still.append(pad)
+            pending = still
+            if not pending:
+                break
+        return [pad.name for pad in pending]
 
     # ---- 太い配線の経路探索 ----
 
@@ -487,13 +510,15 @@ class Copper:
                     dist[k] = (new, i)
         return edges
 
-    def short_links(self, widths, skip, max_length=4.6, via=(0.5, 0.3), locked=True):
-        """まだ何も引いていないネットの、近いパッドどうし (max_length 以内) を先につなぐ。
+    def short_links(self, widths, skip, max_length=4.6, via=(0.5, 0.3), locked=True, min_length=0.0, done=None):
+        """まだ何も引いていないネットの、近いパッドどうし (min_length より長く max_length 以内) を先につなぐ。
 
         IC の足と、その真裏や隣に置いた受動部品をつなぐ短い線が対象。自動配線に任せると、
         まわりが埋まったあとで引けなくなることがある。(引けた数, 引けなかった数) を返す。
+        done は飛ばすネット (省略すると、既に配線のあるネット)。
         """
-        done = self.routed_nets()
+        if done is None:
+            done = self.routed_nets()
         by_net = collections.defaultdict(list)
         for pad in self.pads.values():
             if pad.net and pad.net not in skip and pad.net not in done and not pad.net.startswith("unconnected"):
@@ -501,7 +526,7 @@ class Copper:
         jobs = []
         for net, pads in by_net.items():
             centres = [((p.rect[0] + p.rect[2]) / 2, (p.rect[1] + p.rect[3]) / 2) for p in pads]
-            jobs += [(d, net, pads[i], pads[j]) for d, i, j in self._tree(centres) if d <= max_length]
+            jobs += [(d, net, pads[i], pads[j]) for d, i, j in self._tree(centres) if min_length < d <= max_length]
         ok = failed = 0
         for d, net, a, b in sorted(jobs, key=lambda job: (job[0], job[1])):
             first = pcbnew.F_Cu if pcbnew.F_Cu in a.layers else pcbnew.B_Cu
@@ -519,9 +544,15 @@ class Copper:
         points += [((p.rect[0] + p.rect[2]) / 2, (p.rect[1] + p.rect[3]) / 2) for p in self.pads.values()
                    if p.net == net and p.hole]
         ok = failed = 0
+        others = [l for l in (pcbnew.B_Cu, pcbnew.F_Cu) if l != layer]
         for d, i, j in sorted(self._tree(points)):
             a, b = points[i], points[j]
             if self.route(net, (a[0], a[1], [layer]), (b[0], b[1], [layer]), width, [layer], margin=4.0, limit=60000):
+                ok += 1
+            # その層が塞がっていれば、表裏の層も使って (ビアは幹線より細い) つなぐ。枝が切れたままだと、
+            # 自動配線が表裏に細い線で引くか、残る
+            elif self.route(net, (a[0], a[1], [layer, *others]), (b[0], b[1], [layer, *others]), min(width, 0.3),
+                            [layer, *others], via=(0.5, 0.3), margin=8.0, limit=600000):
                 ok += 1
             else:
                 failed += 1

@@ -31,7 +31,7 @@ from pathlib import Path
 import pcbnew
 
 from build_board import FINE, FRAME, HEIGHT, HOLES, ORIGIN_X, ORIGIN_Y, WIDTH, view, xy
-from copper import Copper
+from copper import Copper, rect_point
 from schlib import block_end
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,11 +56,13 @@ MORE_VIAS = {"U102.9": 3, "U102.11": 3, "C104.2": 3, "C105.2": 3, "C112.2": 3, "
 EXPERIMENT = {
     "sw_long": os.environ.get("HAT_SW_LONG", "0") == "1",          # スイッチ入力をコネクタから抵抗まで先に引く
     "short_max": float(os.environ.get("HAT_SHORT_MAX", "3.5")),    # 先に引く短い線の長さの上限 [mm]
+    "short_tiny": float(os.environ.get("HAT_SHORT_TINY", "2.5")),  # このうち GND のビアより先に引く長さ [mm]
     "short_first": os.environ.get("HAT_SHORT_FIRST", "0") == "1",  # 短い線を GND のビアより先に引く
     "short_locked": os.environ.get("HAT_SHORT_LOCKED", "1") == "1",  # 短い線を固定する (自動配線に引き直させない)
     "sw_short": os.environ.get("HAT_SW_SHORT", "0") == "1",        # スイッチ入力の抵抗から IC までを先に引く
     "sw_locked": os.environ.get("HAT_SW_LOCKED", "0") == "1",      # その線を固定する (既定は自動配線に引き直しを許す)
     "router_args": os.environ.get("HAT_FR_ARGS", "").split(),     # Freerouting に足す引数
+    "optimizer": int(os.environ.get("HAT_OPT", "0")),              # Freerouting の最適化 (線を短くする) の回数
     "fence": os.environ.get("HAT_FENCE", "0") == "1",              # 1 回目の自動配線でスイッチ入力の一帯を配線禁止にする
 }
 
@@ -84,6 +86,25 @@ def switch_routes(copper):
     ic = {0: 13, 1: 14, 2: 25, 3: 26, 4: 27, 5: 29, 6: 30, 7: 31, 8: 32, 9: 33, 10: 34, 11: 35, 12: 36,
           13: 1, 14: 2, 15: 3, 16: 4, 17: 5, 18: 6}
     routes = []
+    # INT (24 番) は足から出てすぐ西へ 0.45 mm 寄り (真上は IN25 の抵抗)、櫛の間の通り道 (CAP_Pre のコンデンサと
+    # IN25 の抵抗の間) を櫛の上まで細かい格子で抜ける。櫛の上でビアを打って内層へ (櫛の中の通り道は 0.575 mm 間隔で、
+    # ビアは入らない)。隣の線より先に引いて、通り道を確保する
+    int_pad = copper.pads["U701.24"]
+    int_x = (int_pad.rect[0] + int_pad.rect[2]) / 2 - 0.45
+    routes.append(("/SW_INT", "U701.24", (int_x, 17.5, "B"), 0.15, "B"))
+    # IC の内部レギュレータのコンデンサ (CAP_A、CAP_Pre、CAP_D: 20・22・23 番、上の列の西端) は足から真上へ。
+    # INT (24 番) の線が西へ回り込む前に引く (あとだと INT の線が足とコンデンサの間を横切って塞ぐ)
+    for number in (23, 22, 20):
+        net = copper.pads[f"U701.{number}"].net
+        cap = next(p.name for p in copper.pads.values() if p.net == net and p.name.startswith("C7"))
+        if number == 23:
+            # CAP_D は INT の通り道の隣。足を出てすぐ西へ寄せ、INT の線との間隔を保つ
+            pad = copper.pads["U701.23"]
+            x = (pad.rect[0] + pad.rect[2]) / 2 - 0.35
+            routes.append((net, "U701.23", (x, 11.3, "B"), 0.15, "B"))
+            routes.append((net, (x, 11.3), cap, 0.15, "B"))
+        else:
+            routes.append((net, f"U701.{number}", cap, 0.15, "B"))
     # 下の列へ回る線 (東: IN13〜18、西: IN0・IN1) は、抵抗から真下に下りて IC の下を通るよう、経由点を置く
     # (経由点が無いと、抵抗の列の内側の隙間を抜ける近道を見つけて、ほかの線の入口を塞ぐ)
     for k, low in ((13, 3.0), (14, 2.7), (15, 2.4), (16, 2.1), (17, 1.8), (18, 1.5), (1, 1.6), (0, 1.3)):
@@ -110,24 +131,35 @@ def switch_routes(copper):
     for number, module, host in ((16, "U601.24", "R1.2"), (17, "U601.26", "R2.2"), (18, "U601.22", "J1.18")):
         net = copper.pads[f"U701.{number}"].net
         if number in spi:
-            late.append((net, (*spi[number], "I"), module, 0.15, "IFB"))
+            # ビアからまず IC の裏を内層でまっすぐ北へ抜ける (ビアは 2 段に詰めてあるので、斜めに出ると隣のビアの
+            # 出口を塞ぐ)。IC の北に出てからモジュールへ
+            x, _ = spi[number]
+            late.append((net, (*spi[number], "I"), (x, 11.0, "I"), 0.15, "I"))
+            late.append((net, (x, 11.0), module, 0.15, "IFB"))
         late.append((net, module, host, 0.15, "IFB"))
-    late.append(("/ADC_CS", "U601.23", "R3.2", 0.15, "IFB"))
+    late.append(("/ADC_CS", "U601.23", "R3.2", 0.15, "IFB"))     # プルアップ R601 は R3 の隣 (短い線でつながる)
     if 15 in spi:
         late.append((copper.pads["U701.15"].net, (*spi[15], "I"), "R702.2", 0.15, "IB"))
         late.append((copper.pads["U701.15"].net, "R702.2", "R4.2", 0.15, "IFB"))
-    late.append(("/SW_INT", "R701.2", HOST_INT, 0.15, "IBF"))
-    late.append(("+3V3", "U203.1", "U203.3", 0.3, "B"))
+    # INT の続き: 櫛の下から内層で、ヘッダの INT のピンのそばのプルアップ R701 へ。R701 の西で裏面に下り、東から
+    # 入る (ヘッダ沿いに裏面で来ると、ヘッダ脇の直列抵抗とピンの間を横切って塞ぐ)
+    r701 = copper.pads["R701.2"]
+    rx, ry = (r701.rect[0] + r701.rect[2]) / 2, (r701.rect[1] + r701.rect[3]) / 2
+    late.append(("/SW_INT", (int_x, 17.5, "B"), (rx - 1.4, ry + 0.4, "B"), 0.15, "IBF"))
+    late.append(("/SW_INT", (rx - 1.4, ry + 0.4, "B"), "R701.2", 0.15, "B"))
     # 部品面のコンデンサ用のビア: 抵抗の列の上 (上の列は Y 17.3、東側は 15.5、西側は 11.0)
     junction = {}
     for k in range(1, 19, 2):
         pad = copper.pads[f"R{711 + k}.1"]
         x = (pad.rect[0] + pad.rect[2]) / 2
         base = 17.3 if k <= 11 else 15.5 if k <= 17 else 11.0
-        for y in (base, base + 0.5, base - 0.5, base + 1.0, base + 1.5):
-            if copper.via_ok(x, y, 0.5, 0.3, pad.net):
-                copper.add_via(x, y, 0.5, 0.3, pad.net)
-                junction[k] = (x, y)
+        # 横にはずらさない (線は 0.575 mm 間隔で並ぶので、隣の線の通り道に入る)。
+        # 0.3 下は、ADC モジュールの裏の大きな GND パッド (Y 17.4〜) と、3 段目の抵抗のパッド (〜16.6) の間に収まる高さ
+        spots = [(x, y) for y in (base, base - 0.3, base + 0.5, base - 0.5, base + 1.0, base + 1.5)]
+        for vx, vy in spots:
+            if copper.via_ok(vx, vy, 0.5, 0.3, pad.net):
+                copper.add_via(vx, vy, 0.5, 0.3, pad.net)
+                junction[k] = (vx, vy)
                 break
     # コネクタを出てすぐの区間は、それぞれ自分の高さのまま 1 mm まっすぐ西へ (外側の列は引き出し線の先から)。
     # 隣の線が斜めに寄ってくると、引き出し線の先の出口がふさがる
@@ -153,7 +185,79 @@ def switch_routes(copper):
     return routes + late
 
 
+def header_links(copper, header="J1", reach=4.0):
+    """ホストのヘッダのそばに置いた直列抵抗・プルアップから、ヘッダのピンまでの短い線を先に引く。
+
+    ヘッダの手前は内層の線 (I2C、デバッグ UART) が集まり、ビア打ちのあとでは 2〜3 mm の線でも入らないことがある。
+    """
+    routes = []
+    for pin in copper.pads.values():
+        if not pin.name.startswith(header + ".") or not pin.net or pin.net.split("/")[-1] in ("GND", "+5V", "+3V3"):
+            continue
+        px, py = (pin.rect[0] + pin.rect[2]) / 2, (pin.rect[1] + pin.rect[3]) / 2
+        for pad in copper.pads.values():
+            if pad.net != pin.net or not pad.name.startswith("R") or pad.hole:
+                continue
+            cx, cy = (pad.rect[0] + pad.rect[2]) / 2, (pad.rect[1] + pad.rect[3]) / 2
+            if math.hypot(cx - px, cy - py) > reach:
+                continue
+            if py > HEIGHT - 2.0 and (pin.rect[2] - pin.rect[0]) < 2.0:
+                # 外側の列のピン (Y 54.7): 内側の列のピンの隙間 (ピンの左、X = ピン − 1) を通る経由点を置く
+                routes.append((pin.net, pad.name, (px - 1.0, 51.3, "B"), 0.15, "B"))
+                routes.append((pin.net, (px - 1.0, 51.3, "B"), pin.name, 0.15, "BI"))
+            else:
+                routes.append((pin.net, pad.name, pin.name, 0.15, "BIF"))
+    return routes
+
+
+def rtc_routes(copper):
+    """RTC (U801、裏面の下側) の I2C と INT をホストのヘッダのピンまで先に引く (基板を縦断する 45 mm。自動配線が
+    半分の確率で残す)。IC の足は細かい格子でまっすぐ外へ 1.5 mm 出し、そこから内層を優先して長い線を引く。"""
+    ic = copper.pads["U801.1"]
+    body = [p for p in copper.pads.values() if p.name.startswith("U801.")]
+    cx = sum((p.rect[0] + p.rect[2]) / 2 for p in body) / len(body)
+    cy = sum((p.rect[1] + p.rect[3]) / 2 for p in body) / len(body)
+    routes = []
+    # ヘッダの外側の列のピン (21、23) へは、内側の列のピンの隙間 (X 33、31) を通る経由点を置く (TRUNKS の J3 の線と
+    # 隙間を分け合う)。34 番は内側の列なので直接
+    for number, host, gap in ((3, "J1.21", 33.0), (4, "J1.23", 31.0), (2, "J1.34", None)):
+        pad = copper.pads[f"U801.{number}"]
+        px, py = (pad.rect[0] + pad.rect[2]) / 2, (pad.rect[1] + pad.rect[3]) / 2
+        # 足の向き (IC の中心から外へ) に 1.5 mm
+        dx, dy = px - cx, py - cy
+        if abs(dx) > abs(dy):
+            out = (px + (1.5 if dx > 0 else -1.5), py)
+        else:
+            out = (px, py + (1.5 if dy > 0 else -1.5))
+        routes.append((pad.net, pad.name, (*out, "B"), 0.15, "B"))
+        if gap is None:
+            routes.append((pad.net, (*out, "B"), host, 0.15, "IBF"))
+        else:
+            routes.append((pad.net, (*out, "B"), (gap, 51.3, "I"), 0.15, "IBF"))
+            routes.append((pad.net, (gap, 51.3), host, 0.15, "I"))
+    # VDD (7 番) はパスコンへ (足が 0.5 mm 間隔で、ビア打ちのあとからでは線が入らないことがある)
+    routes.append(("+3V3", "U801.7", "C801.1", 0.15, "B"))
+    return routes
+
+
 TRUNKS = {
+    # 太い幹線のあとに引く細い線 (先に引くと、幹線の通り道を横切って塞ぐことがある)
+    "after": [
+        # 電流制限スイッチの FAULT: 隣の抵抗と、テストパッドへ (自動配線が毎回残す)
+        ("Net-(U202-~{FAULT})", "U202.4", "R205.2", 0.15, "BF"),
+        ("Net-(U202-~{FAULT})", "R205.2", "TP201.1", 0.15, "BF"),
+        ("Net-(U203-~{FAULT})", "U203.4", "R206.2", 0.15, "B"),
+        ("Net-(U203-~{FAULT})", "R206.2", "TP202.1", 0.15, "BF"),
+        # U202 の ILIM: 抵抗は IC の西 (ILIM の足の側)
+        ("Net-(U202-ILIM)", "R203.1", "U202.5", 0.15, "B"),
+        # CAN のトランシーバの東の足 (CANH、CANL) から終端のジャンパ (部品面、モジュールの西) へ回り込む線は、
+        # 裏面でも内層でも先に引くと自動配線の結果が悪くなった (TXD・RXD のヘッダへの線が残る)。自動配線に任せる
+        # (6 回に 5 回、1 本残る)
+    ],
+    # ビア打ちと短い線のあとに引く線 (IC の足のまわりの短い線やビアの場所を先に取らせる)。
+    # CAN のトランシーバの東の足から終端のジャンパへ回り込む線をここで試したが、先に引くと (ここでも) 自動配線の
+    # 結果が悪くなった (残りが 5〜7 → 8〜11)。自動配線に任せる
+    "late": [],
     "common": [
         # GNSS アンテナ: 50 Ω のマイクロストリップをまっすぐ。給電用インダクタは線の真横に付ける
         ("/GNSS/RF", "J502.1", "U501.2", 0.35, "F"),
@@ -190,33 +294,49 @@ TRUNKS = {
         ("/AIN_5P", "J901:/AIN_5P", "U601.16", 0.15, "F"),
         ("/AIN_4P", "J901:/AIN_4P", "U601.14", 0.15, "F"),
         ("/AIN_7P", "J901:/AIN_7P", "U601.3", 0.15, "F"),
-        ("/AIN_6P", "J901:/AIN_6P", "U601.1", 0.15, "F"),
+        # AIN_6P の行き先はモジュールの東の列の下端。部品面はスイッチ入力のコンデンサの列で塞がるので、内層 2 で下りる
+        ("/AIN_6P", "J901:/AIN_6P", (57.8, 14.5, "I"), 0.15, "IF"),   # 引き出し線の先 (部品面) から内層へ
+        ("/AIN_6P", (57.8, 14.5), "U601.1", 0.15, "IF"),
         # スイッチ入力の最後の 1 本 (外側の列の端) は、隣に抜ける隙間が無いのでコネクタの下を回す
         ("/SW18", "J901.50", (59.4, 12.8), 0.15, "B"),
         # 降圧 IC (部品面、QFN) の足と、裏面の小さな部品 (VCC、RT、ブートストラップ、PGOOD、EN、帰還)。
         # 足のすぐ脇でビアを打って降りる短い線。GND のビアより先に場所を取る (自動配線では毎回どれかが残った)
+        # BIAS (1 番、+5V) は裏面のコンデンサへ。この線のビアが +5V の幹線 (内層) との接点になる
+        ("+5V", "U102.1", "C108.1", 0.2, "FB"),
         ("Net-(U102-VCC)", "U102.2", "C109.1", 0.15, "FB"),
         ("Net-(U102-RT)", "U102.6", "R103.1", 0.15, "FB"),
         ("Net-(U102-RBOOT)", "U102.13", "R104.1", 0.15, "FB"),
         ("Net-(U102-CBOOT)", "U102.14", "C110.1", 0.15, "FB"),
         ("Net-(U102-CBOOT)", "C110.1", "R104.2", 0.15, "B"),
         ("/POWER_IN/BUCK_PGOOD", "U102.5", "R108.2", 0.15, "FB"),
-        ("/POWER_IN/BUCK_PGOOD", "U102.5", "TP101.1", 0.15, "F"),
+        ("/POWER_IN/BUCK_PGOOD", "R108.2", "TP101.1", 0.15, "B"),
         ("/POWER_IN/BUCK_EN", "U102.7", "R102.1", 0.15, "FB"),
         ("/POWER_IN/BUCK_EN", "R102.1", "R101.2", 0.15, "B"),
         ("/POWER_IN/BUCK_FB", "U102.4", "R105.2", 0.15, "FB"),
         ("/POWER_IN/BUCK_FB", "R105.2", "R107.1", 0.15, "B"),
         ("/POWER_IN/BUCK_FB", "R107.1", "C111.2", 0.15, "B"),
         ("/POWER_IN/BUCK_SW", "C110.2", "U102.10", 0.3, "BF"),
+        # 降圧の帰還のフィードフォワード (R106 と C111、裏面の隣どうし)。あとからだと帰還まわりの線に囲まれて入らない
+        ("Net-(C111-Pad1)", "R106.2", "C111.1", 0.15, "B"),
+        # 逆接保護: 制御 IC の入力 (6 番) を MOSFET のソースへ、次にゲート駆動 (5 番 → ゲート)。12V の幹線が MOSFET の
+        # まわりを埋める前に引く。ゲートの線を先に引くと、隣の 6 番の出口を塞ぐ
+        ("/POWER_IN/VIN_FUSED", "U101.6", "Q101.3", 0.3, "F"),
+        ("Net-(Q101-G)", "U101.5", "Q101.4", 0.15, "FBI"),
+        # 制御 IC のコンデンサ (裏面、IC の胴体の裏と東) から足へ。ビアは IC の胴体の下
+        ("/POWER_IN/VIN_FUSED", "C102.2", "U101.6", 0.2, "BF"),
+        ("/POWER_IN/VIN_FUSED", "U101.3", "C102.2", 0.2, "FB"),
+        ("Net-(U101-VCAP)", "C102.1", "U101.1", 0.15, "BF"),
+        ("/POWER_IN/VIN_FUSED", "C101.1", "U101.6", 0.2, "BF"),
         # 外部向け電源 (5V_SENS、3V3_EXT): コネクタのピンから電流制限スイッチへ (自動配線が毎回残す)
-        ("/+3V3_EXT", "J901:/+3V3_EXT", "U203.6", 0.3, "B"),
+        # 3V3_EXT は U203 の西の足 (6 番) から北へ出て (南へ回ると隣の ILIM の足の前を塞ぐ)、内層でコネクタへ
+        ("/+3V3_EXT", "U203.6", (55.0, 40.4, "B"), 0.3, "B"),
+        ("/+3V3_EXT", (55.0, 40.4, "B"), "J901:/+3V3_EXT", 0.3, "IB"),
         ("/+3V3_EXT", "U203.6", "C208.1", 0.3, "B"),
-        ("/+5V_SENS", "J901:/+5V_SENS", "U202.6", 0.3, "B"),
-        # 電流制限スイッチの FAULT: 隣の抵抗と、部品面のテストパッドへ (自動配線が毎回残す)
-        ("Net-(U202-~{FAULT})", "U202.4", "R205.2", 0.15, "B"),
-        ("Net-(U202-~{FAULT})", "R205.2", "TP201.1", 0.15, "BF"),
-        ("Net-(U203-~{FAULT})", "U203.4", "R206.2", 0.15, "B"),
-        ("Net-(U203-~{FAULT})", "R206.2", "TP202.1", 0.15, "BF"),
+        # 内層で引く (部品面は 5V の幹線の通り道、裏面のコネクタ脇は U203 の GND のビアとコネクタの引き出し線の
+        # 通り道)。U202 の出力の足の東まで内層で来てから、ビアで裏面へ
+        ("/+5V_SENS", "J901:/+5V_SENS", (52.6, 42.65, "I"), 0.3, "I"),
+        ("/+5V_SENS", (52.6, 42.65), "U202.6", 0.3, "IB"),
+        ("/+5V_SENS", "U202.6", "C206.1", 0.3, "B"),               # 出力のコンデンサ (自動配線が残すことがある)
     ],
     "debix": [
         # 5V を J2 の 6・8 番へ。PoE の 1〜4 番から離すため、ヘッダの手前で左に寄せてから上がる
@@ -229,6 +349,19 @@ TRUNKS = {
         ("/VIN_12V", "J901.3", (59.0, 44.25), 0.8, "B"),
         # PoE の禁止領域と裏面の出力コンデンサのあいだを抜けるので 1.2 mm (2.7 A まで)
         ("/VIN_12V", (59.0, 44.25), "F101.1", 1.2, "BF"),
+        # デバッグ UART のヘッダ J3 (中央) からホストのヘッダへ、内層でまっすぐ。基板の中央を縦断する 4 本で、
+        # 自動配線が 1〜2 本残す (12V まわりの部品と幹線を越える所が混む)
+        # ヘッダの外側の列のピンへは、内側の列のピンの隙間 (X が奇数の所、幅 0.6 mm) を 1 本ずつ割り当てて入る
+        # (奇数ピン n は X = n + 17。隣のピンと隙間を取り合うと、どちらかが残る)
+        ("/LNX_TXD", "J3.2", (43.0, 51.3, "I"), 0.15, "IB"), ("/LNX_TXD", (43.0, 51.3), "J1.11", 0.15, "I"),
+        ("/LNX_RXD", "J3.3", (45.0, 51.3, "I"), 0.15, "IB"), ("/LNX_RXD", (45.0, 51.3), "J1.9", 0.15, "I"),
+        # M7 の TX はヘッダへ直接ではなく、はんだジャンパ JP1 (LVDS 液晶への備え、ZED の脇) を経由する
+        ("/M7_TXD", "J3.5", "JP1.1", 0.15, "IBF"),
+        ("/J2_UART4_TXD", "JP1.2", (35.0, 51.3, "I"), 0.15, "IF"),
+        ("/J2_UART4_TXD", (35.0, 51.3), "J1.19", 0.15, "I"),
+        ("/M7_RXD", "J3.6", (37.0, 51.3, "I"), 0.15, "IB"), ("/M7_RXD", (37.0, 51.3), "J1.17", 0.15, "I"),
+        # 余りピン 3 本 (メインコネクタ 5・6・30 番 → ヘッダ) を内層で先に引く案は、UART2 の通り道を塞いで
+        # かえって悪かった。自動配線に任せる
     ],
     "rpi5": [
         # 5V をヘッダの 2・4 番へ。ピンはヘッダの左端で外側の列にあるので、降圧の出力からヘッダ沿いに
@@ -254,7 +387,6 @@ TRUNKS = {
 }
 # 2 列のコネクタで、外側の列を内側の列のピンのあいだから引き出すもの: (部品, 外側の列のピン, 内側の同じ位置のピンとの番号の差)
 ESCAPES = [("J901", range(26, 51), -25)]
-HOST_INT = {"debix": "J1.25", "rpi5": "J1.33"}[sys.argv[1] if len(sys.argv) > 1 else "debix"]   # スイッチ IC の INT が行くヘッダのピン
 # 自動配線の 1 回目のあいだ配線を禁止する領域 (スイッチ入力の一帯)。あとでスクリプトが引く。
 SWITCH_AREA = [((41.5, 0.4), (60.3, 20.0), "B"), ((54.0, 20.0), (60.3, 27.5), "B"), ((42.0, 0.4), (58.5, 13.5), "F")]
 # 絶縁のために銅箔を置かない領域 (配線、ビア、ベタとも禁止)
@@ -399,7 +531,8 @@ def autoroute(board, path, passes=PASSES):
     dsn.write_text(dsn.read_text().replace(f"(clearance {c})", f"(clearance {c + 10})"))
     disable_analytics()
     done = subprocess.run([str(FREEROUTING), "-de", str(dsn), "-do", str(ses), "--gui.enabled=false",
-                           f"--router.autorouter.max_passes={passes}", "--router.optimizer.max_passes=0",
+                           f"--router.autorouter.max_passes={passes}",
+                           f"--router.optimizer.max_passes={EXPERIMENT['optimizer']}",
                            # ピンの手前で線を細くする機能は、最小線幅を割るので切る
                            "--router.automatic_neckdown=false", *EXPERIMENT["router_args"]],
                           capture_output=True, text=True, timeout=3 * 3600)
@@ -488,21 +621,55 @@ def open_connections(target, copper):
     result = json.loads((ROOT / "out" / f"{target}-drc.json").read_text())
     both = [pcbnew.F_Cu, pcbnew.B_Cu]
 
-    def end(item):
+    def end(item, net):
         text = item["description"]
         m = re.search(r"[Pp]ad (\S+) \[.*?\] of (\S+)", text)
         if m and f"{m.group(2)}.{m.group(1)}" in copper.pads:
             return f"{m.group(2)}.{m.group(1)}"
         x, y = FRAME.board_xy(pcbnew.VECTOR2I(pcbnew.FromMM(item["pos"]["x"]), pcbnew.FromMM(item["pos"]["y"])))
-        layers = [layer for layer, name in ((pcbnew.F_Cu, "F.Cu"), (pcbnew.B_Cu, "B.Cu")) if name in text] or both
+        layers = [layer for layer in SIGNAL_LAYERS if f"on {board_layer_name(layer)}" in text] or both
+        if text.startswith("Track"):
+            # DRC が示すのは線の始点。ぶら下がった線なら、ほかにつながっていない側の端から続ける
+            x, y = dangling_end(copper, net, x, y, layers)
         return (x, y, layers)
 
     found = []
     for item in result.get("unconnected_items", []):
         m = re.search(r"\[(.+?)\]", item["items"][0]["description"])
         if m and len(item["items"]) >= 2 and not all(i["description"].startswith("Zone") for i in item["items"]):
-            found.append((m.group(1), end(item["items"][0]), end(item["items"][1])))
+            found.append((m.group(1), end(item["items"][0], m.group(1)), end(item["items"][1], m.group(1))))
     return found
+
+
+def board_layer_name(layer):
+    return {pcbnew.F_Cu: "F.Cu", pcbnew.B_Cu: "B.Cu", pcbnew.In2_Cu: "In2.Cu", pcbnew.In3_Cu: "In3.Cu"}[layer]
+
+
+def dangling_end(copper, net, x, y, layers):
+    """(x, y) を端に持つ net の線のうち、反対側の端がほかの銅箔に触れていないものがあれば、その端を返す。
+
+    DRC は未接続の線を始点の座標で示すが、続きを引くべきなのは何にも触れていない側の端。
+    """
+    def touching(px, py, layer, me):
+        for item in copper._near((px, py, px, py), 0.05):
+            if item is me or item.net != net:
+                continue
+            if item.kind == "pad" and layer in item.layers and rect_point(item.rect, px, py) <= 0.01:
+                return True
+            if item.kind == "via" and math.hypot(item.x - px, item.y - py) <= item.r:
+                return True
+            if item.kind == "track" and item.layer == layer and (
+                    math.hypot(item.a[0] - px, item.a[1] - py) <= 0.01 or math.hypot(item.b[0] - px, item.b[1] - py) <= 0.01):
+                return True
+        return False
+
+    for item in copper._near((x, y, x, y), 0.05):
+        if item.kind != "track" or item.net != net or item.layer not in layers:
+            continue
+        for here, there in ((item.a, item.b), (item.b, item.a)):
+            if math.hypot(here[0] - x, here[1] - y) <= 0.01 and not touching(there[0], there[1], item.layer, item):
+                return there
+    return x, y
 
 
 SIGNAL_LAYERS = [pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu] + ([pcbnew.In3_Cu] if SIX else [])
@@ -642,6 +809,76 @@ def rip_up_finish(target, path, unconnected, max_victims=int(os.environ.get("HAT
             (ROOT / "out" / f"{target}-drc.json").write_text(drc_backup)
 
 
+def net_lengths(board):
+    """ネットごとの配線の長さの合計 [mm] (ビアは含めない)。"""
+    lengths = collections.Counter()
+    for track in board.GetTracks():
+        if track.GetClass() != "PCB_VIA":
+            lengths[track.GetNetname()] += pcbnew.ToMM(track.GetLength())
+    return lengths
+
+
+def detours(board, copper, ratio=1.6, excess=4.0):
+    """遠回りしているネット: [(余分な長さ, ネット, 配線の長さ, 最短の長さ)] を余分の大きい順に。
+
+    最短の長さは、パッドの中心を最小全域木でつないだ長さ。それの ratio 倍より長く、差が excess mm より
+    大きいネットを挙げる。GND と電源 (ビアで内層につなぐネット) は対象にしない。
+    """
+    rows = []
+    for net, length in net_lengths(board).items():
+        if not net or net in FANOUT or net.startswith("unconnected"):
+            continue
+        pads = [((p.rect[0] + p.rect[2]) / 2, (p.rect[1] + p.rect[3]) / 2) for p in copper.pads.values()
+                if p.net == net]
+        if len(pads) < 2:
+            continue
+        shortest = sum(d for d, _, _ in copper._tree(pads))
+        if length > ratio * shortest and length - shortest > excess:
+            rows.append((length - shortest, net, length, shortest))
+    return sorted(rows, reverse=True)
+
+
+def tighten(target, path, limit=30):
+    """遠回りしているネットを 1 本ずつ、固定していない配線を外して経路探索で引き直す。
+
+    短くなり、未接続と DRC 違反が増えなければ採用し、そうでなければ元に戻す。引き直した本数を返す。
+    """
+    board = pcbnew.LoadBoard(str(path))
+    copper = make_copper(target, board)
+    rows = detours(board, copper)
+    violations, unconnected = report(target, quiet=True)
+    print(f"{target}: {len(rows)} nets with detours (unconnected {unconnected}, DRC violations {violations})")
+    done = 0
+    for excess, net, length, shortest in rows[:limit]:
+        backup = path.read_text()
+        drc_backup = (ROOT / "out" / f"{target}-drc.json").read_text()
+        board = pcbnew.LoadBoard(str(path))
+        copper = make_copper(target, board)
+        items = [item for item in {id(i): i for items in copper.grid.values() for i in items}.values()
+                 if item.kind != "pad" and item.net == net and not item.locked]
+        if not items:
+            continue
+        strip_items(path, items)
+        board = pcbnew.LoadBoard(str(path))
+        refill_and_count(target, path, board)
+        copper = make_copper(target, board)
+        widths = net_widths(board)
+        pairs = [c for c in open_connections(target, copper) if c[0] == net]
+        ok = all(connect(copper, net, a, b, widths) for _, a, b in pairs)
+        count = refill_and_count(target, path, board)
+        new_violations = report(target, quiet=True)[0]
+        new_length = net_lengths(board)[net]
+        if ok and count <= unconnected and new_violations <= violations and new_length < length - 1.0:
+            print(f"{target}: {net}: {length:.1f} -> {new_length:.1f} mm (shortest {shortest:.1f})")
+            unconnected, violations, done = count, new_violations, done + 1
+        else:
+            print(f"    {net}: {length:.1f} -> {new_length:.1f} mm, unconnected {count}, violations {new_violations}"
+                  f"{'' if ok else ', not all connected'} - undone")
+            path.write_text(backup)
+            (ROOT / "out" / f"{target}-drc.json").write_text(drc_backup)
+    return done
+
+
 def net_widths(board):
     """ネットクラスの表から {ネット名: 線幅} を作る (既定のクラスのネットは入れない)。"""
     import fnmatch
@@ -676,12 +913,74 @@ def stitch(board, target, pitch=2.5):
     return count
 
 
+def connect_islands(board, target, step=0.2):
+    """表裏の GND ベタのうち、内層の GND につながるビア・挿入部品の足を含まない島に、ビアを 1 つ打つ。
+
+    島はパッドにはつながっている (孤立した島は塗るときに消えている) ので、未接続として残る。打てた数を返す。
+    """
+    copper = make_copper(target, board)
+    # ビアはベタに溶け込む (中心がベタの中)。挿入部品の足はサーマルで、スポークが足の縁まで届く
+    anchors = [(v.x, v.y, 0.01) for v in copper.vias if v.net == "GND"]
+    anchors += [((p.rect[0] + p.rect[2]) / 2, (p.rect[1] + p.rect[3]) / 2,
+                 min(p.rect[2] - p.rect[0], p.rect[3] - p.rect[1]) / 2 + 0.01)
+                for p in copper.pads.values() if p.net == "GND" and p.hole]
+    count = 0
+    for zone in board.Zones():
+        if zone.GetNetname() != "GND" or zone.GetLayer() not in (pcbnew.F_Cu, pcbnew.B_Cu):
+            continue
+        polys = zone.GetFilledPolysList(zone.GetLayer())
+        for i in range(polys.OutlineCount()):
+            outline = polys.Outline(i)
+            holes = [polys.Hole(i, j) for j in range(polys.HoleCount(i))]
+
+            def inside(u, v):
+                point = xy(u, v)
+                return outline.PointInside(point) and not any(h.PointInside(point) for h in holes)
+
+            if any(inside(u, v) or outline.Distance(xy(u, v)) <= pcbnew.FromMM(reach) for u, v, reach in anchors):
+                continue
+            box = outline.BBox()
+            (u0, v1), (u1, v0) = FRAME.board_xy(box.GetOrigin()), FRAME.board_xy(box.GetEnd())
+            placed = False
+            u = u0
+            while u <= u1 and not placed:
+                v = v0
+                while v <= v1 and not placed:
+                    if inside(u, v) and copper.via_ok(u, v, 0.5, 0.3, "GND"):
+                        copper.add_via(u, v, 0.5, 0.3, "GND", locked=False)
+                        placed, count = True, count + 1
+                    v += step
+                u += step
+            if not placed:
+                # ビアが入らない (IC の足の裏の小さな島など)。島の中の GND のパッドから、近くのビアか挿入部品の足まで
+                # 同じ層で線を引く
+                layer = zone.GetLayer()
+                inside_pads = [p for p in copper.pads.values() if p.net == "GND" and not p.hole and layer in p.layers
+                               and inside((p.rect[0] + p.rect[2]) / 2, (p.rect[1] + p.rect[3]) / 2)]
+                for pad in inside_pads:
+                    cx, cy = (pad.rect[0] + pad.rect[2]) / 2, (pad.rect[1] + pad.rect[3]) / 2
+                    goals = sorted(((math.hypot(u - cx, v - cy), (u, v, [layer])) for u, v, _ in anchors
+                                    if not inside(u, v)), key=lambda g: g[0])[:8]
+                    if any(copper.route("GND", pad.name, goal, width, [layer], margin=4.0, limit=150000, locked=False)
+                           for width in (0.3, 0.15) for d, goal in goals if d <= 8.0):
+                        placed, count = True, count + 1
+                        break
+            if not placed:
+                print(f"{target}: GND island at ({u0:.1f},{v0:.1f})-({u1:.1f},{v1:.1f}) on "
+                      f"{board.GetLayerName(zone.GetLayer())}: no room for a via or a track")
+    return count
+
+
 def add_pours(board, target):
     """空いた所を埋めるベタを足して塗る。自動配線のあとに足す (先に足すと配線の邪魔になる)。"""
     print(f"{target}: stitching vias {stitch(board, target)}")
     for layer, net in POURS:
         add_zone(board, net, layer, board_rect(), f"{net} pour {board.GetLayerName(layer)}")
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    islands = connect_islands(board, target)
+    if islands:
+        print(f"{target}: vias into GND pour islands {islands}")
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 
 
 def print_passes(log):
@@ -753,6 +1052,13 @@ def lay_out(target, path):
     for ref, pins, offset in ESCAPES:
         escaped.update(escape_outer_row(copper, ref, pins, offset))
     print(f"{target}: connector escapes {len(escaped)}")
+    # ADC モジュールの西の列と裏の大きな GND パッドのビアは、固定配線より先に打つ。西の列の脇 (X 36.5〜37.6) は
+    # 長い線 (SPI のホスト側、INT、デバッグ UART) の通り道になりやすく、あとからではビアが入らない
+    # (裏の大きな GND パッド 33〜36 は含めない。そのビアがスイッチ入力の線の通り道に入る)
+    module_pads = {f"U601.{n}" for n in range(17, 33) if f"U601.{n}" in copper.pads}
+    before = len(copper.vias)
+    early = copper.fanout(FANOUT, more=MORE_VIAS, only=module_pads)
+    print(f"{target}: module fanout {len(copper.vias) - before} vias, could not connect {early}")
 
     def point(where):
         if isinstance(where, str) and ":" in where:
@@ -764,28 +1070,36 @@ def lay_out(target, path):
         return (where[0], where[1], [LAYER[c] for c in where[2]]) if len(where) == 3 else where
 
     # 太い線のビアは 0.9/0.5 mm、細い線は 0.5/0.3 mm。6 つ目の要素が False の線は固定しない (自動配線が引き直せる)
-    trunks = TRUNKS["common"] + TRUNKS[target] + switch_routes(copper)
+    # RTC の線 (基板を縦断) は、デバッグ UART の線 (同じ通り道を使う) より先に
+    trunks = TRUNKS["common"] + (rtc_routes(copper) if "U801.1" in copper.pads else []) + TRUNKS[target] \
+        + TRUNKS["after"] + switch_routes(copper) + header_links(copper)
     stuck = [(entry[0], entry[1], entry[2]) for entry in trunks
              if not copper.route(entry[0], point(entry[1]), point(entry[2]), entry[3], [LAYER[c] for c in entry[4]],
                                  via=(0.9, 0.5) if entry[3] >= 0.8 else (0.5, 0.3),
                                  locked=entry[5] if len(entry) > 5 else True)]
     print(f"{target}: fixed routes {len(trunks) - len(stuck)}, failed {stuck}")
-    def short_links():
-        done = copper.short_links(net_widths(board), FANOUT, max_length=EXPERIMENT["short_max"],
-                                  locked=EXPERIMENT["short_locked"])
-        print(f"{target}: short links (done, failed) {done}")
+    routed = copper.routed_nets()
 
-    # IC の足と、すぐ近くの部品をつなぐ短い線を先に引く (行き先が決まっていて逃げ場が少ない)
-    if EXPERIMENT["short_first"]:
-        short_links()
+    def short_links(min_length, max_length):
+        done = copper.short_links(net_widths(board), FANOUT, min_length=min_length, max_length=max_length,
+                                  locked=EXPERIMENT["short_locked"], done=routed)
+        print(f"{target}: short links {min_length}-{max_length} mm (done, failed) {done}")
+
+    # IC の足と、すぐ近くの部品をつなぐ短い線を先に引く (行き先が決まっていて逃げ場が少ない)。
+    # ごく短いもの (隣り合う部品どうし) は GND のビアより先に引く。あとだと、GND の線がその隙間を通ることがある
+    short_links(0.0, EXPERIMENT["short_tiny"] if not EXPERIMENT["short_first"] else EXPERIMENT["short_max"])
     # GND と電源のパッドの横にビアを打つ。電源の枝は内層 2 に幹線を引く (信号より先に場所を取る)
     before = len(copper.vias)
-    failed = copper.fanout(FANOUT, more=MORE_VIAS)
+    failed = copper.fanout(FANOUT, more=MORE_VIAS, skip=module_pads)
     print(f"{target}: plane fanout {len(copper.vias) - before} vias, could not connect {failed}")
     for net in TREES:
         print(f"{target}: {net} tree on In2 (done, failed) {copper.power_tree(net, pcbnew.In2_Cu, 0.4)}")
     if not EXPERIMENT["short_first"]:
-        short_links()
+        short_links(EXPERIMENT["short_tiny"], EXPERIMENT["short_max"])
+    stuck = [(entry[0], entry[1], entry[2]) for entry in TRUNKS["late"]
+             if not copper.route(entry[0], point(entry[1]), point(entry[2]), entry[3], [LAYER[c] for c in entry[4]],
+                                 via=(0.5, 0.3))]
+    print(f"{target}: late fixed routes {len(TRUNKS['late']) - len(stuck)}, failed {stuck}")
     if "--no-autoroute" in sys.argv:
         add_pours(board, target)
         board.Save(str(path))
@@ -814,6 +1128,10 @@ def main():
     if "--report" in sys.argv:
         report(target, show=200)
         return
+    if "--tighten" in sys.argv:
+        print(f"{target}: re-routed {tighten(target, path)} nets to shorten them")
+        report(target, show=200)
+        return
     if "--more" in sys.argv:
         route_more(target, path, option("--more", PASSES))
     elif "--finish" not in sys.argv:
@@ -833,6 +1151,11 @@ def main():
         _, unconnected = report(target)
     if unconnected and "--no-autoroute" not in sys.argv:
         unconnected = rip_up_finish(target, path, unconnected)
+        # 引き直しで GND ベタの飛び地ができていれば、ビアでつなぐ
+        board = pcbnew.LoadBoard(str(path))
+        if connect_islands(board, target):
+            pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+            board.Save(str(path))
         report(target, show=200)
     if "--view" in sys.argv:
         view(target)
