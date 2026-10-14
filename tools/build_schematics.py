@@ -657,12 +657,13 @@ def main_conn():
     s.text("Main connector: Harwin Gecko G125, 2x25 (pin n sits above pin n+25)", (30, 14), 2.5)
     s.text("12 V input: pins 1-3 in parallel (2 A per contact), return on pins 26-28. Wire all three pairs.",
            (30, 20), 1.5)
-    # UART2 と予備ピンは 12V 入力のすぐ下 (基板の上の縁に近く、ホストのヘッダへ短く出られる)
+    # UART2 は 12V 入力のすぐ下 (基板の上の縁に近く、ホストのヘッダへ短く出られる)。電源出力 (5・6 番) は電流制限 IC の
+    # 真横で CAN の北。予備ピンは CAN の南 (2026-10-14: 電源出力を CAN の南に置くと、IC への線が CAN の対の通り道を横切る)
     pins = {1: "VIN_12V", 2: "VIN_12V", 3: "VIN_12V", 26: "GND", 27: "GND", 28: "GND",
             4: "UART2_TXD", 29: "UART2_RXD",
-            5: "SPARE0", 30: "SPARE1", 6: "SPARE2", 31: "SPARE3",
+            5: "+5V_SENS", 30: "GND", 6: "+3V3_EXT", 31: "GND",
             7: "CAN1_H", 32: "CAN1_L", 8: "CAN2_H", 33: "CAN2_L",
-            9: "+5V_SENS", 34: "GND", 10: "+3V3_EXT", 35: "GND",
+            9: "SPARE0", 34: "SPARE1", 10: "SPARE2", 35: "SPARE3",
             15: "GND", 40: "GND",                              # アナログ入力の GND 戻り (センサは共通 GND)
             16: "GND"}
     for ch in range(4):

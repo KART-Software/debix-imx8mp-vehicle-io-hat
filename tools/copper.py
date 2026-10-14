@@ -15,6 +15,7 @@ EPS = 0.005            # 丸め誤差ぶんの余裕
 HOLE_KEEPOUT = 0.3     # 穴のまわりの、ほかのネットの銅箔を置かない幅 (route_board.hole_keepouts の領域と同じ四角形)
 HOLE_TO_HOLE = 0.3     # 穴の壁どうし
 SAME_NET_GAP = 0.1     # 同じネットのパッドとビアのあいだ (パッドの中にビアを打たない)
+VIA = (0.5, 0.25)      # 信号のビアの (径, 穴) [mm]。穴 0.25 でアニュラリング 0.125 (JLCPCB など標準工程の下限)
 COPPER = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu)
 
 
@@ -210,6 +211,26 @@ class Copper:
         self.board.Add(via)
         self._register(Via("via", x, y, diameter / 2, drill, net, locked))
 
+    def remove(self, item):
+        """item (Track / Via) を一覧と基板から消す。"""
+        for cell in self._cells(self._bbox(item)):
+            self.grid[cell] = [i for i in self.grid[cell] if i is not item]
+        if item.kind == "via":
+            self.vias = [v for v in self.vias if v is not item]
+        close = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1]) <= 0.002
+        for track in list(self.board.GetTracks()):
+            if track.GetNetname() != item.net:
+                continue
+            if item.kind == "via" and track.GetClass() == "PCB_VIA":
+                if close(self.frame.board_xy(track.GetPosition()), (item.x, item.y)):
+                    self.board.Remove(track)
+                    return
+            elif item.kind == "track" and track.GetClass() != "PCB_VIA" and track.GetLayer() == item.layer:
+                a, b = self.frame.board_xy(track.GetStart()), self.frame.board_xy(track.GetEnd())
+                if (close(a, item.a) and close(b, item.b)) or (close(a, item.b) and close(b, item.a)):
+                    self.board.Remove(track)
+                    return
+
     def add_track(self, a, b, width, layer, net, locked=True):
         track = pcbnew.PCB_TRACK(self.board)
         track.SetStart(self.frame.xy(*a))
@@ -221,7 +242,7 @@ class Copper:
         self.board.Add(track)
         self._register(Track("track", tuple(a), tuple(b), width, layer, net, locked))
 
-    def fanout(self, nets, diameter=0.5, drill=0.3, max_width=0.3, reach=2.5, step=0.1, skip=(), more=None, only=None):
+    def fanout(self, nets, diameter=VIA[0], drill=VIA[1], max_width=0.3, reach=2.5, step=0.1, skip=(), more=None, only=None):
         """nets のパッド (表面実装) それぞれを、すぐ横のビアで内層のベタにつなぐ。
 
         近くに同じネットのビアが既にあれば、それに相乗りする。つなげなかったパッドの名前の一覧を返す。
@@ -510,7 +531,7 @@ class Copper:
                     dist[k] = (new, i)
         return edges
 
-    def short_links(self, widths, skip, max_length=4.6, via=(0.5, 0.3), locked=True, min_length=0.0, done=None):
+    def short_links(self, widths, skip, max_length=4.6, via=VIA, locked=True, min_length=0.0, done=None):
         """まだ何も引いていないネットの、近いパッドどうし (min_length より長く max_length 以内) を先につなぐ。
 
         IC の足と、その真裏や隣に置いた受動部品をつなぐ短い線が対象。自動配線に任せると、
@@ -552,7 +573,7 @@ class Copper:
             # その層が塞がっていれば、表裏の層も使って (ビアは幹線より細い) つなぐ。枝が切れたままだと、
             # 自動配線が表裏に細い線で引くか、残る
             elif self.route(net, (a[0], a[1], [layer, *others]), (b[0], b[1], [layer, *others]), min(width, 0.3),
-                            [layer, *others], via=(0.5, 0.3), margin=8.0, limit=600000):
+                            [layer, *others], via=VIA, margin=8.0, limit=600000):
                 ok += 1
             else:
                 failed += 1

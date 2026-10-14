@@ -20,6 +20,7 @@ from pathlib import Path
 import pcbnew
 
 import placer
+from copper import VIA
 from placer import Frame, Occupancy, set_side
 from schlib import block_end
 
@@ -39,7 +40,7 @@ HEADER = {
 }
 
 # 設計ルール (4 層、標準的な製造条件を想定。製造先を決めたら見直す)
-# 穴径の下限 0.2 mm は、TI 推奨ランドの放熱ビア (U201、U701) のため。配線のビアは 0.3 mm 以上を使う。
+# 穴径の下限 0.2 mm は、TI 推奨ランドの放熱ビア (U201、U701) のため。配線のビアは 0.5/0.25 mm (copper.VIA)。
 # 縁との間隔 0.25 mm は、メインコネクタの位置決め穴と隣のピンの間 (0.275 mm) が部品の寸法で決まるため。
 # 線幅の下限 0.1 mm は、メインコネクタのピンのあいだを抜ける区間だけで使う (ほかは 0.15 mm 以上)。
 # サーマルの足は 1 本でも可とする (挿入部品の GND ピンは内層 1 のベタにつながるので、表裏のベタとは 1 本で足りる)。
@@ -49,13 +50,21 @@ RULES = {"min_clearance": min(0.15, FINE), "min_track_width": 0.1, "min_via_diam
          "min_copper_edge_clearance": 0.25, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25}
 NET_CLASSES = [
     # 名前、線幅、間隔、ビア径、ビア穴、当てはめるネット名 (ワイルドカード可)
-    ("Default", FINE, FINE, 0.5, 0.3, []),
+    ("Default", FINE, FINE, *VIA, []),
     # 電源の枝線。0.5 mm ピッチの足にも入れる幅にしておき、電流の大きい区間はベタで補う (route_board.py)
     ("Power", 0.3, 0.15, 0.6, 0.3, ["+12V", "+5V", "+3V3", "*VIN_12V", "*VIN_FUSED", "*BUCK_VIN", "*BUCK_SW",
                                     "*+5V_SENS", "*+3V3_EXT", "*VBUS"]),
-    # 50 Ω のマイクロストリップ: 表層と GND 層の間が 0.2 mm (7628 プリプレグ 1 枚、比誘電率 4.4) の場合
+    # 50 Ω のマイクロストリップ: 表層と GND 層の間が 0.2 mm (7628 プリプレグ 1 枚、比誘電率 4.4) の場合。
+    # 同じ層の GND ベタは 0.5 mm 離す (DRU_RULES。0.2 mm だとコプレーナ寄りになって 45 Ω 程度に下がる)。ネットクラスの
+    # 間隔は 0.3 のまま (0.5 にすると ZED の RF_IN の隣の GND パッドとの間隔 0.3 mm が違反になる)
     ("RF", 0.35, 0.3, 0.6, 0.3, ["*/RF"]),
 ]
+# KiCad のカスタム設計ルール (<project>.kicad_dru)。ベタだけに効く間隔はここで決める
+DRU_RULES = """(version 1)
+(rule rf_pour
+  (condition "A.NetClass == 'RF' && B.Type == 'Zone'")
+  (constraint clearance (min 0.5mm)))
+"""
 
 
 # 挿入部品のパッド径を標準より小さくするもの: 部品 → 径 [mm]
@@ -92,6 +101,14 @@ ANCHORS = {
         "C104": (46.5, 37.7, 0, "F"),         # 4.7 µF
         "L101": (52.6, 42.9, 0, "F"),
         "C112": (55.3, 48.2, 0, "F"),          # 出力 47 µF
+        # 裏面の出力コンデンサはインダクタの北の裏 (自動配置だと南の CAN の対の通り道に落ちることがある)
+        "C114": (50.6, 46.4, 180, "B"),
+        # 降圧 IC の裏の小さな部品は位置を決めておく (固定配線とビアの場所がこの配置を前提にしている。自動配置だと
+        # ほかの部品の変更で動き、固定配線が通らなくなる)
+        "C109": (43.25, 43.25, 180, "B"), "C111": (43.25, 42.0, 0, "B"), "R102": (45.25, 42.5, 90, "B"),
+        "R101": (45.0, 40.0, 90, "B"), "R103": (43.0, 40.5, 180, "B"), "R105": (40.75, 42.25, 0, "B"),
+        "R106": (40.5, 40.75, 0, "B"), "R107": (40.75, 43.65, 180, "B"), "R108": (42.75, 38.5, 90, "B"),
+        "TP101": (40.75, 38.5, 0, "B"),
         "C113": (55.3, 37.45, 0, "F"),
         # 入力保護 (中央寄り)。12V はメインコネクタから内層で持ってくる。
         "F101": (39.0, 48.2, 180, "F"),
@@ -105,24 +122,32 @@ ANCHORS = {
         # 降圧 IC の BIAS (1 番、北西の角) のコンデンサは裏面、角の少し西。5V 側のパッドを東に向け、足からビア 1 つでつなぐ
         # (固定配線)。部品面は VIN の幹線と入力コンデンサで埋まっている
         "C108": (42.0, 44.8, 180, "B"),
+        # ブートストラップ (C110) は裏面、SW の幹線 (部品面、Y 43.0) の真裏の少し北に縦置き。SW 側のパッドを南に向け、
+        # 幹線の上のビアから 0.5 mm でつなぐ (自動配置だと C110 の SW 側が囲まれて、SW の線が裏面を 10 mm 回った)。
+        # RBOOT の抵抗 (R104) はその西、IC の北東の足の裏。RBOOT 側のパッドを東に (CBOOT の線が R104 の北を回って C110 へ)
+        "C110": (47.6, 44.0, 270, "B"), "R104": (46.0, 44.7, 180, "B"),
         "FB101": (38.6, 39.0, 0, "F"),
         # アンテナ給電のインダクタは RF の線のすぐ脇 (SMA と ZED の間)
         "L501": (5.5, 38.2, 90, "F"),
         # 裏面: 小さな IC は、つながる相手の近くに場所を決めておく (受動部品はそのまわりに自動で付く)
         # CAN のスプリット終端の抵抗とコンデンサは部品面、ジャンパの列のすぐ西 (裏面だとジャンパのパッドへのビアが
-        # 入らない)。ジャンパ側のパッドを東に
+        # 入らない)。ジャンパ側のパッドを東に。(ジャンパをモジュールの北の縁に並べる案は、ジャンパのコートヤード
+        # (3.4 × 2.6 mm) がモジュールと降圧の入力コンデンサの間に収まらず、やめた)
         "R304": (32.6, 29.6, 0, "F"), "C303": (32.6, 31.0, 0, "F"), "R303": (32.6, 32.4, 180, "F"),
         "R404": (32.6, 24.0, 0, "F"), "C403": (32.6, 25.4, 0, "F"), "R403": (32.6, 22.6, 180, "F"),
-        # ADC の ALARM のテストパッドは裏面、モジュールの西の列の脇 (パッドの真裏だとビアの場所を取り合う)
-        "TP601": (35.6, 28.4, 0, "B"),
-        # ADC の RST のプルアップは裏面、モジュールの西の列の脇 (パッドの真裏だとビアを打てない)
-        "R602": (36.0, 21.8, 0, "B"),
-        "U301": (45.0, 31.6, 0, "B"),          # CAN ch1 トランシーバ (ADC モジュールの裏)
-        "U401": (46.0, 28.0, 0, "B"),          # CAN ch2 (スイッチ入力 SW0・SW1 が IC の西へ回る通り道 Y 25〜27 を空ける)
         # CAN の終端と STB のジャンパは、HAT を載せたまま触れるよう部品面の中央にまとめる
         "JP301": (35.4 - ADC_SHIFT, 32.4, 0, "F"), "JP302": (35.4 - ADC_SHIFT, 29.6, 0, "F"),
         "JP303": (35.4 - ADC_SHIFT, 21.2, 0, "F"), "JP401": (35.4 - ADC_SHIFT, 26.8, 0, "F"),
         "JP402": (35.4 - ADC_SHIFT, 24.0, 0, "F"), "JP403": (35.4 - ADC_SHIFT, 18.4, 0, "F"),
+        # ADC の ALARM のテストパッドは裏面、モジュールの西の列の脇 (パッドの真裏だとビアの場所を取り合う)
+        "TP601": (35.6, 28.4, 0, "B"),
+        # ADC の RST のプルアップは裏面、モジュールの西の列の脇 (パッドの真裏だとビアを打てない)
+        "R602": (36.0, 21.8, 0, "B"),
+        # CAN の TVS はコネクタのピンの直近 (裏面)。回転 0 で信号パッド (1・2) が西 (トランシーバ側)、GND パッドが東。
+        # 対の配線が交差しない向き (route_board.PAIR_EXIT を参照)
+        "D301": (56.0, 34.25, 0, "B"), "D401": (56.0, 30.25, 0, "B"),
+        "U301": (45.0, 31.6, 0, "B"),          # CAN ch1 トランシーバ (ADC モジュールの裏)
+        "U401": (46.0, 28.0, 0, "B"),          # CAN ch2 (スイッチ入力 SW0・SW1 が IC の西へ回る通り道 Y 25〜27 を空ける)
         # 電流制限 IC (センサ用 5V と外部向け 3.3V) はどちらも ILIM・FAULT・出力の足 (4〜6 番) を西に向ける。
         # ILIM (5 番、真ん中の足) は足の向きからしか入れず、東はコネクタのピンと 12V の幹線で、抵抗を置く場所が無い。
         # 電源と GND の足 (1〜3 番) は東で、ビアはコネクタのピンとの隙間に打つ
@@ -180,13 +205,11 @@ OVERHANG = {"J502"}                            # 基板の縁からはみ出し�
 ALLOWED_OVERLAP = [("J901", "C7"), ("J901", "U203")]
 # 自動配置の相手を個別に決める: 部品 → 相手のパッド
 AUTO_TARGET = {
-    "D301": "J901:/CAN1_H", "D401": "J901:/CAN2_H",      # CAN の TVS はコネクタの直近
-    "C110": "U102.14", "R104": "U102.13",      # ブートストラップは IC の直下
     # EN の分圧の上側は、裏面に VIN のパッドがある TVS の隣 (IC の VIN ピンの真裏だと、ビアを打つ場所が無い)
     "R101": "D102.1",
     # PGOOD のテストパッドは裏面、プルアップの隣 (部品面は降圧の太い線と IC で埋まっている)
     "TP101": "R108.2",
-    "C114": "L101.2", "C115": "L101.2", "D102": "C104.1",
+    "C115": "L101.2", "D102": "C104.1",
     "C101": "U101.6", "C102": "U101.1",
     # ホスト側の直列抵抗は J1 の、つながるピンのそば
     "R1": "J1", "R2": "J1", "R3": "J1", "R4": "J1",
@@ -296,6 +319,7 @@ def write_rules(target):
     pro["net_settings"]["classes"] = classes
     pro["net_settings"]["netclass_patterns"] = patterns
     path.write_text(json.dumps(pro, indent=2) + "\n")
+    path.with_suffix(".kicad_dru").write_text(DRU_RULES)
 
 
 def switch_comb(board):
@@ -317,12 +341,15 @@ def switch_comb(board):
         if fp.GetReference() in ("C703", "C704", "C705") or (fp.GetReference().startswith("R7") and nets):
             px, py = pins[nets[0]]
             groups["top" if py > cy else "east" if px > cx else "west"].append((px, py, fp, nets[0]))
-    # 上の列は線の間隔を 0.5 → 0.575 mm に少し広げる (隣の 0402 のパッドの横を線が通れる最小の間隔)
+    # 上の列は線の間隔を 0.5 → 0.575 mm に少し広げる (隣の 0402 のパッドの横を線が通れる最小の間隔)。
+    # 内部 LDO のコンデンサ 3 つは足の近く (1 段目か 2 段目) に: CAP_D (C704) を 3 段目に置くと足から 5.6 mm になる。
+    # 1 段目の C703 と C704 のあいだ (X 44.3〜45.5) を CAP_Pre (C705) の線が通って 2 段目へ上がる
     spots, rows, spread = [], 2.0, 1.15
     top = sorted(groups["top"], key=lambda g: g[0])
     middle = (top[0][0] + top[-1][0]) / 2
     for i, (px, py, fp, net) in enumerate(top):
-        spots.append((fp, net, middle + (px - middle) * spread, py + 2.05 + rows * (i % 3)))
+        row = {"C703": 0, "C704": 0, "C705": 1}.get(fp.GetReference(), i % 3)
+        spots.append((fp, net, middle + (px - middle) * spread, py + 2.05 + rows * row))
     # 下の列の東側: 東端のピンほど IC に近い線。西側: 西のピンほど IC に近い線
     for i, (px, py, fp, net) in enumerate(sorted(groups["east"], key=lambda g: -g[0])):
         spots.append((fp, net, cx + 6.0 + 0.7 * i, cy + 6.4 - rows * (i % 3)))
@@ -404,6 +431,12 @@ def place_all(board, target):
         for pad in board.FindFootprintByReference(ref).Pads():
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
                 pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(diameter), pcbnew.FromMM(diameter)))
+    # フットプリントの放熱ビア (ランド 0.5、穴 0.3 mm) はアニュラリングが 0.1 mm で、標準工程の下限 (0.125 mm) に
+    # 届かない。ランドを 0.55 mm に広げる (穴は TI の推奨どおり 0.3 のまま)
+    for fp in board.GetFootprints():
+        for pad in fp.Pads():
+            if 0 < pcbnew.ToMM(pad.GetDrillSize().x) <= 0.3 and pcbnew.ToMM(pad.GetSizeX()) <= 0.5:
+                pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.55), pcbnew.FromMM(0.55)))
     problems, marked = [], []
     anchored = sorted(placed - {"H1", "H2", "H3", "H4"})
     # 表面実装の部品でも、放熱ビアなど穴のあるパッドは反対の面に出る。先に塞いでおく。
