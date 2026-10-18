@@ -8,7 +8,7 @@ gen_sch.py (回路図) と gen_pcb.py (基板) はどちらもここを読む。
 - Riverdi DS_RVT50HQLNWN00 Rev.1.0 の INTERFACES DESCRIPTION (40 ピン FPC、0.5 mm)
 - Riverdi AN_RVT50HQLNWN00 Rev1.1 (バックライト: TPS61169、検出抵抗 1.5 Ω で 140 mA)
 - Amphenol F32Q-1A7H1-11040 (0.5 mm、上側接点のみ、FPC 厚 0.3 mm、40 極の FPC 幅 20.5 mm)
-- Assmann WSW ASS 4896 CO (A-HDS 15 PP/Z-UNC2: DE-15 オス、縦向き、基板側に 4-40 のナット)
+- Amphenol (FCI) 10090928 の図面 (10090928-P154XLF: DE-15 オス、縦向き、つばに 4-40 のネジ受け、爪で基板に固定)
 """
 
 # ---------------------------------------------------------------- データシートの表
@@ -108,9 +108,9 @@ PARTS = [
     # --- コネクタ
     part("J1", "lvds_adapter:DEBIX_DE15", "DEBIX LVDS0",
          "Connector_Dsub:DSUB-15-HD_Pins_Vertical_P2.29x1.98mm_MountingHoles", j1_pins(),
-         mpn="Assmann WSW A-HDS 15 PP/Z-UNC2",
-         note="DE-15 オス、縦向き。基板側の 4-40 のナット (高さ 4.1 mm で基板に当たる) に、蓋の外からの"
-              "ジャックポストを通して基板の裏のナットで締める (蓋・コネクタ・基板を 2 本で一緒に固定)"),
+         mpn="Amphenol 10090928-P154XLF (LCSC C3013505)",
+         note="DE-15 オス、縦向き。手ではんだ付けする (JLCPCB の実装には入れない)。取り付けの 2 つの穴に爪を差して"
+              "裏ではんだ付けし、蓋の外からのジャックポストを、つばの 4-40 のネジ受けにねじ込む"),
     part("J2", "lvds_adapter:RVT50_FPC40", "RVT50HQLNWN00",
          "Connector_FFC-FPC:Amphenol_F32Q-1A7x1-11040_1x40-1MP_P0.5mm_Horizontal", panel_connector_pins(),
          mpn="Amphenol F32Q-1A7H1-11040",
@@ -127,7 +127,9 @@ PARTS = [
     part("C1", "Device:C", "1u", C0805, {"1": "+5V", "2": "GND"}, mpn="Murata GRM21BR71C105KA01L (1 µF 16 V X7R 0805)"),
     part("C2", "Device:C", "1u", C0805, {"1": "+3V3", "2": "GND"}, mpn="Murata GRM21BR71C105KA01L (1 µF 16 V X7R 0805)"),
     part("FB1", "Device:FerriteBead", "600R@100MHz", FB0603, {"1": "+3V3", "2": "VDD_PANEL"},
-         mpn="Murata BLM18KG601SN1D", note="Riverdi の推奨回路と同じ (1.3 A)"),
+         mpn="Sunlord GZ1608D601TF (LCSC C1002)",
+         note="600 Ω @ 100 MHz、200 mA、0.45 Ω。パネルは約 0.1 A で約 45 mV 落ちる。JLCPCB の基本部品 "
+              "(Riverdi の推奨は BLM18KG601SN1D、1.3 A)"),
     part("C3", "Device:C", "10u", C0805, {"1": "VDD_PANEL", "2": "GND"},
          mpn="Yageo CC0805KRX5R7BB106 (10 µF 16 V X5R 0805)"),
     part("C4", "Device:C", "100n", C0805, {"1": "VDD_PANEL", "2": "GND"}, mpn="Samsung CL21B104KBCNNNC (100 nF 50 V X7R 0805)"),
@@ -145,8 +147,10 @@ PARTS = [
     part("JP1", "Jumper:SolderJumper_3_Bridged12", "BLVCC",
          "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm",
          {"1": "+5V", "2": "BLVCC_IN", "3": "5V_EXT"}, note="既定は 1-2 (J10 の 5 V)"),
-    part("FB2", "Device:FerriteBead", "70R@100MHz", FB0603, {"1": "BLVCC_IN", "2": "BLVCC"},
-         mpn="Murata BLM18SG700TN1D", note="Riverdi の推奨回路と同じ (4 A)"),
+    part("FB2", "Device:FerriteBead", "120R@100MHz", FB0603, {"1": "BLVCC_IN", "2": "BLVCC"},
+         mpn="Murata BLM18PG121SN1D (LCSC C14709)",
+         note="120 Ω @ 100 MHz、2 A、50 mΩ。昇圧の入力の平均 0.4 A で約 20 mV 落ちる。JLCPCB の基本部品 "
+              "(Riverdi の推奨は BLM18SG700TN1D、70 Ω、4 A)"),
     part("C8", "Device:C", "22u", C0805, {"1": "BLVCC", "2": "GND"},
          mpn="Samsung CL21A226MOQNNNE (22 µF 16 V X5R 0805)",
          note="U2 の VIN と GND のすぐ横 (TI: 1 µF 以上を近くに)。5 V で実効 10 µF 程度"),

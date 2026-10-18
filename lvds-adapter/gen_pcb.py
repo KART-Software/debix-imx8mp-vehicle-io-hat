@@ -5,8 +5,9 @@
   python3 gen_pcb.py --no-route 配置と LVDS の配線まで (自動配線とベタを省く)
 
 - 2 層 1.6 mm。裏面は GND のベタで、LVDS の真下には線を通さない (信号の戻り道を切らない)
-- J1 (DE-15) は表に立てる。蓋は表の側に来て、D-sub のつばの上に載る (表の部品はつばの高さより低い)。
-  基板の裏で、取り付けの 2 本のジャックポストをナットで締める
+- J1 (DE-15、Amphenol 10090928-P154XLF) は表に立てる。蓋は表の側に来て、D-sub のつばの上に載る
+  (表の部品はつばの高さより低い)。蓋の外からジャックポストを、つばの 4-40 のネジ受けにねじ込む。
+  J1 は取り付けの 2 つの穴に爪 (ハープーン) を差し、裏ではんだ付けして基板に固定する
 - LVDS の 5 対はこのスクリプトが対で引く (FPC の 0.5 mm 間隔から、DE-15 の 1.145 mm ずつずれた並びへ広げる)。
   + は J2 の側の段 (1〜5 番) のパッドに真上から、− はその段のパッドの間を抜けて次の段 (6〜10 番) へ入る
 - パネルの GND のパッドは、それぞれ真下にビアを打って裏の GND につなぐ
@@ -40,7 +41,9 @@ FR_SETTINGS = Path(os.path.expanduser("~/.config/freerouting/freerouting.json"))
 CLEAR = 0.15
 LVDS_W = 0.15
 VIA = (0.6, 0.3)
-VIA_SMALL = (0.45, 0.2)          # FPC の GND の真下に打つビア (対の間 1.0 mm に収まる大きさ)
+# FPC の GND の真下に打つビア (対の間 1.0 mm に収まる外径)。穴は 0.3 mm: JLCPCB では 0.3 mm (外径 0.4/0.45 mm) が
+# 標準で、0.2 mm にするとビアを埋める処理と 4 端子の導通検査が付いて 5 枚で約 $50 増える (2026-10-19 の見積もり)
+VIA_SMALL = (0.45, 0.3)
 
 # ---------------------------------------------------------------- 配置 (基板の左上が原点、x 右・y 下、mm、角度は度)
 CX = 28.5                        # FPC コネクタの中心 (J1 の左右に残る幅を、左の LDO と右の昇圧で分ける)
@@ -50,11 +53,13 @@ PAD_Y = J2_Y + 2.9               # FPC のパッドの列 (中心)
 # 1〜5 番の段は J2 の外形のすぐ下 (J1 の外形の上の端が J2 の外形の下の端に接する)
 DSUB_X0 = CX - 7.0075
 DSUB_Y1 = 11.7                   # 1〜5 番の段。6〜10 番は +1.98 (左へ 1.145 ずれる)、11〜15 番は +3.96
-# 表で取り付けの穴のまわりに線とビアを通さない半径。コネクタのナットの寸法は図面に無いので、4-40 の
-# ナットの標準の 3/16 インチの六角 (角までの半径 2.75 mm) に、穴 (3.2 mm) とオスネジ (外径 2.84 mm) の
-# 隙間の分のずれ (約 0.3 mm) を足し、少し余らせる
+# 表で取り付けの穴のまわりに線とビアを通さない半径 (J1 の爪の根元と本体の足が基板に乗る範囲に余裕を見る)
 SH_NUT_R = 3.2
-SH_PAD = (4.0, 7.6)              # 取り付けの穴のパッド (表 = 足跡のまま、コネクタのナットが当たる。裏 = 締めるナットの六角の角まで)
+# J1 (Amphenol 10090928) の推奨の穴: ピン Ø1.20 ± 0.10、取り付け Ø3.10 ± 0.10 (図面 3/5)。ピンは
+# 足跡の 1.0 mm から 1.1 mm に広げる (Amphenol の推奨の下限、Assmann の推奨の Ø1.0 の部品も入る)
+PIN_DRILL = 1.1
+SH_DRILL = 3.1
+SH_PAD = (4.0, 5.0)              # 取り付けの穴のパッド (表 = 足跡のまま、裏 = 爪をはんだ付けする)
 PLACE = {
     "J2": (CX, J2_Y, 180),
     "J1": (DSUB_X0, DSUB_Y1, 0),
@@ -103,7 +108,7 @@ def write_project():
         "meta": {"filename": f"{NAME}.kicad_pro", "version": 3},
         "board": {"design_settings": {
             "rules": {"min_clearance": CLEAR, "min_track_width": 0.15, "min_via_diameter": VIA_SMALL[0],
-                      "min_through_hole_diameter": VIA_SMALL[1], "min_via_annular_width": 0.1,
+                      "min_through_hole_diameter": VIA_SMALL[1], "min_via_annular_width": 0.075,
                       "min_copper_edge_clearance": 0.3, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25,
                       "min_microvia_diameter": 0.2, "min_microvia_drill": 0.1, "min_silk_clearance": 0.0,
                       "min_text_height": 0.8, "min_text_thickness": 0.08, "min_resolved_spokes": 1,
@@ -151,8 +156,8 @@ def load_fp(fpid):
 
 
 def place_dsub(fp, x0, y0):
-    """J1: 表に、1〜5 番の段を J2 の側 (上) にして、1 番を (x0, y0) に置く。取り付けの穴のパッドを
-    表と裏で大きさを変えて広げ (表 = コネクタのナット、裏 = 締めるナットの六角の角まで)、
+    """J1: 表に、1〜5 番の段を J2 の側 (上) にして、1 番を (x0, y0) に置く。穴を Amphenol の推奨に合わせ、
+    取り付けの穴のパッドは表と裏で大きさを変える (裏 = 爪をはんだ付けする)。
     1 番の印 (J2 の GND のビアにかかる三角) はシルクから組み立て図の層へ移す (1 番は四角のパッドで分かる)"""
     fp.SetOrientationDegrees(0)
     fp.SetPosition(xy(0, 0))
@@ -162,6 +167,8 @@ def place_dsub(fp, x0, y0):
     px, py = pads["1"]
     fp.SetPosition(xy(x0 - px, y0 - py))
     for pad in fp.Pads():
+        d = SH_DRILL if pad.GetNumber() == "SH" else PIN_DRILL
+        pad.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(d), pcbnew.FromMM(d)))
         if pad.GetNumber() != "SH":
             continue
         pad.Padstack().SetMode(pcbnew.PADSTACK.MODE_FRONT_INNER_BACK)
@@ -484,7 +491,7 @@ def route_5v(board, nets):
     track(board, nets["+5V"], [(p[0], y - c), (p[0] + c, y), (v_r[0] - c, y), (v_r[0], y - c), v_r], 0.5, pcbnew.B_Cu)
     via(board, nets["+5V"], *v_r)
     track(board, nets["+5V"], [v_r, jp], 0.4)
-    x_l = DSUB_X0 - 8.185 - SH_PAD[1] / 2 - 0.2 - 0.3     # 左の取り付けの穴の裏のパッドの外
+    x_l = DSUB_X0 - 8.185 - 7.6 / 2 - 0.2 - 0.3           # 左の取り付けの穴の外 (裏のパッドより十分外)
     v_l = (c1[0] - 0.45, c1[1] + 1.25)                   # C1 の左下 (D2 の VDD のパッドから離す)
     track(board, nets["+5V"], [(p[0], y - c), (p[0] - c, y), (x_l + c, y), (x_l, y - c),
                                (x_l, v_l[1] + (x_l - v_l[0])), v_l], 0.4, pcbnew.B_Cu)
