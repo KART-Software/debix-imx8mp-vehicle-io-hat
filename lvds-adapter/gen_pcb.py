@@ -246,6 +246,52 @@ def build_parts(board):
 
 WARN_TEXT = ("FPC UP", 43.75, 3.4, 0.8, 90)      # (文字, x, y, 高さ, 角度)。J2 の右の端と L1 の間
 
+# 裏のシルク (表は蓋と J1 のつばに隠れるので、基板の名前と注意書きは裏に書く)
+BOARD_NAME = "LVDS adapter v1  2026-10"
+BOARD_DESC = "DEBIX J10 -> RVT50HQLNWN00"
+BOARD_URL = "github.com/ORyomei/debix-hat"
+J1_WARNING = "DO NOT CONNECT TO VGA SOURCE"      # J1 は DE-15 だが VGA のピン配置ではない。パソコンなどの VGA の出力につながない
+
+# JLCPCB の実装の位置決めの穴 (Economic では必須。注文で Tooling holes を "Added by Customer" にする)。
+# JLCPCB の指定: メッキなしの 1.152 mm の丸穴、レジストは 0.148 mm 広げる、向かい合う角に 2〜3 個、配線から離す
+TOOLING_HOLE = (1.152, 0.148)
+TOOLING_HOLES = [(1.3, 6.0), (W - 1.3, 13.8)]
+
+
+def add_tooling_holes(board):
+    """位置決めの穴を、回路図に無い基板だけの部品 (TH1・TH2) として置く (部品表と座標のファイルには出さない)"""
+    d = pcbnew.FromMM(TOOLING_HOLE[0])
+    for i, (x, y) in enumerate(TOOLING_HOLES, 1):
+        fp = pcbnew.FOOTPRINT(board)
+        fp.SetReference(f"TH{i}")
+        fp.SetValue("JLCPCB tooling hole")
+        fp.Reference().SetVisible(False)
+        fp.Value().SetVisible(False)
+        fp.SetBoardOnly(True)
+        fp.SetExcludedFromBOM(True)
+        fp.SetExcludedFromPosFiles(True)
+        pad = pcbnew.PAD(fp)
+        pad.SetAttribute(pcbnew.PAD_ATTRIB_NPTH)
+        pad.SetShape(pcbnew.F_Cu, pcbnew.PAD_SHAPE_CIRCLE)
+        pad.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(d, d))
+        pad.SetDrillSize(pcbnew.VECTOR2I(d, d))
+        pad.SetLocalSolderMaskMargin(pcbnew.FromMM(TOOLING_HOLE[1]))
+        lset = pcbnew.LSET()
+        for layer in (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.F_Mask, pcbnew.B_Mask):
+            lset.AddLayer(layer)
+        pad.SetLayerSet(lset)
+        fp.Add(pad)
+        fp.SetPosition(xy(x, y))
+        board.Add(fp)
+
+
+def warning_mark(board, x, y, side=2.4, layer=pcbnew.B_SilkS):
+    """三角の中に「!」の注意の印 (KiCad の線の文字には ⚠ が無いので線で描く)"""
+    h = side * math.sqrt(3) / 2
+    top, bl, br = (x, y - h * 2 / 3), (x - side / 2, y + h / 3), (x + side / 2, y + h / 3)
+    silk_lines(board, [top, br, bl, top], layer, 0.15)
+    text(board, "!", x, y + 0.05, 0.8, layer=layer, mirror=layer == pcbnew.B_SilkS)
+
 
 def item_box(item):
     """シルクの線・文字の外接矩形。文字は実際の線の形で取る (GetBoundingBox は行間の余白を含んで大きい)"""
@@ -873,6 +919,7 @@ def main():
     board.SetCopperLayerCount(2)
     draw_outline(board)
     nets = build_parts(board)
+    add_tooling_holes(board)
     fpc_bottom = route_lvds(board, nets)
     stitch_fpc_gnd(board, nets, fpc_bottom)
     # LVDS の真下 (FPC から J1 まで) の裏面には線を通さない
@@ -889,7 +936,15 @@ def main():
     n_dog, missed = gnd_dogbones(board, nets)
     print(f"GND dogbones: {n_dog}" + (f", missed {missed}" if missed else ""))
     # シルク (線と文字を先に描き、参照番号はそれを避けて置く)
-    text(board, "LVDS adapter  DEBIX J10 -> RVT50HQLNWN00", CX, H - 1.1, 0.8, layer=pcbnew.B_SilkS, mirror=True)
+    text(board, BOARD_NAME, W / 2, 2.3, 1.0, layer=pcbnew.B_SilkS, mirror=True)
+    text(board, BOARD_DESC, W / 2, 3.9, 0.8, layer=pcbnew.B_SilkS, mirror=True)
+    text(board, BOARD_URL, W / 2, H - 1.1, 0.8, layer=pcbnew.B_SilkS, mirror=True)
+    # J1 の注意書き: 裏の J1 のピンの上 (FPC の GND のビアの列と 1〜5 番の段の間)。裏から見て文字の左に印が来るよう、
+    # 印は (表から見た座標で) 文字の右に置く
+    wx = DSUB_X0 + 4.0075
+    text(board, J1_WARNING, wx, DSUB_Y1 - 2.35, 1.0, layer=pcbnew.B_SilkS, mirror=True)
+    w = [d for d in board.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == J1_WARNING][0]
+    warning_mark(board, item_box(w)[2] + 1.7, DSUB_Y1 - 2.35)
     # J2 は上側接点だけ。FPC を裏返して差すと接触しない (壊れはしないが映らない)
     t, wx, wy, wh, wr = WARN_TEXT
     text(board, t, wx, wy, wh, rot=wr)
