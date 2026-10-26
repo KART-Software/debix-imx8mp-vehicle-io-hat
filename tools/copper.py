@@ -343,7 +343,7 @@ class Copper:
         return x, y, None, [layers[0]]
 
     def route(self, net, start, goal, width, layers, via=(0.9, 0.5), margin=6.0, turn=0.3, via_cost=4.0,
-              other_layer=1.3, limit=1500000, locked=True, probe=False):
+              other_layer=1.3, limit=1500000, locked=True, probe=False, cross_cost=3.0):
         """net の配線を start から goal まで、幅 width で引く。引けたら True。
 
         start と goal はパッド名 ("F101.1") か座標。layers は使ってよい層で、先頭を優先する。
@@ -351,7 +351,8 @@ class Copper:
         点は避けて探し直す。
 
         probe=True のときは引かずに調べるだけ。固定していないほかのネットの配線をまたいでよいことにして
-        経路を探し、またいだ配線・ビア (Track / Via) の集合を返す (経路が無ければ None)。
+        経路を探し、またいだ配線・ビア (Track / Via) の集合を返す (経路が無ければ None)。cross_cost は 1 本
+        またぐごとの罰 [mm 相当] (大きくすると、またぐ本数が最少の経路を探す)。
         """
         # 格子は始点に合わせるので、細いパッド (IC の足) の側から出発する。終点は格子が少しずれても入れる。
         narrow = lambda name: min(self.pads[name].rect[2] - self.pads[name].rect[0],
@@ -428,7 +429,7 @@ class Copper:
                         continue
                     step = g * math.hypot(di, dj) * (1.0 if layer == layers[0] else other_layer)
                     if crossed.get((i + di, j + dj, layer)):
-                        step += 3.0          # ほかの配線をまたぐ所は高くつける (またぐ本数を減らす)
+                        step += cross_cost   # ほかの配線をまたぐ所は高くつける (またぐ本数を減らす)
                     # 曲がりに罰を付けないときは向きを状態に入れない (長い線で調べる状態の数を 1/9 にする)
                     options.append((cost + step + turn * bend, (i + di, j + dj, layer, k if turn > 0 else 8)))
                 if (i, j) != (0, 0) or len(start_layers) > 1:
