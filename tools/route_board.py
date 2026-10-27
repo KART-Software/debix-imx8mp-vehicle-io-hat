@@ -11,6 +11,9 @@
 先に tools/build_board.py で配置を済ませておくこと。実行のたびに、基板ファイルの配線・
 ビア・ベタを消してから作り直す (配置には触れない)。
 
+固定した配線・ビア (表どおりに引いたものなど、自動配線や引き直しで動かさないもの) は KiCad のロックを使わず、
+基板ファイルの隣の <名前>.fixed.txt に UUID で記録する。エディタではどの線も選んで動かせる。
+
 手順:
   1. 内層 1 を GND のベタにする (信号は通さない)。内層 2 は信号と電源の幹線で、空いた所は GND のベタ。
   2. GND と 3.3V のパッドを、すぐ横のビアで内層につなぐ (copper.Copper.fanout)。
@@ -31,7 +34,7 @@ from pathlib import Path
 import pcbnew
 
 from build_board import FINE, FRAME, HEIGHT, HOLES, ORIGIN_X, ORIGIN_Y, WIDTH, view, xy
-from copper import VIA, Copper, Track, point_segment, rect_point
+from copper import FIXED, VIA, Copper, Track, point_segment, rect_point, uuid
 from schlib import block_end
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -970,6 +973,50 @@ def strip_copper(path):
     path.write_text("".join(out))
 
 
+def fixed_list(path):
+    """固定した配線・ビアの UUID の一覧 (基板ファイルの隣、debix-hat.kicad_pcb なら debix-hat.fixed.txt)。"""
+    return path.with_suffix(".fixed.txt")
+
+
+def load_fixed(path):
+    """固定した配線・ビアの一覧を FIXED に読む。
+
+    KiCad のロックは使わない (ロックした線はエディタで選んで動かせない)。ファイルにロックした配線・ビアがあれば
+    (以前の版が作った基板)、固定として一覧に加え、ロックは外す。
+    """
+    FIXED.clear()
+    if fixed_list(path).exists():
+        FIXED.update(line.strip() for line in fixed_list(path).read_text().splitlines()
+                     if line.strip() and not line.startswith("#"))
+    text = path.read_text()
+    out, pos = [], 0
+    for m in re.finditer(r"\n\t\((segment|arc|via)\b", text):
+        end = block_end(text, m.start() + 2)
+        block = text[m.start():end]
+        if "(locked yes)" in block:
+            FIXED.add(re.search(r'\(uuid "([^"]+)"\)', block).group(1))
+            block = re.sub(r"\n\s*\(locked yes\)", "", block)
+        out.append(text[pos:m.start()] + block)
+        pos = end
+    out.append(text[pos:])
+    if "".join(out) != text:
+        path.write_text("".join(out))
+
+
+def save_fixed(path):
+    """FIXED のうち、基板に残っている配線・ビアの UUID を一覧に書く。"""
+    present = set(re.findall(r'\(uuid "([^"]+)"\)', path.read_text()))
+    head = ("# 固定した配線・ビア (自動配線や引き直しで動かさないもの) の UUID。tools/route_board.py が書く。\n"
+            "# KiCad のロックの代わり (ロックするとエディタで動かせない)。\n")
+    fixed_list(path).write_text(head + "".join(f"{u}\n" for u in sorted(FIXED & present)))
+
+
+def fixed_block(block):
+    """ファイルの配線・ビアの節 (テキスト) が、固定した線か。"""
+    m = re.search(r'\(uuid "([^"]+)"\)', block)
+    return bool(m) and m.group(1) in FIXED
+
+
 def strip_zones(path, pattern):
     """基板ファイルから、名前が pattern に合うベタ・領域だけを消す。"""
     text = path.read_text()
@@ -1065,10 +1112,26 @@ def board_rect(inset=0.3):
 
 
 def autoroute(board, path, passes=PASSES):
-    """DSN を書き出して Freerouting にかけ、結果を取り込む。"""
+    """DSN を書き出して Freerouting にかけ、結果を取り込む。
+
+    固定した配線・ビアは、そのあいだだけロックする。ロックした線は DSN で fix になって引き直されず、
+    SES の取り込みでも消されずに残る。取り込んだらロックを外す (ファイルにはロックを残さない)。
+    """
     dsn, ses = path.with_suffix(".dsn"), path.with_suffix(".ses")
     for f in (dsn, ses):
         f.unlink(missing_ok=True)
+    for item in board.GetTracks():
+        item.SetLocked(uuid(item) in FIXED)
+    try:
+        return run_freerouting(board, dsn, ses, passes)
+    finally:
+        for item in board.GetTracks():
+            if item.IsLocked():
+                FIXED.add(uuid(item))
+            item.SetLocked(False)
+
+
+def run_freerouting(board, dsn, ses, passes):
     if pcbnew.ExportSpecctraDSN(board, str(dsn)) is False:
         raise RuntimeError("DSN export failed")
     # Freerouting は形の複雑なパッドとの間隔を 2 µm ほど狭く見積もることがあるので、0.15 mm は 0.16 mm として渡す
@@ -1275,7 +1338,7 @@ def strip_items(path, items, force=False):
             layer = re.search(r'\(layer "([^"]+)"\)', block)
             found = ("segment", (um(s.group(1)), um(s.group(2))), (um(e.group(1)), um(e.group(2))),
                      layer and layer.group(1)) in wanted
-        if found and (force or "(locked yes)" not in block):
+        if found and (force or not fixed_block(block)):
             dropped += 1
             out.append(text[pos:m.start()])
         else:
@@ -2183,7 +2246,7 @@ def strip_region(path, box):
         end = block_end(text, m.start() + 2)
         block = text[m.start():end]
         points = [(float(a), float(b)) for a, b in re.findall(r"\((?:at|start|end) ([-\d.]+) ([-\d.]+)\)", block)]
-        if "(locked yes)" not in block and any(inside(*p) for p in points):
+        if not fixed_block(block) and any(inside(*p) for p in points):
             dropped += 1
             out.append(text[pos:m.start()])
         else:
@@ -2210,6 +2273,7 @@ def route_more(target, path, passes):
 def lay_out(target, path):
     """配線・ビア・ベタを作り直す。"""
     strip_copper(path)
+    FIXED.clear()
     board = pcbnew.LoadBoard(str(path))
     # 内層 1 は GND のベタ。電源層として書き出し、自動配線に信号を通させない。
     board.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_SIGNAL)
@@ -2340,6 +2404,14 @@ def lay_out(target, path):
 def main():
     target = sys.argv[1]
     path = ROOT / target / f"{target}-hat.kicad_pcb"
+    load_fixed(path)
+    try:
+        run(target, path)
+    finally:
+        save_fixed(path)
+
+
+def run(target, path):
     if "--report" in sys.argv:
         report(target, show=200)
         return

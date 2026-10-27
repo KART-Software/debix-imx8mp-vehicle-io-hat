@@ -56,8 +56,16 @@ def grow(rect, by):
 
 
 Pad = collections.namedtuple("Pad", "kind rect layers net hole smd name")
+# locked は「固定した線」(あとの自動配線や引き直しで動かさない) の意味。KiCad のロックは使わず (ロックした線は
+# エディタで選んで動かせない)、配線・ビアの UUID を FIXED に覚える。route_board が基板ファイルの隣の一覧に書き出す
 Via = collections.namedtuple("Via", "kind x y r drill net locked")
 Track = collections.namedtuple("Track", "kind a b width layer net locked")
+FIXED = set()
+
+
+def uuid(item):
+    """KiCad の配線・ビアの UUID (ファイルの (uuid "...") と同じ文字列)。"""
+    return item.m_Uuid.AsString()
 
 
 class Copper:
@@ -86,11 +94,11 @@ class Copper:
             if track.GetClass() == "PCB_VIA":
                 x, y = frame.board_xy(track.GetPosition())
                 self._register(Via("via", x, y, pcbnew.ToMM(track.GetWidth(pcbnew.F_Cu)) / 2,
-                                   pcbnew.ToMM(track.GetDrill()), track.GetNetname(), track.IsLocked()))
+                                   pcbnew.ToMM(track.GetDrill()), track.GetNetname(), uuid(track) in FIXED))
             else:
                 self._register(Track("track", frame.board_xy(track.GetStart()), frame.board_xy(track.GetEnd()),
                                      pcbnew.ToMM(track.GetWidth()), track.GetLayer(), track.GetNetname(),
-                                     track.IsLocked()))
+                                     uuid(track) in FIXED))
 
     def _pad(self, pad):
         box = pad.GetBoundingBox()
@@ -207,7 +215,8 @@ class Copper:
         via.SetWidth(pcbnew.F_Cu, pcbnew.FromMM(diameter))
         via.SetDrill(pcbnew.FromMM(drill))
         via.SetNetCode(self.board.GetNetcodeFromNetname(net))
-        via.SetLocked(locked)
+        if locked:
+            FIXED.add(uuid(via))
         self.board.Add(via)
         self._register(Via("via", x, y, diameter / 2, drill, net, locked))
 
@@ -238,7 +247,8 @@ class Copper:
         track.SetWidth(pcbnew.FromMM(width))
         track.SetLayer(layer)
         track.SetNetCode(self.board.GetNetcodeFromNetname(net))
-        track.SetLocked(locked)
+        if locked:
+            FIXED.add(uuid(track))
         self.board.Add(track)
         self._register(Track("track", tuple(a), tuple(b), width, layer, net, locked))
 
