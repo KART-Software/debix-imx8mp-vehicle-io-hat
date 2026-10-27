@@ -242,12 +242,61 @@ class Copper:
         self.board.Add(track)
         self._register(Track("track", tuple(a), tuple(b), width, layer, net, locked))
 
+    def track_ends(self, x, y, layer, net, reach=0.01):
+        """(x, y) に端のある、同じネット・同じ層の線の、反対側の端の一覧。"""
+        found = []
+        for item in self._near((x, y, x, y), reach):
+            if item.kind == "track" and item.net == net and item.layer == layer:
+                found += [there for here, there in ((item.a, item.b), (item.b, item.a))
+                          if math.hypot(here[0] - x, here[1] - y) <= reach]
+        return found
+
+    def sharp(self, a, b, layer, net):
+        """a から b へ引く線が、a か b に端のある同じネットの線と 90° 未満の V を作るか (重なって折り返す 0° も含む)。
+
+        V の内側の細い溝はエッチング液が残りやすい (アシッドトラップ)。パッドの中心から 2 つのビアへ出す線や、
+        隣り合う足を 1 つのビアに集める線がこうなりやすい。
+        """
+        for p, q in ((a, b), (b, a)):
+            dx, dy = q[0] - p[0], q[1] - p[1]
+            if any(dx * (t[0] - p[0]) + dy * (t[1] - p[1]) > 1e-9 for t in self.track_ends(*p, layer, net)):
+                return True
+        return False
+
+    def reaches_via(self, pad, within=2.0):
+        """pad から同じネットの線をたどって within [mm] 以内に、ビアか挿入部品の足があるか (既に内層へ落ちているか)。"""
+        def stop(p):
+            return any(item.net == pad.net and (item.kind == "via" and math.hypot(item.x - p[0], item.y - p[1]) <= item.r
+                                                 or item.kind == "pad" and item.hole and rect_point(item.rect, *p) == 0.0)
+                       for item in self._near((*p, *p), 0.0))
+
+        todo, seen = [], set()
+        cx, cy = (pad.rect[0] + pad.rect[2]) / 2, (pad.rect[1] + pad.rect[3]) / 2
+        for item in self._near(pad.rect, 0.0):
+            if item.kind == "track" and item.net == pad.net and item.layer in pad.layers \
+                    and segment_rect(item.a, item.b, pad.rect) == 0.0:
+                for p in (item.a, item.b):
+                    heapq.heappush(todo, (math.hypot(p[0] - cx, p[1] - cy), p, item.layer))
+        while todo:
+            d, p, layer = heapq.heappop(todo)
+            key = (round(p[0], 3), round(p[1], 3), layer)
+            if d > within or key in seen:
+                continue
+            seen.add(key)
+            if stop(p):
+                return True
+            for there in self.track_ends(*p, layer, pad.net):
+                heapq.heappush(todo, (d + math.hypot(there[0] - p[0], there[1] - p[1]), there, layer))
+        return False
+
     def fanout(self, nets, diameter=VIA[0], drill=VIA[1], max_width=0.3, reach=2.5, step=0.1, skip=(), more=None, only=None):
         """nets のパッド (表面実装) それぞれを、すぐ横のビアで内層のベタにつなぐ。
 
         近くに同じネットのビアが既にあれば、それに相乗りする。つなげなかったパッドの名前の一覧を返す。
         細いパッド (IC の足) から先に処理する。more は、ビアを多く打つパッドの {パッド名: 個数}
         (電流や熱を逃がしたい所)。only を与えると、そのパッド名だけを対象にする。
+        固定配線で既に近くのビアへつながっているパッドは飛ばす (同じ道を 2 本引くことになる)。
+        パッドとビアを結ぶ線は、そこに端のある線と鋭角の V を作らない向きを選ぶ (無いときだけ V を許す)。
         """
         # 放熱ビア付きの放熱パッドは、フットプリントのビアで既にベタにつながっている
         drilled = {self._pad(pad).name for pad in self.board.GetPads() if pad.GetDrillSize().x > 0}
@@ -268,6 +317,9 @@ class Copper:
 
         for pad in todo:
             cx, cy, hw, hh, layer, width = geometry(pad)
+            if pad.name not in (more or {}) and self.reaches_via(pad):
+                served.add(pad.name)
+                continue
             options = []
             # 既にあるビアに相乗りする (少しだけ優先)
             for via in self.vias:
@@ -285,21 +337,27 @@ class Copper:
                     d += step
             # 大きなパッド (電源まわりのコンデンサなど) には 2 個打つ
             wanted, used = (more or {}).get(pad.name, 2 if 2 * min(hw, hh) >= 0.9 else 1), []
-            for _, x, y, new in sorted(options):
-                if any(math.hypot(x - ux, y - uy) < 0.9 for ux, uy in used):
-                    continue
-                if new and not self.via_ok(x, y, diameter, drill, pad.net):
-                    continue
-                # IC の足のあいだを抜ける所は、線を最小幅まで細くしてみる
-                w = next((w for w in sorted({width, 0.15}, reverse=True)
-                          if self.track_ok((cx, cy), (x, y), w, layer, pad.net)), None)
-                if w is None:
-                    continue
-                if new:
-                    self.add_via(x, y, diameter, drill, pad.net)
-                self.add_track((cx, cy), (x, y), w, layer, pad.net)
-                used.append((x, y))
-                if len(used) == wanted:
+            # 1 周目は鋭角の V を作らない向きだけ。1 つも打てなかったときだけ、2 周目で V を許す
+            for strict in (True, False):
+                for _, x, y, new in sorted(options):
+                    if len(used) == wanted:
+                        break
+                    if any(math.hypot(x - ux, y - uy) < 0.9 for ux, uy in used):
+                        continue
+                    if strict and self.sharp((cx, cy), (x, y), layer, pad.net):
+                        continue
+                    if new and not self.via_ok(x, y, diameter, drill, pad.net):
+                        continue
+                    # IC の足のあいだを抜ける所は、線を最小幅まで細くしてみる
+                    w = next((w for w in sorted({width, 0.15}, reverse=True)
+                              if self.track_ok((cx, cy), (x, y), w, layer, pad.net)), None)
+                    if w is None:
+                        continue
+                    if new:
+                        self.add_via(x, y, diameter, drill, pad.net)
+                    self.add_track((cx, cy), (x, y), w, layer, pad.net)
+                    used.append((x, y))
+                if used:
                     break
             if used:
                 served.add(pad.name)
@@ -343,12 +401,13 @@ class Copper:
         return x, y, None, [layers[0]]
 
     def route(self, net, start, goal, width, layers, via=(0.9, 0.5), margin=6.0, turn=0.3, via_cost=4.0,
-              other_layer=1.3, limit=1500000, locked=True, probe=False, cross_cost=3.0):
+              other_layer=1.3, limit=1500000, locked=True, probe=False, cross_cost=3.0, sharp_cost=3.0):
         """net の配線を start から goal まで、幅 width で引く。引けたら True。
 
         start と goal はパッド名 ("F101.1") か座標。layers は使ってよい層で、先頭を優先する。
         格子の上を 45 度刻みで探し、見つけた経路を実際の幅で確かめてから基板に足す。確かめて通らなかった
-        点は避けて探し直す。
+        点は避けて探し直す。曲がりは 90° まで (鋭角に折れない)。始点・終点で、そこに端のある同じネットの線と
+        鋭角の V を作る向きは sharp_cost [mm 相当] だけ高くつける。
 
         probe=True のときは引かずに調べるだけ。固定していないほかのネットの配線をまたいでよいことにして
         経路を探し、またいだ配線・ビア (Track / Via) の集合を返す (経路が無ければ None)。cross_cost は 1 本
@@ -368,11 +427,29 @@ class Copper:
         else:
             g, disc = max(0.1, min(0.25, width / 2)), width + 0.06
             # 格子を基板の 0.1 mm の目に合わせる (ヘッダのピンのあいだのような隙間の真ん中に点が来るように)。
-            # 始点は格子の点にずれるが、パッドの中には収まる
-            sx, sy = round(sx / g) * g, round(sy / g) * g
+            # 始点は格子の点にずれるが、パッドの中には収まる。座標で与えた始点 (経由点。前の区間の終点) はずらさない
+            # (ずらすと、前の区間の線と 0.05 mm ずれて並ぶ継ぎ目になる)
+            if isinstance(start, str):
+                sx, sy = round(sx / g) * g, round(sy / g) * g
         box = (min(sx, gx) - margin, min(sy, gy) - margin, max(sx, gx) + margin, max(sy, gy) + margin)
         free, via_free, crossed = {}, {}, {}
         moves = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+
+        def ends_at(x, y):
+            """(x, y) に端のある同じネットの線の、その端から見た向き (層ごと)。"""
+            found = collections.defaultdict(list)
+            for item in self._near((x, y, x, y), g):
+                if item.kind == "track" and item.net == net:
+                    for here, there in ((item.a, item.b), (item.b, item.a)):
+                        d = math.hypot(there[0] - here[0], there[1] - here[1])
+                        if d > 1e-9 and math.hypot(here[0] - x, here[1] - y) <= g:
+                            found[item.layer].append(((there[0] - here[0]) / d, (there[1] - here[1]) / d))
+            return found
+
+        # 始点・終点に端のある線と鋭角の V を作る向きに出る (入る) 一歩は高くつける (パッドの中心から 2 本目の線を
+        # 出すとき、ビアに 2 本目の線を入れるとき、経由点で折り返すとき)
+        start_ends, goal_ends = ends_at(sx, sy), ends_at(gx, gy) if goal_rect is None else {}
+        acute = lambda ends, dx, dy: any(dx * ex + dy * ey > 1e-6 for ex, ey in ends)
 
         def at(i, j):
             return sx + i * g, sy + j * g
@@ -430,6 +507,10 @@ class Copper:
                     step = g * math.hypot(di, dj) * (1.0 if layer == layers[0] else other_layer)
                     if crossed.get((i + di, j + dj, layer)):
                         step += cross_cost   # ほかの配線をまたぐ所は高くつける (またぐ本数を減らす)
+                    n = math.hypot(di, dj)
+                    if (i, j) == (0, 0) and heading == 8 and acute(start_ends.get(layer, ()), di / n, dj / n) \
+                            or goal_ends and done(i + di, j + dj, layer) and acute(goal_ends.get(layer, ()), -di / n, -dj / n):
+                        step += sharp_cost
                     # 曲がりに罰を付けないときは向きを状態に入れない (長い線で調べる状態の数を 1/9 にする)
                     options.append((cost + step + turn * bend, (i + di, j + dj, layer, k if turn > 0 else 8)))
                 if (i, j) != (0, 0) or len(start_layers) > 1:

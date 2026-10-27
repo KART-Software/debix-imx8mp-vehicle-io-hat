@@ -31,7 +31,7 @@ from pathlib import Path
 import pcbnew
 
 from build_board import FINE, FRAME, HEIGHT, HOLES, ORIGIN_X, ORIGIN_Y, WIDTH, view, xy
-from copper import VIA, Copper, point_segment, rect_point
+from copper import VIA, Copper, Track, point_segment, rect_point
 from schlib import block_end
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -163,7 +163,10 @@ def switch_routes(copper, host=True):
         x = (pad.rect[0] + pad.rect[2]) / 2
         base = 17.3 if k <= 11 else 15.5 if k <= 17 else 11.0
         # 横にはずらさない (線は 0.575 mm 間隔で並ぶので、隣の線の通り道に入る)。
-        # 0.3 下は、ADC モジュールの裏の大きな GND パッド (Y 17.4〜) と、3 段目の抵抗のパッド (〜16.6) の間に収まる高さ
+        # 0.3 下は、ADC モジュールの裏の大きな GND パッド (Y 17.4〜) と、3 段目の抵抗のパッド (〜16.6) の間に収まる高さ。
+        # DEBIX 版の SW17 は、抵抗への線がアナログ入力のビア (57.9, 14.5) を避けて東 (X 58.4) を通るので、ビアもその線の上に
+        # (抵抗の真上に置くと、線がビアで鋭角に折り返す)
+        x += 0.4 if not host and k == 17 else 0.0
         spots = [(x, y) for y in (base, base - 0.3, base + 0.5, base - 0.5, base + 1.0, base + 1.5)]
         for vx, vy in spots:
             if copper.via_ok(vx, vy, *VIA, pad.net):
@@ -345,15 +348,18 @@ def debix_late_routes():
         ("/GNSS_PPS", "JP3.1", (9.5, 44.5, "F"), signal, "FB"), ("/GNSS_PPS", "JP2.1", (9.5, 44.5, "F"), signal, "FB"),
         ("Net-(BT801-+)", "BT801.1", "R801.2", signal, "FB"),
         ("Net-(Q501-E)", "Q502.1", "Q501.2", signal, "FB"),
-        ("Net-(D501-K)", "D501.1", "R501.1", signal, "FB"),
         ("+3V3", "R205.1", (51.15, 39.3, "I"), 0.2, "FIB"),
         ("/RTC_INT", "R802.2", (26.0, 13.5, "I"), signal, "FIB"),
         ("Net-(U501-~{SAFEBOOT})", "TP501.1", "U501.50", signal, "FB"),
         ("/GNSS/VBCKP", "BT501.1", (24.44, 34.75, "F"), 0.2, "FIB"),
-        ("Net-(C505-Pad1)", "R508.1", "R507.1", signal, "FIB"), ("Net-(C505-Pad1)", "R508.1", (21.48, 35.25, "B"), signal, "FIB"),
+        # R508 → C505 は足から南東へまっすぐ。R507 への枝はその線の途中から直角に (南西へ) 出し、X 12.2 を南へ
+        # (足から別々に出すと、2 本が同じ向きに重なって出る)
+        ("Net-(C505-Pad1)", "R508.1", (18.3, 36.7, "B"), signal, "B"), ("Net-(C505-Pad1)", (18.3, 36.7, "B"), (20.0, 36.7, "B"), signal, "B"),
+        ("Net-(C505-Pad1)", (20.0, 36.7, "B"), "C505.1", signal, "B"),
+        ("Net-(C505-Pad1)", (12.6, 42.4, "B"), (12.2, 42.0, "B"), signal, "B"), ("Net-(C505-Pad1)", (12.2, 42.0, "B"), (12.2, 36.8, "B"), signal, "B"),
+        ("Net-(C505-Pad1)", (12.2, 36.8, "B"), (9.5, 34.1, "B"), signal, "B"), ("Net-(C505-Pad1)", (9.5, 34.1, "B"), "R507.1", signal, "B"),
         # USB (ESD 保護 → ZED の手前の直列抵抗): 12 Mbps なので対の結合は求めず、それぞれ短く
         ("Net-(J501-D--PadA7)", "R506.1", "U503.3", signal, "FIB"), ("Net-(J501-D+-PadA6)", "U503.5", "R505.1", signal, "FIB"),
-        ("/GNSS/V_USB", "U502.5", (22.25, 36.48, "B"), power, "FIB"),
         ("/GNSS/ZED_P42", "JP502.3", (22.0, 43.24, "B"), signal, "FIB"),
         ("Net-(JP503-A)", "R516.1", "JP503.1", signal, "FIB"),
         # UART2 RXD (メインコネクタの外側の列 29 番 → ZED の南の直列抵抗): コネクタの西はどの層もピンから西へ出る線で
@@ -523,7 +529,7 @@ def debix_routes(copper):
     # TVS はコネクタの CAN のピンの真西 (ch1 が北)。ch1 は X 53.6・54.1 で北へ上がって TVS の西の足に入る。ch2 はモジュールの
     # 裏で L を Y 32.5 に上げ、H (部品面の短い線で L をまたいだあと) を Y 26.8 に下げて、そのあいだに終端のジャンパと抵抗を置く。
     # H の南 (Y 25〜26.4) はスイッチ入力 SW0〜2 がコネクタから西へ抜ける通り道
-    r += [("/CAN1_H", "U301.7", (39.9, 33.6, "B"), 0.15, "B"), ("/CAN1_H", (39.9, 33.6, "B"), (54.1, 33.6, "B"), 0.15, "B"),
+    r += [("/CAN1_H", "U301.7", (39.925, 33.6, "B"), 0.15, "B"), ("/CAN1_H", (39.925, 33.6, "B"), (54.1, 33.6, "B"), 0.15, "B"),
           ("/CAN1_H", (54.1, 33.6, "B"), (54.1, 37.25, "B"), 0.15, "B"), ("/CAN1_H", (54.1, 37.25, "B"), "D301.1", 0.15, "B"),
           ("/CAN1_L", "U301.6", (39.3, 34.0, "B"), 0.15, "B"), ("/CAN1_L", (39.3, 34.0, "B"), (53.6, 34.0, "B"), 0.15, "B"),
           ("/CAN1_L", (53.6, 34.0, "B"), (53.6, 39.0, "B"), 0.15, "B"), ("/CAN1_L", (53.6, 39.0, "B"), "D301.2", 0.15, "B"),
@@ -534,13 +540,16 @@ def debix_routes(copper):
           ("/CAN2_H", (47.3, 28.8, "B"), (47.3, 26.8, "B"), 0.15, "B"),
           ("/CAN2_H", (47.3, 26.8, "B"), (55.6, 26.8, "B"), 0.15, "B"), ("/CAN2_H", (55.6, 26.8, "B"), (55.6, 33.15, "B"), 0.15, "B"),
           ("/CAN2_H", (55.6, 33.15, "B"), "D401.1", 0.15, "B"),
-          ("/CAN2_L", "U401.6", (34.6, 30.5, "B"), 0.15, "B"), ("/CAN2_L", (34.6, 30.5, "B"), (47.0, 30.5, "B"), 0.15, "B"),
-          ("/CAN2_L", (47.0, 30.5, "B"), (47.0, 32.5, "B"), 0.15, "B"), ("/CAN2_L", (47.0, 32.5, "B"), (54.6, 32.5, "B"), 0.15, "B"),
+          # L は H の部品面へのビア (47.5, 31.4) の東を回って北へ上がる (ビアの西で上がると H の裏面の線にぶつかる)
+          ("/CAN2_L", "U401.6", (34.6, 30.5, "B"), 0.15, "B"), ("/CAN2_L", (34.6, 30.5, "B"), (47.35, 30.5, "B"), 0.15, "B"),
+          ("/CAN2_L", (47.35, 30.5, "B"), (48.05, 31.2, "B"), 0.15, "B"), ("/CAN2_L", (48.05, 31.2, "B"), (48.05, 31.85, "B"), 0.15, "B"),
+          ("/CAN2_L", (48.05, 31.85, "B"), (48.7, 32.5, "B"), 0.15, "B"), ("/CAN2_L", (48.7, 32.5, "B"), (54.6, 32.5, "B"), 0.15, "B"),
           ("/CAN2_L", (54.6, 32.5, "B"), (54.6, 35.35, "B"), 0.15, "B"), ("/CAN2_L", (54.6, 35.35, "B"), "D401.2", 0.15, "B")]
     # ch1 の終端 (部品面のジャンパの列) への枝: トランシーバの足の脇のビアで部品面へ上がり、モジュールの西の列の北を
     # 西へ回って、ジャンパの列とモジュールの足のあいだを下りる (H が外側の X 37.0、L が内側の X 37.4)。
-    # ビアは内層の幹線 (MOSI X 39.7、CAN1 TXD X 40.8) のあいだ。対ルータに任せると内層を 10 mm 南へ迂回し、SPI の幹線と並走した
-    r += [("via", "/CAN1_H", 40.25, 33.3, *VIAF), ("/CAN1_H", "U301.7", (40.25, 33.3, "B"), 0.15, "B"),
+    # ビアは内層の幹線 (MOSI X 39.7、CAN1 TXD X 40.8) のあいだ。対ルータに任せると内層を 10 mm 南へ迂回し、SPI の幹線と並走した。
+    # H の枝は足から北へ出る幹線の途中から真横に出す (足から別に出すと、幹線と重なって折り返す)
+    r += [("via", "/CAN1_H", 40.25, 33.3, *VIAF), ("/CAN1_H", (39.925, 33.3, "B"), (40.25, 33.3, "B"), 0.15, "B"),
           ("/CAN1_H", (40.25, 33.3, "F"), (40.25, 35.05, "F"), 0.15, "F"), ("/CAN1_H", (40.25, 35.05, "F"), (37.0, 35.05, "F"), 0.15, "F"),
           ("/CAN1_H", (37.0, 35.05, "F"), (37.0, 32.4, "F"), 0.15, "F"), ("/CAN1_H", (37.0, 32.4, "F"), "JP301.1", 0.15, "F"),
           ("via", "/CAN1_L", 39.2, 34.55, *VIAF), ("/CAN1_L", (39.3, 34.0, "B"), (39.2, 34.55, "B"), 0.15, "B"),
@@ -584,7 +593,7 @@ def debix_routes(copper):
           ("Net-(JP303-A)", (41.0, 33.0, "B"), "U301.8", 0.15, "B")]
     # ---- GND のビアが要る小物 (ベタが孤立する所): 終端の C303 (部品面の島へ部品面の短い線で)、電流制限 IC の抵抗と GND の足、
     # 出力コンデンサ C115 の 5V (インダクタの足の脇のビア)
-    r += [("via", "GND", 31.8, 30.3, *VIAF), ("GND", (31.8, 30.3, "F"), (33.7, 30.3, "F"), 0.15, "F"),
+    r += [("via", "GND", 31.8, 30.3, *VIAF), ("GND", (31.8, 30.3, "F"), "C303.2", 0.3, "F"),
           ("via", "GND", 55.75, 47.25, *VIAF), ("GND", "C206.2", (55.75, 47.25, "B"), 0.3, "B"),
           ("via", "GND", 49.4, 44.1, *VIAF), ("GND", (49.4, 44.1, "B"), "R203.2", 0.2, "B"),
           # 電流制限 IC の 5V: IC の 1 番の北のビアでインダクタの足へ。入力コンデンサは 3 番の東
@@ -602,8 +611,10 @@ def debix_routes(copper):
           ("/LNX_TXD", (26.6, 28.05, "B"), (29.4, 28.05, "B"), 0.15, "B"), ("/LNX_TXD", (29.4, 28.05, "B"), (29.4, 29.83, "B"), 0.15, "B"),
           ("/LNX_TXD", (29.4, 29.83, "B"), "J3.2", 0.15, "B"),
           ("/GNSS_UART_RX", "J1.13", (43.0, 51.3, "I"), 0.15, "I"), ("/GNSS_UART_RX", (43.0, 51.3, "I"), (26.0, 51.3, "I"), 0.15, "I"),
-          ("/GNSS_UART_RX", (26.0, 51.3, "I"), (26.0, 19.7, "I"), 0.15, "I"), ("/GNSS_UART_RX", (26.0, 19.7, "I"), (22.6, 19.7, "I"), 0.15, "I"),
-          ("/GNSS_UART_RX", (22.6, 19.7, "I"), "JP502.2", 0.15, "IF"),
+          # ジャンパの東のビアで部品面へ (ジャンパの真上まで内層で行くと、ビアの場所が無くて東へ折り返す)
+          ("via", "/GNSS_UART_RX", 23.15, 19.15, *VIAF),
+          ("/GNSS_UART_RX", (26.0, 51.3, "I"), (26.0, 19.7, "I"), 0.15, "I"), ("/GNSS_UART_RX", (26.0, 19.7, "I"), (23.7, 19.7, "I"), 0.15, "I"),
+          ("/GNSS_UART_RX", (23.7, 19.7, "I"), (23.15, 19.15, "I"), 0.15, "I"), ("/GNSS_UART_RX", (23.15, 19.15, "F"), "JP502.2", 0.15, "F"),
           ("via", "/GNSS_UART_TX", 25.5, 46.2, *VIAF),
           ("/GNSS_UART_TX", "J1.15", (41.0, 51.7, "I"), 0.15, "I"), ("/GNSS_UART_TX", (41.0, 51.7, "I"), (25.5, 51.7, "I"), 0.15, "I"),
           ("/GNSS_UART_TX", (25.5, 51.7, "I"), (25.5, 46.2, "I"), 0.15, "I"),
@@ -683,8 +694,9 @@ def debix_routes(copper):
           ("/J2_36", (16.4, 48.2, "I"), (9.5, 49.0, "I"), 0.15, "I"), ("/J2_36", (9.5, 49.0, "I"), (9.0, 49.0, "I"), 0.15, "I"),
           ("/J2_36", (9.0, 49.0, "F"), "J4.1", 0.15, "F"),
           ("via", "/J2_38", 6.5, 49.3, *VIAF),
-          ("/J2_38", "J1.38", (18.0, 51.0, "F"), 0.15, "F"), ("/J2_38", (18.0, 51.0, "I"), (18.0, 48.6, "I"), 0.15, "I"),
-          ("/J2_38", (18.0, 48.6, "I"), (6.5, 49.3, "I"), 0.15, "I"), ("/J2_38", (6.5, 49.3, "F"), "J4.2", 0.15, "F"),
+          ("/J2_38", "J1.38", (18.0, 51.0, "F"), 0.15, "F"), ("/J2_38", (18.0, 51.0, "I"), (18.0, 50.0, "I"), 0.15, "I"),
+          ("/J2_38", (18.0, 50.0, "I"), (17.6, 49.6, "I"), 0.15, "I"), ("/J2_38", (17.6, 49.6, "I"), (6.8, 49.6, "I"), 0.15, "I"),
+          ("/J2_38", (6.8, 49.6, "I"), (6.5, 49.3, "I"), 0.15, "I"), ("/J2_38", (6.5, 49.3, "F"), "J4.2", 0.15, "F"),
           ("/J2_38", "J4.2", (5.9, 46.3, "F"), 0.15, "F"), ("/J2_38", (5.9, 46.3, "F"), (2.6, 46.3, "F"), 0.15, "F"),
           ("/J2_38", (2.6, 46.3, "F"), "JP3.2", 0.15, "F")]
     # ---- ONOFF・SYS_nRST (内側の列、東端): 裏面でヘッダ沿いに東へ、降圧の出力コンデンサの北東で内層へ下りて
@@ -716,6 +728,20 @@ def debix_routes(copper):
     # ---- ADC の ALARM のテストパッド (部品面、ジャンパの列の南): 21 番の足から西へ出てすぐ下りる
     # (ジャンパの列とモジュールのあいだは CAN1 の終端への枝の通り道)
     r += [("Net-(U601-ALARM)", "U601.21", (36.4, 28.4, "F"), 0.15, "F"), ("Net-(U601-ALARM)", (36.4, 28.4, "F"), "TP601.1", 0.15, "F")]
+    # ---- GNSS のバックアップ電池の充電 (D501 のカソード → R501、裏面): D501 の東 (X 23.8) を北へ上がり、斜めに R501 へ。
+    # GND・電源のビアより先に引く (あとだと、D501 の 3.3V の足からビアへの線がこの通り道を斜めに横切り、西へ 15 mm 迂回する)
+    r += [("Net-(D501-K)", "D501.1", (23.8, 29.65, "B"), 0.15, "B"), ("Net-(D501-K)", (23.8, 29.65, "B"), (23.8, 32.2, "B"), 0.15, "B"),
+          ("Net-(D501-K)", (23.8, 32.2, "B"), (25.5, 33.9, "B"), 0.15, "B"), ("Net-(D501-K)", (25.5, 33.9, "B"), "R501.1", 0.15, "B")]
+    # ---- ZED の V_USB (USB の 5V。U502 → C504、0.3 mm): 裏面で北東へ出て内層 2 を南へ、部品面で ZED の東を下り、裏面で
+    # C504 へ。電源の幹線より先に引く (以前はルータに経路を任せていて、ビアの位置が少し変わると裏面を縦断して UART2 RXD の
+    # 通り道を塞ぎ、幹線のあとに回すと部品面の通り道を 3.3V の枝に取られた)
+    r += [("via", "/GNSS/V_USB", 27.6, 15.75, *VIAF), ("via", "/GNSS/V_USB", 28.65, 27.15, *VIAF), ("via", "/GNSS/V_USB", 25.35, 36.9, *VIAF),
+          ("/GNSS/V_USB", "U502.5", (27.6, 15.75, "B"), 0.3, "B"),
+          ("/GNSS/V_USB", (27.6, 15.75, "I"), (28.35, 16.5, "I"), 0.3, "I"), ("/GNSS/V_USB", (28.35, 16.5, "I"), (28.35, 20.1, "I"), 0.3, "I"),
+          ("/GNSS/V_USB", (28.35, 20.1, "I"), (28.65, 20.4, "I"), 0.3, "I"), ("/GNSS/V_USB", (28.65, 20.4, "I"), (28.65, 27.15, "I"), 0.3, "I"),
+          ("/GNSS/V_USB", (28.65, 27.15, "F"), (28.65, 27.9, "F"), 0.3, "F"), ("/GNSS/V_USB", (28.65, 27.9, "F"), (26.25, 30.3, "F"), 0.3, "F"),
+          ("/GNSS/V_USB", (26.25, 30.3, "F"), (26.25, 36.0, "F"), 0.3, "F"), ("/GNSS/V_USB", (26.25, 36.0, "F"), (25.35, 36.9, "F"), 0.3, "F"),
+          ("/GNSS/V_USB", (25.35, 36.9, "B"), "C504.1", 0.3, "B")]
     return r
 
 
@@ -1209,6 +1235,11 @@ def finish_leftovers(target, board, widths):
     return sum(connect(copper, net, a, b, widths) for net, a, b in open_connections(target, copper))
 
 
+def um(v):
+    """mm の座標 (数か文字列) を µm の整数に (ファイルの座標と、0.1 µm に丸めた基板座標を突き合わせるため)。"""
+    return round(float(v) * 1000)
+
+
 def strip_items(path, items, force=False):
     """基板ファイルから、items (copper の Track / Via) に当たる配線・ビアを消す。消した数を返す。
 
@@ -1216,15 +1247,16 @@ def strip_items(path, items, force=False):
     取れなくなる (型が壊れる) ので、ファイルのテキストから消す。
     """
     def key(x, y):
-        return round(ORIGIN_X + x, 3), round(ORIGIN_Y + HEIGHT - y, 3)
+        return um(ORIGIN_X + x), um(ORIGIN_Y + HEIGHT - y)
 
     wanted = set()
     for item in items:
         if item.kind == "via":
             wanted.add(("via", key(item.x, item.y)))
         else:
-            wanted.add(("segment", key(*item.a), key(*item.b)))
-            wanted.add(("segment", key(*item.b), key(*item.a)))
+            layer = board_layer_name(item.layer)          # 同じ座標の線がほかの層にあっても消さない
+            wanted.add(("segment", key(*item.a), key(*item.b), layer))
+            wanted.add(("segment", key(*item.b), key(*item.a), layer))
     text = path.read_text()
     out, pos, dropped = [], 0, 0
     pattern = re.compile(r"\n\t\((segment|via)\b")
@@ -1236,12 +1268,13 @@ def strip_items(path, items, force=False):
         block = text[m.start():end]
         if m.group(1) == "via":
             at = re.search(r"\(at ([-\d.]+) ([-\d.]+)\)", block)
-            found = ("via", (round(float(at.group(1)), 3), round(float(at.group(2)), 3))) in wanted
+            found = ("via", (um(at.group(1)), um(at.group(2)))) in wanted
         else:
             s = re.search(r"\(start ([-\d.]+) ([-\d.]+)\)", block)
             e = re.search(r"\(end ([-\d.]+) ([-\d.]+)\)", block)
-            found = ("segment", (round(float(s.group(1)), 3), round(float(s.group(2)), 3)),
-                     (round(float(e.group(1)), 3), round(float(e.group(2)), 3))) in wanted
+            layer = re.search(r'\(layer "([^"]+)"\)', block)
+            found = ("segment", (um(s.group(1)), um(s.group(2))), (um(e.group(1)), um(e.group(2))),
+                     layer and layer.group(1)) in wanted
         if found and (force or "(locked yes)" not in block):
             dropped += 1
             out.append(text[pos:m.start()])
@@ -1619,6 +1652,142 @@ def remove_dangling(target, path, rounds=5):
     return removed
 
 
+def tidy_layer(tracks, vias, pads, keep_tips, tol=0.0005):
+    """1 つのネットの 1 つの層の線 (copper の Track) を整えた線の一覧を返す (tidy_tracks を参照)。"""
+    net, layer = tracks[0].net, tracks[0].layer
+    nodes, index = [], {}                     # 線の端の点。tol 以内の点は 1 つにまとめる
+
+    def node(p):
+        cx, cy = round(p[0] / 0.01), round(p[1] / 0.01)
+        for key in ((cx + i, cy + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
+            for k in index.get(key, ()):
+                if abs(nodes[k][0] - p[0]) <= tol and abs(nodes[k][1] - p[1]) <= tol:
+                    return k
+        nodes.append(tuple(p))
+        index.setdefault((cx, cy), []).append(len(nodes) - 1)
+        return len(nodes) - 1
+
+    # 線の途中に、ほかの線の端かビアが乗っていれば、そこで分ける (T 字、重なった線)。同じ 2 点を結ぶ線は 1 本に
+    marks = [t.a for t in tracks] + [t.b for t in tracks] + [(v.x, v.y) for v in vias]
+    pieces = {}                               # (点, 点) → (幅, 固定)
+    for t in tracks:
+        dx, dy = t.b[0] - t.a[0], t.b[1] - t.a[1]
+        length = math.hypot(dx, dy)
+        if length <= tol:
+            continue
+        cuts = [(0.0, t.a), (length, t.b)]
+        for p in marks:
+            s = ((p[0] - t.a[0]) * dx + (p[1] - t.a[1]) * dy) / length
+            if tol < s < length - tol and abs((p[0] - t.a[0]) * dy - (p[1] - t.a[1]) * dx) / length <= tol:
+                cuts.append((s, p))
+        ids = [node(p) for _, p in sorted(cuts)]
+        for i, j in zip(ids, ids[1:]):
+            if i != j:
+                key = (min(i, j), max(i, j))
+                width, locked = pieces.get(key, (0.0, False))
+                pieces[key] = (max(width, t.width), locked or t.locked)
+
+    held = {}
+
+    def anchors(k):
+        """点 k が乗っているビアの番号の集合と、パッドに乗っているか。"""
+        if k not in held:
+            x, y = nodes[k]
+            held[k] = (frozenset(i for i, v in enumerate(vias) if math.hypot(v.x - x, v.y - y) <= v.r + tol),
+                       any(rect_point(p.rect, x, y) <= tol for p in pads))
+        return held[k]
+
+    anchored = lambda k: bool(anchors(k)[0]) or anchors(k)[1]
+
+    # 先端 (ほかに何もつながらない端) の線を消す。ほかの線の銅箔に重なっているだけの先端 (根元で同じ線につながっている) と、
+    # ビアの中心から出てそのビアの中で終わる先端は GND でも消す。何にも重ならない先端は GND では残す (ベタの飛び地へ届かせる線)。
+    # パッドの中の先端は残す (パッドは外接する長方形で見ているので、丸いパッドでは本当に中かどうか分からない)
+    degree = collections.Counter(k for key in pieces for k in key)
+    removed = True
+    while removed:
+        removed = False
+        for key in list(pieces):
+            for tip, root in ((key[0], key[1]), (key[1], key[0])):
+                (tip_vias, tip_pad), (root_vias, _) = anchors(tip), anchors(root)
+                centre = any(math.hypot(vias[i].x - nodes[root][0], vias[i].y - nodes[root][1]) <= tol
+                             for i in tip_vias & root_vias)
+                if degree[tip] != 1 or tip_pad or tip_vias and not centre:
+                    continue
+                over = [other for other in pieces if other != key
+                        and point_segment(*nodes[tip], *nodes[other[0]], *nodes[other[1]]) <= pieces[other][0] / 2]
+                if tip_vias or over and all(root in other for other in over) or not over and not keep_tips:
+                    del pieces[key]
+                    degree[tip] -= 1
+                    degree[root] -= 1
+                    removed = True
+                    break
+    # 一直線に続く同じ幅の線を 1 本に (つなぎ目にビアやパッドがある所は分けたまま)
+    incident = collections.defaultdict(set)
+    for key in pieces:
+        incident[key[0]].add(key)
+        incident[key[1]].add(key)
+    for k in list(incident):
+        keys = list(incident[k])
+        if len(keys) != 2 or anchored(k) or pieces[keys[0]][0] != pieces[keys[1]][0]:
+            continue
+        a, b = (key[0] if key[1] == k else key[1] for key in keys)
+        p, qa, qb = nodes[k], nodes[a], nodes[b]
+        cross = (qa[0] - p[0]) * (qb[1] - p[1]) - (qa[1] - p[1]) * (qb[0] - p[0])
+        dot = (qa[0] - p[0]) * (qb[0] - p[0]) + (qa[1] - p[1]) * (qb[1] - p[1])
+        joined = (min(a, b), max(a, b))
+        if dot >= 0 or abs(cross) > tol * math.hypot(qb[0] - qa[0], qb[1] - qa[1]) or joined in pieces:
+            continue
+        (w, lock_a), (_, lock_b) = pieces.pop(keys[0]), pieces.pop(keys[1])
+        pieces[joined] = (w, lock_a or lock_b)
+        incident[a] = incident[a] - {keys[0]} | {joined}
+        incident[b] = incident[b] - {keys[1]} | {joined}
+        incident[k] = set()
+    return [Track("track", nodes[i], nodes[j], w, layer, net, locked) for (i, j), (w, locked) in pieces.items()]
+
+
+def tidy_tracks(target, path):
+    """線の重なりと継ぎ目を整える。(消した線, 足した線) の数を返す。
+
+    ネット・層ごとに: 線の途中に別の線の端やビアが乗っている所 (T 字) で線を分け、同じ所を通る線 (二重に引いた線、
+    折り返し、格子に合わせた経路の継ぎ目の重なり) を 1 本にし、何にもつながらない先端 (ひげ) を消し、一直線に続く
+    同じ幅の線をつなぐ。銅箔は減るか変わらないので、間隔の違反は増えない (分けた所の点は元の線の上の点)。
+    """
+    board = pcbnew.LoadBoard(str(path))
+    copper = make_copper(target, board)
+    by_layer, vias, pads = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list)
+    for item in {id(i): i for cell in copper.grid.values() for i in cell}.values():
+        if item.kind == "track":
+            by_layer[(item.net, item.layer)].append(item)
+        elif item.kind == "via":
+            vias[item.net].append(item)
+        elif item.net:
+            pads[item.net].append(item)
+    where = lambda t: (t.layer, frozenset({(um(t.a[0]), um(t.a[1])), (um(t.b[0]), um(t.b[1]))}))
+    doomed, born = [], []
+    for (net, layer), tracks in by_layer.items():
+        new = tidy_layer(tracks, vias[net], [p for p in pads[net] if layer in p.layers], keep_tips=net == "GND")
+        old = collections.defaultdict(list)
+        for t in tracks:
+            old[where(t)].append(t)
+        fresh = {where(t): t for t in new}
+        for spot in set(old) | set(fresh):
+            before, after = old.get(spot, []), fresh.get(spot)
+            # 同じ 2 点を結ぶ線は、幅の違いも含めて丸ごと入れ替える (ファイルからは座標と層で消すので)
+            if len(before) == 1 and after and um(before[0].width) == um(after.width):
+                continue
+            doomed += before
+            born += [after] if after else []
+    if doomed:
+        strip_items(path, doomed, force=True)
+    board = pcbnew.LoadBoard(str(path))
+    copper = make_copper(target, board)
+    for t in born:
+        copper.add_track(t.a, t.b, t.width, t.layer, t.net, t.locked)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    board.Save(str(path))
+    return len(doomed), len(born)
+
+
 # ---- CAN の差動対 ----
 
 def resolve(copper, where):
@@ -1967,7 +2136,7 @@ def pair_up(target, path):
 
 
 def finish_touches(target, path):
-    """仕上げ: CAN の対を揃え、GND ベタの飛び地と信号ビアの脇に GND のビアを打ち、切れ端を消して、DRC の結果を出す。"""
+    """仕上げ: CAN の対を揃え、GND ベタの飛び地と信号ビアの脇に GND のビアを打ち、線の重なりと切れ端を消して、DRC の結果を出す。"""
     print(f"{target}: re-routed {pair_up(target, path)} CAN pairs as pairs")
     board = pcbnew.LoadBoard(str(path))
     islands = connect_islands(board, target)
@@ -1975,6 +2144,7 @@ def finish_touches(target, path):
     print(f"{target}: vias into GND pour islands {islands}, GND vias beside signal vias {guards}")
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(str(path))
+    print(f"{target}: tidied overlapping and dead-end tracks (removed, added) {tidy_tracks(target, path)}")
     print(f"{target}: removed {remove_dangling(target, path)} dangling tracks and vias")
     report(target, show=200)
 
@@ -2099,7 +2269,7 @@ def lay_out(target, path):
                 ("/POWER_IN/VIN_FUSED", "F101.2", "D101.1"), ("/POWER_IN/VIN_FUSED", "F101.2", "Q101.2"), ("GND", "U102.3", "D101.2"),
                 ("Net-(U102-VCC)", "U102.2", "C109.1"), ("Net-(U102-RT)", "U102.6", "R103.1"), ("/POWER_IN/BUCK_PGOOD", "U102.5", "R108.2"),
                 ("/POWER_IN/BUCK_EN", "U102.7", "R102.1"), ("/POWER_IN/BUCK_FB", "U102.4", "R105.2"), ("/POWER_IN/BUCK_FB", "R107.1", "C111.2"),
-                ("+5V", "U102.1", "C108.1"), ("Net-(U202-~{FAULT})", "U202.4", "R205.2"), ("Net-(U203-~{FAULT})", "U203.4", "R206.2"), ("Net-(U203-~{FAULT})", "R206.2", "TP202.1"), ("Net-(U301-TXD)", "U301.1", "R301.2"), ("Net-(U401-TXD)", "U401.1", "R401.2")}
+                ("+5V", "U102.1", "C108.1"), ("Net-(U202-ILIM)", "R203.1", "U202.5"), ("Net-(U202-~{FAULT})", "U202.4", "R205.2"), ("Net-(U203-~{FAULT})", "U203.4", "R206.2"), ("Net-(U203-~{FAULT})", "R206.2", "TP202.1"), ("Net-(U301-TXD)", "U301.1", "R301.2"), ("Net-(U401-TXD)", "U401.1", "R401.2")}
         common = [e for e in TRUNKS["common"] if (e[0], e[1], e[2]) not in skip and (e[0], e[1], e[2], e[3]) not in skip]
         after = [e for e in TRUNKS["after"] if (e[0], e[1], e[2]) not in skip]
         trunks = debix_pre_routes(copper) + common + debix_routes(copper) + after + switch_routes(copper, host=False)
