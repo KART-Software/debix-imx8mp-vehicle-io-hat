@@ -81,6 +81,8 @@ class Copper:
         self.grid = collections.defaultdict(list)
         self.vias = []
         self.keepouts = []                   # 銅箔を置かない長方形 (u0, v0, u1, v1)
+        # True なら、soft を渡した確認で固定した線 (locked が True のもの) もまたいでよいことにする (ビアは除く)
+        self.soft_fixed = False
         self.pads = {}
         for pad in board.GetPads():
             item = self._pad(pad)
@@ -176,14 +178,16 @@ class Copper:
                         return False
                     soft.add(item)
             elif item.net != net and point_segment(x, y, *item.a, *item.b) < r + item.width / 2 + c:
-                if soft is None or item.locked:
+                if soft is None or item.locked and not (self.soft_fixed and item.locked is True):
                     return False
                 soft.add(item)
         return True
 
     def track_ok(self, a, b, width, layer, net, soft=None):
         half = width / 2
+        # 基板の縁は両端で見れば足りる (基板は凸)。取付穴は線分の途中も見る
         if self._outside(*a, half) or self._outside(*b, half) \
+                or any(point_segment(hx, hy, *a, *b) < self.mounting_keepout + half for hx, hy in self.mounting) \
                 or any(segment_rect(a, b, k) < half + EPS for k in self.keepouts):
             return False
         bbox = (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
@@ -202,7 +206,7 @@ class Copper:
                         return False
                     soft.add(item)
             elif item.layer == layer and segment_segment(a, b, item.a, item.b) < half + item.width / 2 + c:
-                if soft is None or item.locked:
+                if soft is None or item.locked and not (self.soft_fixed and item.locked is True):
                     return False
                 soft.add(item)
         return True
@@ -220,12 +224,16 @@ class Copper:
         self.board.Add(via)
         self._register(Via("via", x, y, diameter / 2, drill, net, locked))
 
-    def remove(self, item):
-        """item (Track / Via) を一覧と基板から消す。"""
+    def forget(self, item):
+        """item (Track / Via) を一覧からだけ消す (基板はそのまま)。"""
         for cell in self._cells(self._bbox(item)):
             self.grid[cell] = [i for i in self.grid[cell] if i is not item]
         if item.kind == "via":
             self.vias = [v for v in self.vias if v is not item]
+
+    def remove(self, item):
+        """item (Track / Via) を一覧と基板から消す。"""
+        self.forget(item)
         close = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1]) <= 0.002
         for track in list(self.board.GetTracks()):
             if track.GetNetname() != item.net:
@@ -411,7 +419,7 @@ class Copper:
         return x, y, None, [layers[0]]
 
     def route(self, net, start, goal, width, layers, via=(0.9, 0.5), margin=6.0, turn=0.3, via_cost=4.0,
-              other_layer=1.3, limit=1500000, locked=True, probe=False, cross_cost=3.0, sharp_cost=3.0):
+              other_layer=1.3, limit=1500000, locked=True, probe=False, cross_cost=3.0, sharp_cost=3.0, commit=True):
         """net の配線を start から goal まで、幅 width で引く。引けたら True。
 
         start と goal はパッド名 ("F101.1") か座標。layers は使ってよい層で、先頭を優先する。
@@ -422,6 +430,7 @@ class Copper:
         probe=True のときは引かずに調べるだけ。固定していないほかのネットの配線をまたいでよいことにして
         経路を探し、またいだ配線・ビア (Track / Via) の集合を返す (経路が無ければ None)。cross_cost は 1 本
         またぐごとの罰 [mm 相当] (大きくすると、またぐ本数が最少の経路を探す)。
+        commit=False のときは基板に足さず、見つけた経路 ([(点, 点, 層)], [ビアの点]) を返す (無ければ None)。
         """
         # 格子は始点に合わせるので、細いパッド (IC の足) の側から出発する。終点は格子が少しずれても入れる。
         narrow = lambda name: min(self.pads[name].rect[2] - self.pads[name].rect[0],
@@ -539,13 +548,14 @@ class Copper:
             nodes = search()
             self.explored = [at(i, j) + (layer,) for (i, j, layer), ok in free.items() if ok]   # 調査用
             if nodes is None:
-                return None if probe else False
+                return None if probe or not commit else False
             if probe:
                 victims = set()
                 for a, b in zip(nodes, nodes[1:] + nodes[-1:]):
                     victims.update(crossed.get(a[:3], ()))
                     if a[2] != b[2]:
                         victims.update(crossed.get(a[:2], ()))
+                self.probed = [at(n[0], n[1]) for n in nodes]      # 見つけた経路の格子の点 (長さを見るため)
                 return victims
             # 実際の幅で 1 歩ずつ確かめる。通らない点は使えない点として覚えて、探し直す。
             bad = False
@@ -569,7 +579,7 @@ class Copper:
             if not bad:
                 break
         else:
-            return False
+            return False if commit else None
         # 同じ向きに続く点をまとめて線分にする。層が変わる所はビア。
         # (向きは座標の差で見る。状態の向きの欄は、曲がりに罰を付けないときは使っていない)
         def direction(a, b):
@@ -592,6 +602,8 @@ class Copper:
             segments += [(a, b, run[0][2]) for a, b in zip(points, points[1:])]
         if tail:
             segments.append((last, (gx, gy), nodes[-1][2]))
+        if not commit:
+            return segments, vias
         for x, y in vias:
             self.add_via(x, y, via[0], via[1], net, locked)
         for a, b, layer in segments:
