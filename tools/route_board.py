@@ -1871,9 +1871,14 @@ GLOSS_BEND = 0.06          # 線を曲げて、乗っている点 (ほかの線�
 GLOSS_REACH = 8            # 引き締めで、いちどに置き換える線分の数の上限
 GLOSS_DETOUR = 1.0         # 枝を引き直してみる、最短 (45° 刻み) より長いぶんの下限 [mm]
 GLOSS_NUDGE = 0.15         # 線分を 45° 刻みにするために、折れ目の点を動かす距離の上限 [mm]
+GLOSS_WIGGLE = 0.3         # 枝の途中の区間を引き直してみる、その区間が最短 (45° 刻み) より長いぶんの下限 [mm]
+GLOSS_WIGGLE_TRIES = 10    # 1 本の枝で、途中の区間の引き直しを試す回数の上限
+GLOSS_PAIR_SLACK = 2.0     # CAN の対の線を変えるとき、相手の線と並んで走る長さを減らしてよい上限 [mm] (1 回の変更ごと。
+                           # 対の端の短い並走は動かせ、長い並走は崩さない)
 GlossPad = collections.namedtuple("GlossPad", "c layers rect obj")
-# 形を変えないネット (端を中心へ届かせるだけ): RF は 50 Ω の線、CAN は対の線の間隔を表で決めてある
-KEEP_SHAPE = {"/GNSS/RF"} | {net for h, l, _ in PAIRS for net in (h, l)}
+# 形を変えないネット (端を中心へ届かせるだけ): RF は 50 Ω の線
+KEEP_SHAPE = {"/GNSS/RF"}
+PAIR_NETS = {net for h, l, _ in PAIRS for net in (h, l)}
 
 
 def octilinear(a, b):
@@ -2206,9 +2211,25 @@ def gloss_net(copper, net, segs, vias, pads, grounded, keep_shape):
                 return False
         return True
 
-    def acceptable(c, pts, ws, new):
-        """枝 c を点の列 pts (線分ごとの幅 ws) に変えてよいか。new は新しく引く線分の番号。"""
-        layer = c["layer"]
+    partner = next((l if net == h else h for h, l, _ in PAIRS if net in (h, l)), None)
+    mates = [(item.a, item.b, item.layer) for item in {id(i): i for cell in copper.grid.values() for i in cell}.values()
+             if item.kind == "track" and item.net == partner] if partner else []
+
+    def coupled_length(pts, layer):
+        """点の列 pts (層 layer) のうち、対の相手の線が PAIR_GAP + 0.1 mm 以内に並ぶ長さ (0.1 mm ごとに数える)。"""
+        near = [(a, b) for a, b, other in mates if other == layer]
+        total = 0.0
+        for p, q in zip(pts, pts[1:]):
+            n = max(1, int(dist(p, q) / 0.1))
+            for k in range(n):
+                x, y = p[0] + (k + 0.5) / n * (q[0] - p[0]), p[1] + (k + 0.5) / n * (q[1] - p[1])
+                if any(point_segment(x, y, *a, *b) <= PAIR_GAP + 0.1 for a, b in near):
+                    total += dist(p, q) / n
+        return total
+
+    def acceptable(c, pts, ws, new, layer=None):
+        """枝 c を点の列 pts (線分ごとの幅 ws、層 layer。省けば c の層) に変えてよいか。new は新しく引く線分の番号。"""
+        layer = c["layer"] if layer is None else layer
         others = [(p, q, w, o) for o in keep if o is not c and o["layer"] == layer
                   for p, q, w in zip(o["points"], o["points"][1:], o["widths"])]
         own = list(zip(pts, pts[1:], ws))
@@ -2241,6 +2262,9 @@ def gloss_net(copper, net, segs, vias, pads, grounded, keep_shape):
             region = next((n for n in c["ends"] if n[0] != "pt" and within(n, p)), None)
             if not v_ok(p, here, region):
                 return False
+        # CAN の対: 相手の線と並んで走る長さを GLOSS_PAIR_SLACK mm より減らさない (対の端の短い並走は動かせる)
+        if mates and coupled_length(c["points"], c["layer"]) - coupled_length(pts, layer) > GLOSS_PAIR_SLACK:
+            return False
         return True
 
     # 7. パッド・ビアで終わる枝の端を、その中心まで届かせる。中に入ってからの線は捨て、外の最後の点から 45° 刻みで
@@ -2312,12 +2336,16 @@ def gloss_net(copper, net, segs, vias, pads, grounded, keep_shape):
         c["points"], c["widths"], c["fixed"] = pts, ws, fx
 
     # 9. 遠回り: 枝の長さが、両端を 45° 刻みの線で結ぶ最短の長さより GLOSS_DETOUR mm 以上長ければ、経路探索で
-    #    引き直す (短くなり、確かめて通れば採用)。両端がビアか挿入部品の足なら、ほかの層も試す
+    #    引き直す (短くなり、確かめて通れば採用)。両端がビアか挿入部品の足なら、ほかの層も試す。途中で幅の
+    #    変わる枝 (電源の太い線から細い線でパッドへ) は太いほうの幅で引き、通らなければ細いほうで (太いほうが
+    #    0.3 mm 以下のときだけ。電源の幹線は細くしない)
+    def widths_to_try(ws):
+        return [max(ws)] + ([min(ws)] if min(ws) < max(ws) <= 0.3 else [])
+
     def reroute(c):
         pts, layer = c["points"], c["layer"]
         old = polyline_length(pts)
-        dx, dy = abs(pts[-1][0] - pts[0][0]), abs(pts[-1][1] - pts[0][1])
-        if len(set(c["widths"])) > 1 or old - max(dx, dy) - (math.sqrt(2) - 1) * min(dx, dy) < GLOSS_DETOUR:
+        if old - octile(pts[0], pts[-1]) < GLOSS_DETOUR:
             return
         layers = [layer]
         if all(n[0] == "via" or n[0] == "pad" and set(SIGNAL_LAYERS) <= pads[n[1]].layers for n in c["ends"]):
@@ -2327,35 +2355,85 @@ def gloss_net(copper, net, segs, vias, pads, grounded, keep_shape):
             copper._register(item)
         options = []
         try:
-            for other in layers:
-                found = route_outside_modules(copper, other, pts if other == layer else [],
-                                              net, (*pts[0], [other]), (*pts[-1], [other]), c["widths"][0], [other],
-                                              margin=4.0, limit=600000, sharp_cost=0.0, commit=False)
-                if found and dist(found[0][-1][1], pts[-1]) <= tol:
-                    new_pts = [pts[0]] + [b for _, b, _ in found[0]]
-                    options.append((polyline_length(new_pts), other != layer, other, new_pts))
+            for rank, width in enumerate(widths_to_try(c["widths"])):
+                for other in layers:
+                    found = route_outside_modules(copper, other, pts if other == layer else [],
+                                                  net, (*pts[0], [other]), (*pts[-1], [other]), width, [other],
+                                                  margin=4.0, limit=600000, sharp_cost=0.0, commit=False)
+                    if found and dist(found[0][-1][1], pts[-1]) <= tol:
+                        new_pts = [pts[0]] + [b for _, b, _ in found[0]]
+                        options.append((rank, polyline_length(new_pts), other != layer, other, new_pts, width))
         finally:
             for item in fences:
                 copper.forget(item)
-        for length, _, other, new_pts in sorted(options):
-            ws, fx = [c["widths"][0]] * (len(new_pts) - 1), [any(c["fixed"])] * (len(new_pts) - 1)
+        for _, length, _, other, new_pts, width in sorted(options):
+            ws, fx = [width] * (len(new_pts) - 1), [any(c["fixed"])] * (len(new_pts) - 1)
             if length > old - GLOSS_DETOUR / 2:
-                break
-            c["layer"] = other
-            if acceptable(c, new_pts, ws, range(len(ws))):
+                continue
+            if acceptable(c, new_pts, ws, range(len(ws)), other):
                 if os.environ.get("HAT_GLOSS_DEBUG"):
                     print(f"    gloss: {net} {pts[0]} - {pts[-1]} re-routed {old:.2f} -> {length:.2f} mm"
-                          + (f" (layer {layer} -> {other})" if other != layer else ""))
-                c["points"], c["widths"], c["fixed"] = new_pts, ws, fx
+                          + (f" (layer {layer} -> {other})" if other != layer else "")
+                          + (f" (width {sorted(set(c['widths']))} -> {width})" if set(c["widths"]) != {width} else ""))
+                c["points"], c["widths"], c["fixed"], c["layer"] = new_pts, ws, fx, other
                 merge(c)
                 pull_tight(c)
                 stats["re-routed"] += 1
                 return
-            c["layer"] = layer
             if os.environ.get("HAT_GLOSS_DEBUG"):
                 print(f"    gloss: {net} {pts[0]} - {pts[-1]} {old:.2f} -> {length:.2f} mm on layer {other} rejected")
 
-    # 10. 45° 刻みでない線分: あいだの点を少し (GLOSS_NUDGE mm まで) 動かして、前後の線分を 45° 刻みにする
+    # 10. 枝の途中の遠回り (折り返し、こぶ): 枝の一部 (点 i から j) が、両端を 45° 刻みの線で結ぶ最短より
+    #     GLOSS_WIGGLE mm 以上長ければ、その区間だけ同じ層で経路探索で引き直す。余分の大きい区間から試し、
+    #     短くなって確かめて通れば採用する (枝全体の遠回りが小さくても、途中の折り返しを消せる)
+    def local(c):
+        tried = set()
+        for _ in range(GLOSS_WIGGLE_TRIES):
+            pts, ws, layer = c["points"], c["widths"], c["layer"]
+            along = list(itertools.accumulate((dist(p, q) for p, q in zip(pts, pts[1:])), initial=0.0))
+            # 余分が同じくらい (0.2 mm 刻み) の区間は、短いものから (同じ遠回りを囲む区間のうち、まわりの狭い所を
+            # 含まない最小のもの)
+            windows = []
+            for i in range(len(pts) - 2):
+                for j in range(i + 2, len(pts)):
+                    excess = along[j] - along[i] - octile(pts[i], pts[j])
+                    if excess >= GLOSS_WIGGLE and (pts[i], pts[j]) not in tried:
+                        windows.append((-round(excess / 0.2), along[j] - along[i], i, j))
+            if not windows:
+                return
+            _, _, i, j = min(windows)
+            tried.add((pts[i], pts[j]))
+            fences = same_net_fences(copper, net, keep, c, pads, vias)
+            for item in fences:
+                copper._register(item)
+            options = []
+            try:
+                for width in widths_to_try(ws[i:j]):
+                    found = route_outside_modules(copper, layer, pts[i:j + 1], net, (*pts[i], [layer]),
+                                                  (*pts[j], [layer]), width, [layer], margin=1.5, limit=200000,
+                                                  sharp_cost=0.0, commit=False)
+                    if found and dist(found[0][-1][1], pts[j]) <= tol:
+                        options.append((width, [pts[i]] + [b for _, b, _ in found[0]]))
+            finally:
+                for item in fences:
+                    copper.forget(item)
+            for width, path in options:
+                if polyline_length(path) > along[j] - along[i] - 0.15:
+                    continue
+                new_pts = pts[:i] + path + pts[j + 1:]
+                new_ws = ws[:i] + [width] * (len(path) - 1) + ws[j:]
+                if acceptable(c, new_pts, new_ws, range(i, i + len(path) - 1)):
+                    if os.environ.get("HAT_GLOSS_DEBUG"):
+                        print(f"    gloss: {net} {pts[i]} - {pts[j]} re-routed in the middle "
+                              f"{along[j] - along[i]:.2f} -> {polyline_length(path):.2f} mm")
+                    c["points"], c["widths"] = new_pts, new_ws
+                    c["fixed"] = c["fixed"][:i] + [any(c["fixed"][i:j])] * (len(path) - 1) + c["fixed"][j:]
+                    merge(c)
+                    pull_tight(c)
+                    stats["wiggles"] += 1
+                    break
+
+    # 11. 45° 刻みでない線分: あいだの点を少し (GLOSS_NUDGE mm まで) 動かして、前後の線分を 45° 刻みにする
     def nudge(c):
         lines = [(1, 0), (1, 1), (0, 1), (-1, 1)]
         for k in range(1, len(c["points"]) - 1):
@@ -2386,6 +2464,8 @@ def gloss_net(copper, net, segs, vias, pads, grounded, keep_shape):
             pull_tight(c)
         for c in keep:
             reroute(c)
+        for c in keep:
+            local(c)
         for c in keep:
             nudge(c)
     for c in keep:
@@ -2429,7 +2509,7 @@ def strip_uuids(path, uuids):
     path.write_text("".join(out))
 
 
-def gloss(target, path, exclude=()):
+def gloss(target, path, exclude=(), sweeps=2):
     """ネットごとに、線・ビア・パッドのグラフを作って整える (exclude のネットは除く)。
 
     - ループ (同じネットの線が輪になって、2 通りの道でつながっている所) を、弱い枝から切る
@@ -2437,7 +2517,9 @@ def gloss(target, path, exclude=()):
     - パッド・ビアに入る線の端を、その中心まで届かせる (KiCad は中心から外れた端でもつながったとみなすが、
       エディタで引き直すときに中心へ吸い付かず、見た目にも途中で切れて見える)
     - 折れ線の途中を、45° 刻みの近道で引き締める (遠回り、細かいジグザグ)
-    どれも、ほかのネットとの間隔と、90° 未満の V を作らないことを確かめてから変える。変えたネットの集合と数を返す。
+    - 遠回りの枝と、枝の途中の折り返し・こぶを、経路探索で引き直す
+    どれも、ほかのネットとの間隔と、90° 未満の V を作らないことを確かめてから変える。全部のネットを sweeps 回
+    通す (あとのネットを整えて空いた所を、前のネットが使えるように)。変えたネットの集合と数を返す。
     """
     board = pcbnew.LoadBoard(str(path))
     copper, segs, vias, pads = gloss_load(target, board)
@@ -2446,33 +2528,42 @@ def gloss(target, path, exclude=()):
         if item.kind != "pad":
             model[item.net].append(item)
     key = lambda s: (s[3], um(s[2]), frozenset({(um(s[0][0]), um(s[0][1])), (um(s[1][0]), um(s[1][1]))}))
-    total, changed, doomed, born = collections.Counter(), set(), set(), []
-    for net in sorted(segs):
-        if not net or net in exclude:
-            continue
-        old = [s for s, _ in segs[net]]
-        new, kept, stats, _ = gloss_net(copper, net, old, [v for v, _ in vias[net]], pads[net], net == "GND",
-                                        net in KEEP_SHAPE)
-        gone = [(v, u) for k, (v, u) in enumerate(vias[net]) if k not in kept]
-        if collections.Counter(map(key, old)) == collections.Counter(map(key, new)) and not gone:
-            continue
-        total += stats
-        changed.add(net)
-        doomed |= {u for _, u in segs[net]} | {u for _, u in gone}
-        born += [(s, net) for s in new]
-        # 一覧を新しい形にする (あとのネットの間隔の確認に使う)
-        for item in model[net]:
-            if item.kind == "track" or any(math.hypot(item.x - v.x, item.y - v.y) <= GLOSS_TOL for v, _ in gone):
+    current = {net: [s for s, _ in segs[net]] for net in segs}
+    current_vias = collections.defaultdict(list, {net: list(vias[net]) for net in vias})
+    total, changed = collections.Counter(), set()
+    for _ in range(sweeps):
+        for net in sorted(segs):
+            if not net or net in exclude:
+                continue
+            old = current[net]
+            new, kept, stats, _ = gloss_net(copper, net, old, [v for v, _ in current_vias[net]], pads[net], net == "GND",
+                                            net in KEEP_SHAPE)
+            gone = [v for k, (v, _) in enumerate(current_vias[net]) if k not in kept]
+            if collections.Counter(map(key, old)) == collections.Counter(map(key, new)) and not gone:
+                continue
+            total += stats
+            total["vias removed"] += len(gone)
+            changed.add(net)
+            current[net] = new
+            current_vias[net] = [(v, u) for k, (v, u) in enumerate(current_vias[net]) if k in kept]
+            # 一覧を新しい形にする (あとのネットの間隔の確認に使う)
+            for item in [i for i in model[net] if i.kind == "track"
+                         or any(math.hypot(i.x - v.x, i.y - v.y) <= GLOSS_TOL for v in gone)]:
                 copper.forget(item)
-        for a, b, w, layer, fixed in new:
-            copper._register(Track("track", a, b, w, layer, net, fixed))
-        total["vias removed"] += len(gone)
+                model[net].remove(item)
+            for a, b, w, layer, fixed in new:
+                item = Track("track", a, b, w, layer, net, fixed)
+                copper._register(item)
+                model[net].append(item)
     if changed:
-        strip_uuids(path, doomed)
+        kept_vias = {u for net in changed for _, u in current_vias[net]}
+        strip_uuids(path, {u for net in changed for _, u in segs[net]}
+                    | {u for net in changed for _, u in vias[net] if u not in kept_vias})
         board = pcbnew.LoadBoard(str(path))
         copper = make_copper(target, board)
-        for (a, b, w, layer, fixed), net in born:
-            copper.add_track(a, b, w, layer, net, fixed)
+        for net in sorted(changed):
+            for a, b, w, layer, fixed in current[net]:
+                copper.add_track(a, b, w, layer, net, fixed)
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         board.Save(str(path))
     return changed, total
@@ -2594,7 +2685,7 @@ def untangle(target, path, min_gain=3.0, max_victims=4, rounds=12):
         chains = {net: gloss_net(copper, net, [s for s, _ in segs[net]], [v for v, _ in vias[net]], pads[net], False, True)[3]
                   for net in segs if net and net != "GND"}
         worst = sorted(((polyline_length(c["points"]) - octile(c["points"][0], c["points"][-1]), net, c)
-                        for net, keep in chains.items() if net not in KEEP_SHAPE for c in keep
+                        for net, keep in chains.items() if net not in KEEP_SHAPE | PAIR_NETS for c in keep
                         if len(set(c["widths"])) == 1 and (net, c["points"][0], c["points"][-1]) not in tried),
                        key=lambda row: -row[0])
         worst = [row for row in worst if row[0] >= min_gain]
@@ -2630,7 +2721,8 @@ def untangle(target, path, min_gain=3.0, max_victims=4, rounds=12):
                 if victims is None or polyline_length(copper.probed) > old - min_gain:
                     continue
                 moved = {id(o): (n, o) for n, o in ((v.net, chain_of(v)) for v in victims if v.kind == "track")}
-                if any(o is None or n in KEEP_SHAPE or n == "GND" or max(o["widths"]) >= 0.4 for n, o in moved.values()) \
+                if any(o is None or n in KEEP_SHAPE | PAIR_NETS or n == "GND" or max(o["widths"]) >= 0.4
+                       for n, o in moved.values()) \
                         or len(moved) > max_victims:
                     continue
                 option = (len(moved), polyline_length(copper.probed), layer, list(moved.values()))
