@@ -133,9 +133,18 @@ def switch_routes(copper, host=True):
             copper.add_via(x, dy, *VIA, pad.net)
             routes.append((pad.net, f"U701.{number}", (x, dy, "B"), 0.15, "B"))
             spi[number] = (x, dy)
+    late = []
+    if 15 in spi and not host:
+        # DEBIX 版の CS: IC の足のビアから内層で北へ、裏面に移って MISO・MOSI の内層の線 (X 44.5・45.7) を IC の下で越え、
+        # IC の西のビアで内層に戻って西を回る SW0・SW1 の裏面の線を越え、R702 の脇のビア (裏面の CS の線の上) へ
+        # (経路探索に任せると、IC の北 (Y 10.6) まで上がって戻る)。SPI の 3 本より先に引く (MISO が先に IC の西寄り
+        # (X 44.1) を北へ抜けると、IC の西のビアが入らない)
+        late += [("via", "/SW_CS", 41.05, 5.7, *VIA), ("via", "/SW_CS", 43.95, 6.2, *VIA), ("via", "/SW_CS", 46.25, 5.25, *VIA),
+                 ("path", "/SW_CS", [spi[15], (46.25, 3.35), (46.25, 5.25)], 0.15, "I"),
+                 ("path", "/SW_CS", [(46.25, 5.25), (45.3, 6.2), (43.95, 6.2)], 0.15, "B"),
+                 ("path", "/SW_CS", [(43.95, 6.2), (41.55, 6.2), (41.05, 5.7)], 0.15, "I")]
     # SPI は ADC モジュールと共用。モジュールの左の列のパッドから IC のビアまでと、ホストのヘッダ脇の直列抵抗
     # までを先に引く (自動配線が毎回残す。内層 2 を優先)
-    late = []
     for number, module, host_pad in ((16, "U601.24", "R1.2"), (17, "U601.26", "R2.2"), (18, "U601.22", "J1.18")):
         net = copper.pads[f"U701.{number}"].net
         if number in spi:
@@ -148,10 +157,9 @@ def switch_routes(copper, host=True):
             late.append((net, module, host_pad, 0.15, "IFB"))
     if host:
         late.append(("/ADC_CS", "U601.23", "R3.2", 0.15, "IFB"))     # プルアップ R601 は R3 の隣 (短い線でつながる)
-    if 15 in spi:
+    if 15 in spi and host:
         late.append((copper.pads["U701.15"].net, (*spi[15], "I"), "R702.2", 0.15, "IB"))
-        if host:
-            late.append((copper.pads["U701.15"].net, "R702.2", "R4.2", 0.15, "IFB"))
+        late.append((copper.pads["U701.15"].net, "R702.2", "R4.2", 0.15, "IFB"))
     if host:
         # INT の続き: 櫛の下から内層で、ヘッダの INT のピンのそばのプルアップ R701 へ。R701 の西で裏面に下り、東から
         # 入る (ヘッダ沿いに裏面で来ると、ヘッダ脇の直列抵抗とピンの間を横切って塞ぐ)
@@ -160,9 +168,18 @@ def switch_routes(copper, host=True):
         late.append(("/SW_INT", (int_x, 17.5, "B"), (rx - 1.4, ry + 0.4, "B"), 0.15, "IBF"))
         late.append(("/SW_INT", (rx - 1.4, ry + 0.4, "B"), "R701.2", 0.15, "B"))
     else:
-        # DEBIX 版: ヘッダまでの線は debix_routes が引く。プルアップ R701 は R702 の隣
-        late.append(("/SW_INT", "R701.2", (int_x, 17.5, "B"), 0.15, "IB"))
-    # 部品面のコンデンサ用のビア: 抵抗の列の上 (上の列は Y 17.3、東側は 15.5、西側は 11.0)
+        # DEBIX 版: ヘッダまでの線は debix_routes が引く。プルアップ R701 は R702 の隣。R701 の北東のビアで部品面へ上がり、
+        # IC の西を北へ、櫛の上の INT の線の上のビアで裏面に戻る (経路探索に任せると、内層 2 で IC の南と東を 28 mm 回る。
+        # IC の西は、内層 2 が SPI の線、裏面が西を回る SW0・SW1 の線で塞がっている)
+        late += [("via", "/SW_INT", 40.1, 6.9, *VIA), ("via", "/SW_INT", 46.4, 13.0, *VIA),
+                 ("path", "/SW_INT", ["R701.2", (39.6, 6.4), (40.1, 6.9)], 0.15, "B"),
+                 ("path", "/SW_INT", [(40.1, 6.9), (43.1, 6.9), (44.6, 8.4), (44.6, 11.2), (46.4, 13.0)], 0.15, "F")]
+    # 部品面のコンデンサ用のビア: 抵抗の列の上 (上の列は Y 17.3、東側は 15.5、西側は 11.0)。
+    # DEBIX 版の SW1・SW5・SW17 は、コンデンサが抵抗の真裏か隣にあるので、ビアはコンデンサのそば (抵抗への裏面の線の上) に打ち、
+    # 列の上の点はコネクタからの線の経由点にだけ使う (列の上にビアを打つと、部品面の線が裏面の線と並んで 5〜9 mm 戻る)。
+    # {ch: (ビア, コンデンサからビアまでの折れ点)}
+    near_cap = {} if host else {1: ((43.4, 8.913), [(43.48, 8.833)]), 5: ((49.275, 14.937), [(49.275, 12.955)]),
+                                17: ((58.4, 12.514), [(58.02, 12.134)])}
     junction = {}
     for k in range(1, 19, 2):
         pad = copper.pads[f"R{711 + k}.1"]
@@ -176,7 +193,8 @@ def switch_routes(copper, host=True):
         spots = [(x, y) for y in (base, base - 0.3, base + 0.5, base - 0.5, base + 1.0, base + 1.5)]
         for vx, vy in spots:
             if copper.via_ok(vx, vy, *VIA, pad.net):
-                copper.add_via(vx, vy, *VIA, pad.net)
+                if k not in near_cap:
+                    copper.add_via(vx, vy, *VIA, pad.net)
                 junction[k] = (vx, vy)
                 break
     # コネクタを出てすぐの区間は、それぞれ自分の高さのまま 1 mm まっすぐ西へ (外側の列は引き出し線の先から)。
@@ -196,7 +214,10 @@ def switch_routes(copper, host=True):
         else:
             routes.append((f"/SW{k}", start, f"R{711 + k}.1", 0.15, "B"))
     for k in range(1, 19, 2):
-        if k in junction:
+        if k in near_cap:
+            (vx, vy), bends = near_cap[k]
+            routes += [("via", f"/SW{k}", vx, vy, *VIA), ("path", f"/SW{k}", [f"C{711 + k}.1", *bends, (vx, vy)], 0.15, "F")]
+        elif k in junction:
             routes.append((f"/SW{k}", f"C{711 + k}.1", (*junction[k], "F"), 0.15, "F"))
         else:
             routes.append((f"/SW{k}", f"C{711 + k}.1", f"R{711 + k}.1", 0.15, "BF"))
@@ -357,7 +378,8 @@ def debix_late_routes():
         ("Net-(BT801-+)", "BT801.1", "R801.2", signal, "FB"),
         ("Net-(Q501-E)", "Q502.1", "Q501.2", signal, "FB"),
         ("+3V3", "R205.1", (51.15, 39.3, "I"), 0.2, "FIB"),
-        ("/RTC_INT", "R802.2", (26.0, 13.5, "I"), signal, "FIB"),
+        # INT のプルアップ R802 は RTC の 2 番の隣。裏面で直結する (ヘッダからの線の途中から別に下ろすと、内層 2 を 2 本並んで下りる)
+        ("/RTC_INT", "R802.2", "U801.2", signal, "B"),
         ("Net-(U501-~{SAFEBOOT})", "TP501.1", "U501.50", signal, "FB"),
         ("/GNSS/VBCKP", "BT501.1", (24.44, 34.75, "F"), 0.2, "FIB"),
         # R508 → C505 は足から南東へまっすぐ。R507 への枝はその線の途中から直角に (南西へ) 出し、X 12.2 を南へ
@@ -376,12 +398,12 @@ def debix_late_routes():
         ("/UART2_RXD", (62.15, 41.75, "I"), (63.0, 40.9, "I"), signal, "I"),
         ("/UART2_RXD", (63.0, 40.9, "I"), (63.0, 13.2, "I"), signal, "I"),
         ("/UART2_RXD", (63.0, 13.2, "I"), (58.4, 13.2, "I"), signal, "I"),
-        ("via", "/UART2_RXD", 45.25, 21.25, 0.5, 0.25),
-        ("/UART2_RXD", (58.4, 13.2, "I"), (45.25, 21.25, "I"), signal, "I"),
+        # 斜めに上がった先で裏面へ下りるビアの位置は経路探索に任せる (12V の内層の線は電源の幹線の経路探索で引くので、
+        # 少し動くことがある。座標で決めると、その線が 0.75 mm 寄っただけでビアが入らなくなる)
+        ("/UART2_RXD", (58.4, 13.2, "I"), (44.25, 20.25, "B"), signal, "IB"),
         # モジュールの南の縁の裏を西へ、ch2 の STB ジャンパの南のビアで部品面へ (その西の裏面は LDO と 3.3V の線)
         # (44.25, 20.25) → (37.1, 20.25) は自動配線に残す: 通れるのは ADC の DAISY の抵抗 R603 (0402) のパッドのあいだ
         # (隙間 0.48 mm) だけで、このルータの格子では通せない (北は MOSI と 12V のビア、南は GND の足のビアの列)
-        ("/UART2_RXD", (45.25, 21.25, "B"), (44.25, 20.25, "B"), signal, "B"),
         ("/UART2_RXD", (37.1, 20.25, "B"), (35.5, 17.75, "B"), signal, "B"),
         ("via", "/UART2_RXD", 35.5, 17.2, 0.5, 0.25),
         ("/UART2_RXD", (35.5, 17.75, "B"), (35.5, 17.2, "B"), signal, "B"),
