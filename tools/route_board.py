@@ -703,16 +703,20 @@ def debix_routes(copper):
           ("Net-(JP504-A)", (27.6, 43.9, "F"), "JP504.1", 0.15, "F")]
     # ---- GNSS の RESET・EXTINT (部品面、帯の中を西へ)、RTC の INT (袋小路の西を内層で縦断、PPS の線は裏面でまたぐ)、
     # J2 の 36・38 番 (内層で西へ)。J1 と J4 の足は貫通なので、内層の線は足から直接出す (足のそばで層を変えるビアは
-    # 要らない)。RTC の INT は裏面だけでは引けない (J1 の下を CAN2 の対が裏面で東へ横切り、PPS も内層で横切る)
+    # 要らない)。RTC の INT は裏面だけでは引けない (J1 の下を CAN2 の対が裏面で東へ横切り、PPS も内層で横切る)。
+    # PPS をまたいだ RTC の INT は、GNSS の LDO (U502) の西を裏面で南へ下り、C503 の南を東へ R802 へ (U502 の足の
+    # あいだは通さない)。空いた U502 の北を、EN (+3V3) が C207 のビアから裏面で直接入る (内層 2 の枝とビアが要らない)
     r += [("/GNSS_RESET", "J1.30", (26.0, 49.8, "F"), 0.15, "F"), ("/GNSS_RESET", (26.0, 49.8, "F"), (14.3, 49.8, "F"), 0.15, "F"),
           ("/GNSS_RESET", (14.3, 49.8, "F"), "U501.49", 0.15, "F"),
           ("/GNSS_EXTINT", "J1.32", (24.0, 50.5, "F"), 0.15, "F"), ("/GNSS_EXTINT", (24.0, 50.5, "F"), (12.1, 50.5, "F"), 0.15, "F"),
           ("/GNSS_EXTINT", (12.1, 50.5, "F"), "U501.51", 0.15, "F"),
-          ("via", "/RTC_INT", 20.8, 20.8, *VIAF), ("via", "/RTC_INT", 20.8, 18.8, *VIAF),
+          ("via", "+3V3", 26.48, 15.585, *VIAF), ("path", "+3V3", ["C207.1", (26.48, 15.585)], 0.3, "B"),
+          ("+3V3", (26.48, 15.585, "B"), (23.7, 15.585, "B"), 0.3, "B"), ("+3V3", (23.7, 15.585, "B"), "U502.3", 0.3, "B"),
+          ("via", "/RTC_INT", 20.8, 20.8, *VIAF),
           ("/RTC_INT", "J1.34", (22.0, 48.0, "I"), 0.15, "I"),
           ("/RTC_INT", (22.0, 48.0, "I"), (20.8, 46.8, "I"), 0.15, "I"), ("/RTC_INT", (20.8, 46.8, "I"), (20.8, 20.8, "I"), 0.15, "I"),
-          ("/RTC_INT", (20.8, 20.8, "B"), (20.8, 18.8, "B"), 0.15, "B"), ("/RTC_INT", (20.8, 18.8, "I"), (26.0, 17.5, "I"), 0.15, "I"),
-          ("/RTC_INT", (26.0, 17.5, "I"), "U801.2", 0.15, "IB"),
+          ("/RTC_INT", (20.8, 20.8, "B"), (20.2, 10.7, "B"), 0.15, "B"), ("/RTC_INT", (20.2, 10.7, "B"), (27.5, 9.6, "B"), 0.15, "B"),
+          ("/RTC_INT", (27.5, 9.6, "B"), "R802.2", 0.15, "B"),
           ("via", "/J2_36", 16.4, 48.2, *VIAF),
           ("/J2_36", "J1.36", (20.0, 48.2, "I"), 0.15, "I"),
           ("/J2_36", (20.0, 48.2, "I"), (16.4, 48.2, "I"), 0.15, "I"), ("/J2_36", (16.4, 48.2, "F"), "JP2.2", 0.15, "F"),
@@ -3321,8 +3325,11 @@ def lay_out(target, path):
     # ごく短いもの (隣り合う部品どうし) は GND のビアより先に引く。あとだと、GND の線がその隙間を通ることがある
     short_links(0.0, EXPERIMENT["short_tiny"] if not EXPERIMENT["short_first"] else EXPERIMENT["short_max"])
     # GND と電源のパッドの横にビアを打つ。電源の枝は内層 2 に幹線を引く (信号より先に場所を取る)
+    # GNSS の LDO の EN (U502.3) は debix_routes が C207 のビアへ裏面で直接つなぐ。そのビアは線をたどって 4.8 mm 先で、
+    # fanout の「もうビアへつながっている」の判定 (2 mm 以内) にかからないので、ここで外す (外さないと横にビアを打つ)
+    wired = {"U502.3"} if target == "debix" else set()
     before = len(copper.vias)
-    failed = copper.fanout(FANOUT, more=MORE_VIAS, skip=module_pads)
+    failed = copper.fanout(FANOUT, more=MORE_VIAS, skip=module_pads | wired)
     print(f"{target}: plane fanout {len(copper.vias) - before} vias, could not connect {failed}")
     for net in TREES:
         print(f"{target}: {net} tree on In2 (done, failed) {copper.power_tree(net, pcbnew.In2_Cu, 0.4)}")
