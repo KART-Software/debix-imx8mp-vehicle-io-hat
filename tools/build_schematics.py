@@ -43,6 +43,7 @@ SOD123F = "Diode_SMD:D_SOD-123F"
 JP2 = "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm"
 JP3 = "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm"
 TP = "TestPoint:TestPoint_Pad_D1.0mm"
+TP_TIGHT = "hat:TestPoint_Pad_D1.0mm_Tight"
 BATT = "hat:Battery_Seiko_MS621T-FL11E_HandSolder"
 
 JUMPER2 = "Jumper:SolderJumper_2_Bridged"
@@ -52,7 +53,7 @@ BJT = "Transistor_BJT:BC857"
 # 2 ピン部品を「1 番ピンから 2 番ピンへ向かう向き」で置くための回転角。
 ROT_FROM_TOP = {"down": 0, "right": 90, "up": 180, "left": 270}     # 1 番ピンが上 (R、C、L など)
 ROT_FROM_LEFT = {"right": 0, "up": 90, "left": 180, "down": 270}    # 1 番ピンが左 (ダイオード、ジャンパ)
-PIN1_LEFT = {"Device:D_Schottky", "Device:D_TVS", JUMPER2}
+PIN1_LEFT = {"Device:D_Schottky", "Device:D_TVS", "Device:D_Zener", JUMPER2}
 
 
 def two(s, symbol, ref, value, fp, at, a, b, d="down"):
@@ -73,8 +74,8 @@ def res(s, ref, value, at, a, b, d="down", fp=R0402):
     return two(s, "Device:R", ref, value, fp, at, a, b, d)
 
 
-def testpoint(s, ref, name, at, net):
-    s.part("Connector:TestPoint", ref, name, TP, at, {1: net})
+def testpoint(s, ref, name, at, net, fp=TP):
+    s.part("Connector:TestPoint", ref, name, fp, at, {1: net})
 
 
 def fields_left(s, *refs):
@@ -248,7 +249,9 @@ def power_3v3():
         fields_left(s, r_ilim)
         res(s, r_fault, "100k", (x + 18, 94), "+3V3", f"_FAULT{n}")
         s.wire(f"{ref}.4", (x + 30, 100))
-        testpoint(s, tp, "FAULT_5V" if n == 0 else "FAULT_3V3", (x + 30, 100), f"_FAULT{n}")
+        # TP202 (3.3V 側) は基板で周囲がきついので、コートヤードの小さいパッド
+        testpoint(s, tp, "FAULT_5V" if n == 0 else "FAULT_3V3", (x + 30, 100), f"_FAULT{n}",
+                  fp=TP_TIGHT if tp == "TP202" else TP)
         s.wire(f"{ref}.6", (x + 34, 106))
         cap(s, c_out, "4.7u", (x + 24, 106), out, "GND", fp=C0603)
         s.port(out, "output", at=(x + 34, 106), angle=0)
@@ -429,10 +432,19 @@ def gnss():
             "A5": "_CC1", "B5": "_CC2", "A6": "_DP", "B6": "_DP", "A7": "_DM", "B7": "_DM",
             "A8": None, "B8": None})
     s.part("Regulator_Linear:TPS7A20xxxDBV", "U502", "TPS7A2033PDBVR", "Package_TO_SOT_SMD:SOT-23-5",
-           (130, 158), {1: "VBUS", 2: "GND", 3: "+3V3", 5: "V_USB"})     # EN は受信機の VCC から
-    s.wire("J501.A4", (76, 164), (76, 156), "U502.1")
-    s.flag("VBUS", (92, 156))
-    cap(s, "C503", "1u", (108, 156), "VBUS", "GND")
+           (130, 158), {1: "VBUS_F", 2: "GND", 3: "+3V3", 5: "V_USB"})     # EN は受信機の VCC から
+    # VBUS: コネクタ側に TVS (ESD)、そのあと直列 10 Ω で LDO の入力のセラミックへ。電気の来ているケーブルを挿すと、
+    # ケーブルのインダクタンスとセラミックだけの入力が共振して 5V の 2 倍近くまで跳ね上がり、LDO の入力の
+    # 絶対最大定格 (6.5 V) を超えうる。10 Ω で共振を抑える (負荷は ZED の USB 回路だけで、電圧降下は小さい)
+    s.wire("J501.A4", (76, 164), (76, 156), (88, 156))
+    s.flag("VBUS", (80, 156))
+    two(s, "Device:D_Zener", "D502", "SMF5.0A", SOD123F, (84, 156), "VBUS", "GND", "down")
+    s.place_fields("D502", reference=(2.2, 1.6, "right"), value=(2.2, 3.6, "right"))
+    res(s, "R517", "10", (88, 156), "VBUS", "VBUS_F", "right")
+    s.wire("R517.2", "U502.1")
+    s.flag("VBUS_F", (100, 156))
+    s.label((104, 156), "VBUS_F")
+    cap(s, "C503", "1u", (108, 156), "VBUS_F", "GND")
     s.wire("U502.3", (120, 158), (120, 164), (116, 164))
     s.power("+3V3", (116, 164))
     s.wire("U502.5", (162, 156))

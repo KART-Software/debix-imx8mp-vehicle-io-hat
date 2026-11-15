@@ -2,7 +2,7 @@
 	(version 20260306)
 	(generator "eeschema")
 	(generator_version "10.0")
-	(uuid "a87077f6-1388-4503-8dd3-927e9ce8c908")
+	(uuid "1e832da7-4963-4b0e-9dab-a83525c15d85")
 	(paper "A4")
 	(lib_symbols
 		(symbol "Device:C"
@@ -1088,1013 +1088,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Oscillator:SiT8008xx-2x-xxE")
-		(at 241.3 88.9 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "04d99b55-8889-4c3e-88fd-2270f6e14134")
-		(property "Reference" "Y1001"
-			(at 250.20 93.90 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SiT8924BA-22-33E-40.000000"
-			(at 250.20 96.00 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm"
-			(at 241.3 88.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.sitime.com/support/resource-library/datasheets/sit8008-datasheet"
-			(at 241.3 88.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "SiTime Low Power Mems programmable oscillator, 1MHz to 110MHz, PQFN-4, 3.2x2.5mm (with output enable pin)"
-			(at 241.3 88.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "88108f6e-7cce-404b-8afe-8e707c764036")
-		)
-		(pin "2"
-			(uuid "445a95fe-9ae6-42b3-b394-2749827d6e71")
-		)
-		(pin "3"
-			(uuid "b55a9ae4-85a2-4cf8-8f5e-2e0cac67d29d")
-		)
-		(pin "4"
-			(uuid "9cd148c9-75b0-4a21-b48f-825642acedf7")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "Y1001")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "Y1001")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 170.18 116.84 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "08bb061f-bcf6-44b5-b165-ddd3b52a6ed3")
-		(property "Reference" "#PWR1010"
-			(at 170.18 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 170.18 113.28 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 170.18 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 170.18 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 170.18 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "076f0cc3-acbe-4e78-9ce9-bec3304c19e1")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "#PWR1010")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "#PWR1010")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 170.18 53.34 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "0da1b1ea-9777-4b67-b3d3-2940f9522f8e")
-		(property "Reference" "#PWR1009"
-			(at 170.18 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 170.18 49.78 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 170.18 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 170.18 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 170.18 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "1dd5d7ce-f017-4764-839d-b65dcb62868a")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "#PWR1009")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "#PWR1009")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 241.3 68.58 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "23fa706f-7fc8-47e6-bba9-08b1ca09deb9")
-		(property "Reference" "#PWR1011"
-			(at 241.30 68.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 241.30 65.02 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 241.3 68.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 241.3 68.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 241.3 68.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "04b66229-7bb5-4796-8962-69342d43fcb4")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "#PWR1011")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "#PWR1011")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 152.4 107.95 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "3130ccad-5954-47ea-b452-861658a338eb")
-		(property "Reference" "C1002"
-			(at 155.45 106.68 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100n"
-			(at 155.45 109.22 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 153.365 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 152.4 107.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 152.4 107.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c0ba5d1f-08f2-46da-af0e-d06f580a9db3")
-		)
-		(pin "2"
-			(uuid "fe066b38-e306-4756-b5ab-4210b2ab98ec")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "C1002")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "C1002")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 269.24 74.93 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "4c8b6d4e-1825-4007-94bd-d8310e67c7e7")
-		(property "Reference" "C1004"
-			(at 272.29 73.66 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10u"
-			(at 272.29 76.20 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 270.205 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 269.24 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 269.24 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3b03ca30-d461-415e-977d-3ad120859cd5")
-		)
-		(pin "2"
-			(uuid "eeffe027-7c22-4dd8-91f7-25e163888082")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "C1004")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "C1004")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 110.49 81.28 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "56a35757-0bce-4070-94e1-fff0960dc856")
-		(property "Reference" "R1014"
-			(at 110.49 78.74 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "33"
-			(at 110.49 83.82 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 110.49 79.502 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 110.49 81.28 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 110.49 81.28 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "cbf8e693-0bac-43af-a26a-d33154aa1701")
-		)
-		(pin "2"
-			(uuid "e725954f-c64c-49e7-abc4-9b4a6d431c21")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "R1014")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "R1014")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 256.54 74.93 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "5acb6dc3-fe26-4b32-bbae-f53fd115ea7c")
-		(property "Reference" "C1003"
-			(at 259.59 73.66 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100n"
-			(at 259.59 76.20 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 257.505 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 256.54 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 256.54 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f448a783-bd48-4c6f-9c84-ce46ef8efbd0")
-		)
-		(pin "2"
-			(uuid "ff68e880-b2cd-43cb-8131-5244673c82f1")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "C1003")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "C1003")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 170.18 120.65 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "5e25ce50-71a3-4a47-8b7b-ed2601c1b305")
-		(property "Reference" "R1022"
-			(at 173.23 119.38 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 173.23 121.92 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 168.402 120.65 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 170.18 120.65 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 170.18 120.65 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "28188103-08d1-44ef-a0d3-95ceb3e71eb9")
-		)
-		(pin "2"
-			(uuid "78336d4f-27d0-4e5c-84ac-9d775d772c45")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "R1022")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "R1022")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 110.49 144.78 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "68c4046a-8f14-484d-96f2-5c3558001e76")
-		(property "Reference" "R1024"
-			(at 110.49 142.24 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "33"
-			(at 110.49 147.32 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 110.49 143.002 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 110.49 144.78 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 110.49 144.78 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f5511041-234b-4a9b-aa5d-f8f46f5534c0")
-		)
-		(pin "2"
-			(uuid "41f41641-ae55-44d0-a603-b57c1232db26")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "R1024")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "R1024")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 170.18 57.15 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "72d3c9e3-80d0-4c62-8bfb-8666c6399923")
-		(property "Reference" "R1012"
-			(at 173.23 55.88 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 173.23 58.42 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 168.402 57.15 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 170.18 57.15 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 170.18 57.15 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a25bdfc9-57cd-45fa-bdd4-f71843d2bd96")
-		)
-		(pin "2"
-			(uuid "da1a1b3f-d8c3-4800-b083-b4b50280fe31")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "R1012")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "R1012")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 139.7 93.98 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "762db77a-8305-4ef0-86eb-6984146fb805")
-		(property "Reference" "#PWR1004"
-			(at 139.70 93.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 139.70 93.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 139.7 93.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 139.7 93.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 139.7 93.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "35bb1e02-3b10-426a-9a12-7e5371ef5c02")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "#PWR1004")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "#PWR1004")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 109.22 57.15 0)
 		(unit 1)
@@ -2104,7 +1097,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8568f959-9691-4fd4-9645-569e004dd4af")
+		(uuid "08d6886c-cdb5-4827-a921-d33a59b393c3")
 		(property "Reference" "R1011"
 			(at 112.27 55.88 0)
 			(show_name no)
@@ -2161,263 +1154,19 @@
 			)
 		)
 		(pin "1"
-			(uuid "3086919b-71c0-4fca-9289-ab49f6f6ce04")
+			(uuid "fa703803-3810-4319-9b2e-edf3b56fe99f")
 		)
 		(pin "2"
-			(uuid "600c258d-d6e0-4713-87f7-39bf4ca1a1a5")
+			(uuid "7331c866-d8ff-4c6a-8ebe-6ba565fa7a52")
 		)
 		(instances
 			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
 					(reference "R1011")
 					(unit 1)
 				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
 					(reference "R1011")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 152.4 48.26 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "931937da-0d8e-4b7e-9076-781df799157e")
-		(property "Reference" "#PWR1007"
-			(at 152.40 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 152.40 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 152.4 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 152.4 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 152.4 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "dabcefe6-d164-4394-9fbd-34e8e6d97f8b")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "#PWR1007")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "#PWR1007")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 139.7 38.1 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a9e26df9-425d-4f4d-bb07-bbdebf7b298b")
-		(property "Reference" "#PWR1003"
-			(at 139.70 38.10 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 139.70 34.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 139.7 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 139.7 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 139.7 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c9598021-6c44-4a04-99e9-51b6134eb988")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "#PWR1003")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "#PWR1003")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 139.7 101.6 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b0539311-e5f4-497e-9f71-74cc8964ac55")
-		(property "Reference" "#PWR1005"
-			(at 139.70 101.60 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 139.70 98.04 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 139.7 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 139.7 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 139.7 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d5abb906-f7d4-400c-9a13-e5d41fb185bc")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "#PWR1005")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "#PWR1005")
 					(unit 1)
 				)
 			)
@@ -2433,7 +1182,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bd106fa6-9360-401d-9daf-de04cfac8285")
+		(uuid "171b90d4-0145-4e06-ba83-70d2ba56ba87")
 		(property "Reference" "#PWR1012"
 			(at 241.30 96.52 0)
 			(hide yes)
@@ -2490,140 +1239,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "8630b34e-f540-4862-9d88-946ad6a1c00e")
+			(uuid "2b6b4581-c376-424b-88a1-fa650469c107")
 		)
 		(instances
 			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
 					(reference "#PWR1012")
 					(unit 1)
 				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
 					(reference "#PWR1012")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "hat:MCP2518FD_QBB")
-		(at 139.7 134.62 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "bf5e7dd8-6506-4faa-96ca-00c0f24b0d4a")
-		(property "Reference" "U1002"
-			(at 156.20 156.82 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "MCP2518FDT-E/QBB"
-			(at 156.20 158.92 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm"
-			(at 139.7 134.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/External-CAN-FD-Controller-with-SPI-Interface-DS20006027B.pdf"
-			(at 139.7 134.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "External CAN FD controller with SPI interface, VDFN-14"
-			(at 139.7 134.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "cce54d89-73dc-408a-bcb3-1c083d00ef8f")
-		)
-		(pin "10"
-			(uuid "64d0b80b-8561-4bcb-ad34-8b236f034798")
-		)
-		(pin "11"
-			(uuid "024284b1-55c1-4383-9985-059e98f29509")
-		)
-		(pin "12"
-			(uuid "311e0c5a-7c6c-41f7-a6a7-48d96092346e")
-		)
-		(pin "13"
-			(uuid "c9208626-1f7a-4c2a-bf5e-e7553472f0be")
-		)
-		(pin "14"
-			(uuid "4981ae09-4772-4f78-8141-8696506f7065")
-		)
-		(pin "15"
-			(uuid "1078f4fd-d2bb-43d5-a2bc-027dd8112d38")
-		)
-		(pin "2"
-			(uuid "779aa536-2497-432f-bb7e-2c778934b1ed")
-		)
-		(pin "3"
-			(uuid "f6f3d267-9fcf-4d08-a1cd-f4210ac29d09")
-		)
-		(pin "4"
-			(uuid "c08a2539-4f42-4ac7-8ed8-0c7d2f6f6fe2")
-		)
-		(pin "5"
-			(uuid "6295fb11-78f7-4bd9-b8f8-b57ab5697008")
-		)
-		(pin "6"
-			(uuid "37859ed8-70aa-4a6f-bddc-dedb35573c35")
-		)
-		(pin "7"
-			(uuid "67744618-3535-459d-80a3-86e246231b04")
-		)
-		(pin "8"
-			(uuid "95fded2e-c15d-4b45-9eda-97806108848d")
-		)
-		(pin "9"
-			(uuid "cad7ac51-04ee-4e21-9388-f6311bfa79a1")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "U1002")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "U1002")
 					(unit 1)
 				)
 			)
@@ -2631,7 +1256,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 110.49 137.16 270)
+		(at 170.18 57.15 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2639,216 +1264,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bfe34df2-bf5f-4a9d-9f0b-c6a33dfb1b55")
-		(property "Reference" "R1023"
-			(at 110.49 134.62 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "33"
-			(at 110.49 139.70 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 110.49 135.382 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 110.49 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 110.49 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "755f1746-f833-4e2c-ae02-cedffdd2df9b")
-		)
-		(pin "2"
-			(uuid "9bb5fd0f-fb5c-4f18-bc2a-bbb10539687e")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "R1023")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "R1023")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "hat:MCP2518FD_QBB")
-		(at 139.7 71.12 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c4b25f36-b047-4824-8dde-11e42ab429dd")
-		(property "Reference" "U1001"
-			(at 156.20 93.32 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "MCP2518FDT-E/QBB"
-			(at 156.20 95.42 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm"
-			(at 139.7 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/External-CAN-FD-Controller-with-SPI-Interface-DS20006027B.pdf"
-			(at 139.7 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "External CAN FD controller with SPI interface, VDFN-14"
-			(at 139.7 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e1e52293-d115-49c7-be7b-771bc2891127")
-		)
-		(pin "10"
-			(uuid "8409021b-565f-4601-9628-b9225c46203a")
-		)
-		(pin "11"
-			(uuid "76332f53-2b84-460b-bed4-3d557ad238b2")
-		)
-		(pin "12"
-			(uuid "270b3894-64eb-463e-b590-6e599a553fae")
-		)
-		(pin "13"
-			(uuid "a10eff7b-8887-4b02-a068-6d5cf1bc9782")
-		)
-		(pin "14"
-			(uuid "2d2e1ae2-4624-4cf0-b08e-ba936cb3d2f1")
-		)
-		(pin "15"
-			(uuid "f0813403-9d33-4171-be3b-d08fc7528f15")
-		)
-		(pin "2"
-			(uuid "1d2f2982-79b4-49b0-9963-fd2b574f880e")
-		)
-		(pin "3"
-			(uuid "81945e5f-a3d0-4665-ab80-08da3fc8bb0e")
-		)
-		(pin "4"
-			(uuid "49e7965e-37a0-4d56-b034-5da5e96e6be1")
-		)
-		(pin "5"
-			(uuid "75658a8f-d166-4a77-bf21-990460967607")
-		)
-		(pin "6"
-			(uuid "1055a5e7-5dec-4b42-8e67-2e8f0ea3b346")
-		)
-		(pin "7"
-			(uuid "edf14239-6962-4e22-a878-745b177e6e82")
-		)
-		(pin "8"
-			(uuid "e0231ff4-ef3d-435d-b6fa-212ab908bdad")
-		)
-		(pin "9"
-			(uuid "d05d900e-4c3d-4efa-8a2b-e4514bbda96a")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "U1001")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "U1001")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 109.22 120.65 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d311762c-561f-4267-a036-a092156c84fe")
-		(property "Reference" "R1021"
-			(at 112.27 119.38 0)
+		(uuid "179a40cf-5bbc-450b-9a36-18f338283ad8")
+		(property "Reference" "R1012"
+			(at 173.23 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2859,7 +1277,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 112.27 121.92 0)
+			(at 173.23 58.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2870,7 +1288,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 107.442 120.65 90)
+			(at 168.402 57.15 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2881,7 +1299,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 109.22 120.65 0)
+			(at 170.18 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2892,7 +1310,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 109.22 120.65 0)
+			(at 170.18 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2903,19 +1321,267 @@
 			)
 		)
 		(pin "1"
-			(uuid "7c0b82b2-ea2e-4949-bac6-a747f6b36711")
+			(uuid "60eab00b-8ce5-42f5-8bd3-2e0a785a98a2")
 		)
 		(pin "2"
-			(uuid "97d0f850-54eb-45c1-be99-ac60f428db72")
+			(uuid "47329067-7e73-4e7f-8ba7-842178e1c4d9")
 		)
 		(instances
 			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "R1021")
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "R1012")
 					(unit 1)
 				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "R1021")
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "R1012")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 241.3 68.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "237b2ff6-f33c-488b-a7be-2306571bf919")
+		(property "Reference" "#PWR1011"
+			(at 241.30 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 241.30 65.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 241.3 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 241.3 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 241.3 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "01223657-1646-4b18-91e5-45561bff703c")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "#PWR1011")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "#PWR1011")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 152.4 48.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "254b2795-a139-40fa-adf9-94f53a40739a")
+		(property "Reference" "#PWR1007"
+			(at 152.40 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 152.40 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 152.4 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 152.4 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1546abe5-9646-4a6f-975d-19b6c10209f5")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "#PWR1007")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "#PWR1007")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 152.4 107.95 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2ab9bc95-c4f6-49eb-8680-da3a8880d827")
+		(property "Reference" "C1002"
+			(at 155.45 106.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 155.45 109.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 153.365 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 152.4 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bb6d8fd2-b4bd-429a-92a8-c4697500bdb0")
+		)
+		(pin "2"
+			(uuid "87859c13-f8e5-4ddb-ba0c-dadcf264c293")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "C1002")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "C1002")
 					(unit 1)
 				)
 			)
@@ -2931,7 +1597,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d559b65a-8e5f-419e-a912-ef9d06e8b250")
+		(uuid "2b119e0a-d3c2-497d-a25a-14377c5548eb")
 		(property "Reference" "C1001"
 			(at 155.45 43.18 0)
 			(show_name no)
@@ -2988,19 +1654,349 @@
 			)
 		)
 		(pin "1"
-			(uuid "8858ffd3-3b51-4dda-816f-c334ef059d9d")
+			(uuid "f391b06e-d1f6-4e17-bac4-723d7fa0845d")
 		)
 		(pin "2"
-			(uuid "2a9e59d4-f117-4576-a19b-c336f26196ca")
+			(uuid "48f855d3-6903-4ee4-8b14-a99a9d282c33")
 		)
 		(instances
 			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
 					(reference "C1001")
 					(unit 1)
 				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
 					(reference "C1001")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 109.22 120.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2c137ef8-282a-4185-8f0f-2fb606ae3ed9")
+		(property "Reference" "R1021"
+			(at 112.27 119.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 112.27 121.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 107.442 120.65 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 109.22 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 109.22 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c183be9d-afef-48fc-9136-7700885ad6d1")
+		)
+		(pin "2"
+			(uuid "f45e140e-30a8-4701-a3bc-efcf5498e699")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "R1021")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "R1021")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 110.49 137.16 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3589c774-126e-4cc3-955a-d96f6dc3f0e1")
+		(property "Reference" "R1023"
+			(at 110.49 134.62 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 110.49 139.70 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 110.49 135.382 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 110.49 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e2f89bd0-b3a2-47c7-a542-cd68f4cb3b77")
+		)
+		(pin "2"
+			(uuid "796708fd-9cd1-4649-aad6-43da3bf3a4ff")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "R1023")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "R1023")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 139.7 101.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3692f2a3-1a3c-4d67-9664-7493887c9de1")
+		(property "Reference" "#PWR1005"
+			(at 139.70 101.60 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 139.70 98.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 139.7 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 139.7 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c67dbb49-1ed8-45f5-b645-0adfb587dde5")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "#PWR1005")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "#PWR1005")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 109.22 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "373cfda5-e945-4b45-b3d5-479d7d8bcc62")
+		(property "Reference" "#PWR1001"
+			(at 109.22 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 109.22 49.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 109.22 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 109.22 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 109.22 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fa10f21d-dedd-4f66-af61-d2c3986a3dd3")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "#PWR1001")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "#PWR1001")
 					(unit 1)
 				)
 			)
@@ -3016,7 +2012,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d9ef2b85-470a-4951-8862-0b6944b237aa")
+		(uuid "3a4b0052-09b1-40e5-8f5c-b696421d7ceb")
 		(property "Reference" "#PWR1008"
 			(at 152.40 111.76 0)
 			(hide yes)
@@ -3073,15 +2069,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "0a41c6b6-ca55-4c6b-b4a9-cbaf1d56242a")
+			(uuid "225dcdc9-2505-4c5b-9357-59d70bdb1f8c")
 		)
 		(instances
 			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
 					(reference "#PWR1008")
 					(unit 1)
 				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
 					(reference "#PWR1008")
 					(unit 1)
 				)
@@ -3098,7 +2094,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "dcb669a6-4416-474e-9479-0d5313b19eb5")
+		(uuid "4322bf3a-b96e-46e4-a24f-8be2ba6af2d1")
 		(property "Reference" "#PWR1013"
 			(at 256.54 78.74 0)
 			(hide yes)
@@ -3155,343 +2151,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "606c0452-54c4-4c6e-bb28-80fc03261e62")
+			(uuid "5d077830-dbea-4888-b5e4-c4857f889ebb")
 		)
 		(instances
 			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
 					(reference "#PWR1013")
 					(unit 1)
 				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
 					(reference "#PWR1013")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 109.22 116.84 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e3772fab-9edc-4d90-97a8-3e9f8393f027")
-		(property "Reference" "#PWR1002"
-			(at 109.22 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 109.22 113.28 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 109.22 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 109.22 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 109.22 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "aca6d5b1-a779-4459-90f1-f7e563f33785")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "#PWR1002")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "#PWR1002")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 269.24 78.74 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e40232ca-a837-4fe1-b5a9-2d70afaa5de0")
-		(property "Reference" "#PWR1014"
-			(at 269.24 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 269.24 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 269.24 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 269.24 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 269.24 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d4de287e-a134-4547-8fc3-077a726788fa")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "#PWR1014")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "#PWR1014")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 110.49 73.66 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f8e42c96-33c7-4c4f-b3b8-e5b063a291a8")
-		(property "Reference" "R1013"
-			(at 110.49 71.12 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "33"
-			(at 110.49 76.20 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 110.49 71.882 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 110.49 73.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 110.49 73.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9b9ef4f6-2173-4364-a216-7179c6a73cb6")
-		)
-		(pin "2"
-			(uuid "af6bfc33-3659-4b29-9395-37a2d1cf13ee")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "R1013")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "R1013")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 109.22 53.34 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f95cf170-e743-4a42-a014-597c815bebd7")
-		(property "Reference" "#PWR1001"
-			(at 109.22 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 109.22 49.78 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 109.22 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 109.22 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 109.22 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f6e6415a-be88-4a93-9f06-fa8b245cba4e")
-		)
-		(instances
-			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
-					(reference "#PWR1001")
-					(unit 1)
-				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
-					(reference "#PWR1001")
 					(unit 1)
 				)
 			)
@@ -3507,7 +2176,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "fc78fecd-9385-4f6b-b305-d6b0637743f8")
+		(uuid "558af2c1-ce3c-481a-96d3-18e378d1b41b")
 		(property "Reference" "#PWR1006"
 			(at 139.70 157.48 0)
 			(hide yes)
@@ -3564,16 +2233,1347 @@
 			)
 		)
 		(pin "1"
-			(uuid "290e6a92-200c-4b78-b1c9-8d738a572164")
+			(uuid "d23a6e2f-d17e-4e76-b661-cf450c329c70")
 		)
 		(instances
 			(project "rpi5-hat"
-				(path "/135fb357-bd75-476b-97ea-aa00dd0dd4ff/62755978-8cbb-42af-a6cd-c3241d69b7ee"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
 					(reference "#PWR1006")
 					(unit 1)
 				)
-				(path "/a2310051-9ba1-40ce-bf68-d9904ced601f/a76eec23-f498-4f0c-b012-3ed1bc5452a2"
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
 					(reference "#PWR1006")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 170.18 116.84 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "61cc3802-199e-462f-9e06-2cda84e759f4")
+		(property "Reference" "#PWR1010"
+			(at 170.18 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 170.18 113.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 170.18 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 170.18 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 170.18 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8c152c9d-330b-4cf2-86a9-f1473f89e3c1")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "#PWR1010")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "#PWR1010")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 170.18 120.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "67a8318c-81ff-4359-a2e2-aed208cc0c51")
+		(property "Reference" "R1022"
+			(at 173.23 119.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 173.23 121.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 168.402 120.65 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 170.18 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 170.18 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9ee394ce-2aee-43d4-80fd-a32eb31b76d5")
+		)
+		(pin "2"
+			(uuid "e564d733-b389-4ea6-aa4b-9a5b0e4896dc")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "R1022")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "R1022")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 269.24 74.93 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7d87868e-32d2-4a3c-b76a-a9fd168eca0c")
+		(property "Reference" "C1004"
+			(at 272.29 73.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10u"
+			(at 272.29 76.20 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 270.205 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 269.24 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 269.24 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0e78ac23-3abf-4807-a541-b7546f4b148d")
+		)
+		(pin "2"
+			(uuid "f782810d-2f7b-4bfa-b61f-a4f85aba64a3")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "C1004")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "C1004")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Oscillator:SiT8008xx-2x-xxE")
+		(at 241.3 88.9 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7f9eaab0-65d6-40e2-914c-522795277adf")
+		(property "Reference" "Y1001"
+			(at 250.20 93.90 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SiT8924BA-22-33E-40.000000"
+			(at 250.20 96.00 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm"
+			(at 241.3 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.sitime.com/support/resource-library/datasheets/sit8008-datasheet"
+			(at 241.3 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "SiTime Low Power Mems programmable oscillator, 1MHz to 110MHz, PQFN-4, 3.2x2.5mm (with output enable pin)"
+			(at 241.3 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5e363981-4306-42b3-88e8-604078c7744a")
+		)
+		(pin "2"
+			(uuid "4d72503a-658a-4174-9abb-bc098c8f39e6")
+		)
+		(pin "3"
+			(uuid "a73c6a94-79f9-4749-8ac0-815eb1b5c4b7")
+		)
+		(pin "4"
+			(uuid "219baf98-2a76-4164-aa27-8fe16393a0e1")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "Y1001")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "Y1001")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "hat:MCP2518FD_QBB")
+		(at 139.7 134.62 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8273d1a1-998c-4df5-8227-58dad16d8ba8")
+		(property "Reference" "U1002"
+			(at 156.20 156.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MCP2518FDT-E/QBB"
+			(at 156.20 158.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm"
+			(at 139.7 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/External-CAN-FD-Controller-with-SPI-Interface-DS20006027B.pdf"
+			(at 139.7 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "External CAN FD controller with SPI interface, VDFN-14"
+			(at 139.7 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b108c222-945f-4f3e-9d17-977f8270fb49")
+		)
+		(pin "10"
+			(uuid "42f40697-7501-4b49-8294-1f3c1c1cbd60")
+		)
+		(pin "11"
+			(uuid "a551ea2d-ac6f-41a2-ba55-0d5735619d2b")
+		)
+		(pin "12"
+			(uuid "c993ee57-5a44-4986-b766-f2a93dda0c0b")
+		)
+		(pin "13"
+			(uuid "d1c2a95d-54c0-4f10-b6a3-43ee9731c21c")
+		)
+		(pin "14"
+			(uuid "72d536c9-eb44-4877-958a-3fb06af3ac91")
+		)
+		(pin "15"
+			(uuid "e0ec51ba-e3d4-4afa-bb5d-f4f78eec442a")
+		)
+		(pin "2"
+			(uuid "f7b2d128-49fa-4e94-9753-1b00f7111e99")
+		)
+		(pin "3"
+			(uuid "cc39a972-9e96-452a-8af4-378cad56baec")
+		)
+		(pin "4"
+			(uuid "4020ab16-0cee-4408-9808-0307abcda03e")
+		)
+		(pin "5"
+			(uuid "306ecbae-877c-44a6-9841-b41e98e213d3")
+		)
+		(pin "6"
+			(uuid "79c24ff4-f58b-4ffd-b8f2-b52a604d97b1")
+		)
+		(pin "7"
+			(uuid "4daaa526-df7a-45d5-9f18-a165c11ade1d")
+		)
+		(pin "8"
+			(uuid "37103130-55c7-43fc-a1de-9ca09c99a0d1")
+		)
+		(pin "9"
+			(uuid "913b8222-c768-463e-bf97-d8a69e97aac2")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "U1002")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "U1002")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 139.7 38.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9e8d02b5-1b97-4e66-bc1e-3adea19f2417")
+		(property "Reference" "#PWR1003"
+			(at 139.70 38.10 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 139.70 34.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 139.7 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 139.7 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "028c46bf-8b02-4a4f-acaa-6c3fd34ba159")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "#PWR1003")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "#PWR1003")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 170.18 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9e9df38d-95ec-4689-8356-825649c3d64d")
+		(property "Reference" "#PWR1009"
+			(at 170.18 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 170.18 49.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 170.18 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 170.18 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 170.18 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "af6be3d4-e94a-4447-9a36-444df9b2bdb2")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "#PWR1009")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "#PWR1009")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 110.49 81.28 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a6efd9fa-aa77-49ef-be66-0ac3de28d8bb")
+		(property "Reference" "R1014"
+			(at 110.49 78.74 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 110.49 83.82 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 110.49 79.502 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 110.49 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5a32afd0-fb18-4b2e-8b05-edb1154e6dd2")
+		)
+		(pin "2"
+			(uuid "323c057b-2e04-477f-8b3d-d8f681db8766")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "R1014")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "R1014")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 110.49 144.78 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b5f98500-6e86-4263-85f0-e3fbdb18507b")
+		(property "Reference" "R1024"
+			(at 110.49 142.24 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 110.49 147.32 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 110.49 143.002 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 110.49 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "217aeb19-d445-4ed7-8bb4-189dfbfd7065")
+		)
+		(pin "2"
+			(uuid "af73b034-ba98-431a-a564-bf0086e6166b")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "R1024")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "R1024")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 256.54 74.93 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cb80efc2-3efa-42d5-a5ce-8ac00af23610")
+		(property "Reference" "C1003"
+			(at 259.59 73.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 259.59 76.20 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 257.505 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 256.54 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 256.54 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5060416f-a60f-447e-adb0-8f2a2740e92d")
+		)
+		(pin "2"
+			(uuid "6cf2ada5-d403-4503-aa25-53bc9514e5f2")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "C1003")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "C1003")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 269.24 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d4b85535-e276-4d8c-9ecb-0591680ea268")
+		(property "Reference" "#PWR1014"
+			(at 269.24 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 269.24 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 269.24 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 269.24 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 269.24 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5435ba75-88c9-4572-85e4-f01270d2cac4")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "#PWR1014")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "#PWR1014")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "hat:MCP2518FD_QBB")
+		(at 139.7 71.12 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d8a62eb5-8add-4b71-b475-541b57ddd66e")
+		(property "Reference" "U1001"
+			(at 156.20 93.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MCP2518FDT-E/QBB"
+			(at 156.20 95.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm"
+			(at 139.7 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/External-CAN-FD-Controller-with-SPI-Interface-DS20006027B.pdf"
+			(at 139.7 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "External CAN FD controller with SPI interface, VDFN-14"
+			(at 139.7 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c95f38d0-c58c-4832-bdc7-39011cce6f32")
+		)
+		(pin "10"
+			(uuid "e45532cb-c4d2-46ad-a884-d5d928050f2b")
+		)
+		(pin "11"
+			(uuid "f8ac3cbb-e2f5-49ca-8ca7-0e533152d7f8")
+		)
+		(pin "12"
+			(uuid "824212dd-9a8e-45cf-815b-e63c426035a8")
+		)
+		(pin "13"
+			(uuid "691b9b08-3a22-4841-900e-d062a18d9b81")
+		)
+		(pin "14"
+			(uuid "a1666eb5-97f3-49e6-ab42-894af8d72f21")
+		)
+		(pin "15"
+			(uuid "f9923ef8-740f-4199-9452-28c4e6b723ae")
+		)
+		(pin "2"
+			(uuid "d3dd2d08-ef0c-44d6-a710-12d8ffe5763d")
+		)
+		(pin "3"
+			(uuid "a87d3cb4-d9bb-4129-a50f-97297981cc19")
+		)
+		(pin "4"
+			(uuid "7388fee0-b542-41e7-b23e-abf66b86817c")
+		)
+		(pin "5"
+			(uuid "8fb59cce-6bb5-4621-9199-dd71949ce079")
+		)
+		(pin "6"
+			(uuid "4fd24387-0f6c-44b1-be81-e30bb7a548c9")
+		)
+		(pin "7"
+			(uuid "ba20caba-4aad-497c-a516-bcb34920f789")
+		)
+		(pin "8"
+			(uuid "9ef05665-9f8b-4b99-9a6b-9d0cb28e7f97")
+		)
+		(pin "9"
+			(uuid "7de8c8a8-88f2-465c-964d-f14aa9628a49")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "U1001")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "U1001")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 109.22 116.84 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d9a53fc9-70d1-45f7-874e-ceee28d8c651")
+		(property "Reference" "#PWR1002"
+			(at 109.22 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 109.22 113.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 109.22 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 109.22 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 109.22 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0ce03d15-2491-4f14-9817-53d93d3b5993")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "#PWR1002")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "#PWR1002")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 139.7 93.98 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f050da30-d613-43f7-a172-fcfa667fe5de")
+		(property "Reference" "#PWR1004"
+			(at 139.70 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 139.70 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 139.7 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 139.7 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "85e2a77d-5b30-4be8-a84c-a090f6a45d4f")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "#PWR1004")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "#PWR1004")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 110.49 73.66 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f687cefd-e09b-4a6b-9937-d8c5b38cd748")
+		(property "Reference" "R1013"
+			(at 110.49 71.12 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 110.49 76.20 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 110.49 71.882 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 110.49 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9133ab9d-8db9-4029-912e-46e7300e23a3")
+		)
+		(pin "2"
+			(uuid "40bde04e-34e1-4e5c-bcdc-e19113ab88a6")
+		)
+		(instances
+			(project "rpi5-hat"
+				(path "/e601dcf9-d6c8-43c5-bd8c-36e0b47e05e1/75c7af6d-f837-427c-b97a-3cdc0f6c0f0f"
+					(reference "R1013")
+					(unit 1)
+				)
+				(path "/4e4068d2-2ee5-4f82-865f-4bbf413ba23a/03c3a6db-d874-4e14-aee8-e3bff99267f7"
+					(reference "R1013")
 					(unit 1)
 				)
 			)
@@ -3587,7 +3587,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dfa612bb-f12d-4bfe-a0da-7f042438bbd3")
+		(uuid "02114064-9271-4574-ba90-076766184e00")
 	)
 	(wire
 		(pts
@@ -3597,7 +3597,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f171247f-e270-46cd-a649-e02a9492c65b")
+		(uuid "4972a8a8-9b89-4f62-8346-c11a06b6891f")
 	)
 	(wire
 		(pts
@@ -3607,7 +3607,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8697c8ec-f776-4be5-bf8f-61b5dd508733")
+		(uuid "166fdf13-47d9-4188-a9c3-c8c1e4cf03d0")
 	)
 	(wire
 		(pts
@@ -3617,7 +3617,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e8556997-43c3-425d-afbd-9a178346db5c")
+		(uuid "d926f8a5-f083-4f18-97bc-1c5df96926d2")
 	)
 	(wire
 		(pts
@@ -3627,7 +3627,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "edf7f5d3-6178-4307-97a8-0e549437a45c")
+		(uuid "00077485-9ecf-4a0b-bcd6-097b88cbf793")
 	)
 	(wire
 		(pts
@@ -3637,7 +3637,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00e3c0f0-c5e4-4eac-ace4-28dbc6b41472")
+		(uuid "ccc2a5ee-b637-43ef-ad46-9f9225f2cc5a")
 	)
 	(wire
 		(pts
@@ -3647,7 +3647,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fb0452a8-359d-4601-b609-2b48fc135c83")
+		(uuid "a0cc28b7-e17c-49f5-ba13-5da3ab5d557f")
 	)
 	(wire
 		(pts
@@ -3657,7 +3657,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f2c50bd9-30c9-4c79-b170-fbfeec263a3b")
+		(uuid "e7d02035-1def-4f63-8fa7-12a2442f5e46")
 	)
 	(wire
 		(pts
@@ -3667,7 +3667,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f1dab8fd-f313-470d-91b9-c642fe712bf7")
+		(uuid "c2e89245-0bf2-46a3-a1f5-48ee89bcf064")
 	)
 	(wire
 		(pts
@@ -3677,7 +3677,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3885a305-8521-4d07-b8df-b2e451b59eaf")
+		(uuid "85523d42-571a-4585-92ab-575f185d500c")
 	)
 	(wire
 		(pts
@@ -3687,7 +3687,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6f5f7e50-53ec-433d-9f93-f0361c30075c")
+		(uuid "6e7aae3c-38b4-45a0-b18d-d18d24f81987")
 	)
 	(wire
 		(pts
@@ -3697,7 +3697,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "272be094-9785-441a-96d7-cea001c23522")
+		(uuid "1d0a3660-534e-452c-baed-978f6ba1ce58")
 	)
 	(wire
 		(pts
@@ -3707,7 +3707,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bd5dc7e8-d087-4669-8cfd-7182f73f6bad")
+		(uuid "31b75c3b-e72c-45de-b530-1b4ea913fdcf")
 	)
 	(wire
 		(pts
@@ -3717,7 +3717,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "175730b8-e381-4c1c-aea8-85cf10f401cc")
+		(uuid "b5b9101d-a8aa-4a28-b9de-c0b8a683e66a")
 	)
 	(wire
 		(pts
@@ -3727,7 +3727,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c2e9b47e-71e7-4459-a04d-2a63abc98761")
+		(uuid "52e7d816-a70b-40be-8990-e88609b6e808")
 	)
 	(wire
 		(pts
@@ -3737,7 +3737,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b909a805-6e2e-4830-b539-c51522658cab")
+		(uuid "ac75ad2c-9d3c-4bd5-a1ad-8ee4ff033cdd")
 	)
 	(wire
 		(pts
@@ -3747,7 +3747,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2d23d60e-77ad-4743-a120-9d1ba2004583")
+		(uuid "d2a33e90-7ac2-488b-b8c7-a0aa69b35251")
 	)
 	(wire
 		(pts
@@ -3757,7 +3757,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "344abf01-ad35-42ca-90fb-e51f43806abb")
+		(uuid "2853f79e-0ac3-49c1-a62f-f05368dad256")
 	)
 	(wire
 		(pts
@@ -3767,7 +3767,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8d1e3f58-598d-47ca-8333-46ec8e5f3c8a")
+		(uuid "146320ab-3ab6-4c60-b143-b5fd83d085be")
 	)
 	(wire
 		(pts
@@ -3777,7 +3777,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2db1ff57-40fb-4a68-b44f-38061a2c52ea")
+		(uuid "c687a419-9fda-45d8-a8dd-3671f6358a7c")
 	)
 	(wire
 		(pts
@@ -3787,7 +3787,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9c38eaad-3cd8-48d6-a2ce-4f905eeb5fbf")
+		(uuid "8ead6f6c-cfd0-4c55-8a78-3eac52d4237e")
 	)
 	(wire
 		(pts
@@ -3797,7 +3797,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "85cd06e9-843c-49b7-8e53-386bc00be771")
+		(uuid "94fef6d6-6906-46c3-ac03-b6d76bb3d487")
 	)
 	(wire
 		(pts
@@ -3807,7 +3807,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "67203b8a-9e04-4bbc-a331-15199a48849f")
+		(uuid "18f4460e-7f74-4097-9b12-ef5130d2c03b")
 	)
 	(wire
 		(pts
@@ -3817,7 +3817,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "98213728-d5e2-4f02-b60d-07e49d5cd7a5")
+		(uuid "d98fabc4-7c3a-4fe2-8b7a-7e9bfa8a82d3")
 	)
 	(wire
 		(pts
@@ -3827,7 +3827,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2ec5b36a-71a7-4c2f-93b4-03d0c42c8c52")
+		(uuid "8bad3922-bd48-4fce-a77c-e73630f5c538")
 	)
 	(wire
 		(pts
@@ -3837,7 +3837,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8c5cbbb7-fee2-47e4-a7c3-f483fc4348cd")
+		(uuid "b948bec7-45a0-49b4-9d9d-57694ae1ed44")
 	)
 	(wire
 		(pts
@@ -3847,7 +3847,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "68fd8c0a-9320-4378-9013-185bda2e2cdb")
+		(uuid "4a5fa301-dd31-4c7f-98af-adad3e0c88b7")
 	)
 	(wire
 		(pts
@@ -3857,7 +3857,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c88fcd54-1b5b-4ae8-a23e-379ec071215d")
+		(uuid "cf49d297-9f61-47b1-b836-9b36e1c1dc3e")
 	)
 	(wire
 		(pts
@@ -3867,7 +3867,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f1a25bf5-4996-48d5-8b75-11175760b0de")
+		(uuid "5971aab5-5785-42e0-925a-a35d06603d92")
 	)
 	(wire
 		(pts
@@ -3877,7 +3877,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "50c7e2c0-c692-4eca-a735-854d020787ac")
+		(uuid "8407a514-c5c6-41a6-b31d-28b97afb537b")
 	)
 	(wire
 		(pts
@@ -3887,7 +3887,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3354a1de-713b-4464-b3c6-0509618b32e1")
+		(uuid "ab303a8d-544c-4781-841a-a6e3af77f13f")
 	)
 	(wire
 		(pts
@@ -3897,7 +3897,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ff724369-e3da-45cf-9872-2096c4639652")
+		(uuid "bbdad733-e2db-4d3f-ba94-bdd55fa6a616")
 	)
 	(wire
 		(pts
@@ -3907,7 +3907,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cf423713-4ede-4d33-bf4a-e1230208e45c")
+		(uuid "5f4abde0-a1e5-4aa4-9dd6-ab8c73d83981")
 	)
 	(wire
 		(pts
@@ -3917,7 +3917,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "53a24e9c-d58a-4ed2-bcf4-7a1ef8452547")
+		(uuid "58585206-98c6-4fed-8a2c-1ee1567be7d4")
 	)
 	(wire
 		(pts
@@ -3927,7 +3927,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "43f6fb5d-d330-4129-9247-e10fe0bc2a82")
+		(uuid "9c2b9ecb-a5ad-4ded-9cb0-9fc6400efdae")
 	)
 	(wire
 		(pts
@@ -3937,105 +3937,105 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e8bedf3f-2f4d-4491-8e12-3a6849660e68")
+		(uuid "21ef769d-e6e1-4c41-bcbb-5795a42602b7")
 	)
 	(junction
 		(at 109.22 60.96)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "9009589b-6660-45d0-9c91-daaebb3a4f3a")
+		(uuid "7edbf3f3-ebc9-4c8a-a016-8708137d5de7")
 	)
 	(junction
 		(at 109.22 124.46)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c1c95db7-661e-4c90-bf7d-1016126ec6e0")
+		(uuid "7c568148-522e-46e4-979d-44d79a8e656c")
 	)
 	(junction
 		(at 139.7 40.64)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "a9acbc37-fef8-4a4f-985b-ca053039c89b")
+		(uuid "1f2cec6c-01d6-4035-8a32-28ec8d1a1bfb")
 	)
 	(junction
 		(at 139.7 93.98)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "0bbde455-d9f0-4f33-9ddf-20ee2f77abaa")
+		(uuid "17204a6c-82e2-4f3d-8bd6-12038c33b561")
 	)
 	(junction
 		(at 139.7 104.14)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "51210cc3-f3a5-43a7-8dd0-2b37b0180c90")
+		(uuid "15a8f863-4ce6-4135-95be-d6eb0c91c834")
 	)
 	(junction
 		(at 139.7 157.48)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "551540a9-752e-406e-8443-b06230a9c804")
+		(uuid "4d8a23dc-c659-4634-a28a-35f72fcdae25")
 	)
 	(junction
 		(at 170.18 60.96)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "fc104a21-d39a-4de0-957b-fe3b680c79ca")
+		(uuid "55b5d7d2-a732-4d44-908d-3b93956c9a2c")
 	)
 	(junction
 		(at 170.18 124.46)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "d476845d-94aa-4319-9f5a-f6629e790cb3")
+		(uuid "e2cfb341-1069-4d1f-a04b-d541dfad42b6")
 	)
 	(junction
 		(at 241.3 71.12)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "8652fa02-1c5a-45c6-ba09-a6074625ea85")
+		(uuid "85369ad4-fcca-44fd-9787-394697b7831d")
 	)
 	(junction
 		(at 241.3 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "e9086fdc-d892-4fd1-ac6b-36c6099df11b")
+		(uuid "228ac90c-f059-4a11-93f9-475cfcb93685")
 	)
 	(junction
 		(at 256.54 71.12)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "73ca930d-d22d-4aba-8d72-714288347954")
+		(uuid "be348fd7-bcd5-4d3d-8611-3e4c655aae9e")
 	)
 	(no_connect
 		(at 121.92 83.82)
-		(uuid "73c845dc-4cab-4a80-9d8f-9f7360483a92")
+		(uuid "80bf24f7-8e77-4168-b622-8599d8d4306f")
 	)
 	(no_connect
 		(at 121.92 147.32)
-		(uuid "ef579fe9-d6b6-4b2f-95fc-ae7b08881e31")
+		(uuid "756e64a5-8071-4e75-b7d7-11da50c15595")
 	)
 	(no_connect
 		(at 157.48 73.66)
-		(uuid "4c2b2420-f80b-476c-94da-ee10940130cb")
+		(uuid "50de1eca-005b-4800-95a3-f479dc3911d2")
 	)
 	(no_connect
 		(at 157.48 76.2)
-		(uuid "b309a0c6-82c7-4828-9c78-670bb5f96e83")
+		(uuid "5a453dfd-875b-4dd8-b8dc-a651436c3cc1")
 	)
 	(no_connect
 		(at 157.48 78.74)
-		(uuid "0dfe2bad-6219-41ae-b5a7-1335c5b49f56")
+		(uuid "61f48ffa-5a41-4afc-9317-f051e55bb0d5")
 	)
 	(no_connect
 		(at 157.48 137.16)
-		(uuid "0698c59c-db76-45bc-8c66-28414f038423")
+		(uuid "f16b4e6e-32d3-4e78-84ae-99aa2c35399d")
 	)
 	(no_connect
 		(at 157.48 139.7)
-		(uuid "0af0547a-fa19-402b-b23e-c4dd8034d5b7")
+		(uuid "f5a95554-4c48-4e98-b3b4-390ff4547028")
 	)
 	(no_connect
 		(at 157.48 142.24)
-		(uuid "6f9e7d57-c07f-442c-a391-8212c4fd4729")
+		(uuid "2a4de964-b7f8-41ea-b559-855855af9bf5")
 	)
 	(label "CLK_40M"
 		(at 106.68 81.28 180)
@@ -4045,7 +4045,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "6ef04f80-07a1-44ca-9a6b-8a510d90b628")
+		(uuid "89b34357-b242-4d92-8f89-7e4442a03064")
 	)
 	(label "SPI_MISO"
 		(at 106.68 137.16 180)
@@ -4055,7 +4055,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "163df5bf-f23c-4897-8249-a11d27ca5ab5")
+		(uuid "d67befad-ae3a-41f4-b601-67857a33e14f")
 	)
 	(label "CLK_40M"
 		(at 106.68 144.78 180)
@@ -4065,7 +4065,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8bdcbcab-2d88-4652-9f96-a2e0bdf0ac7e")
+		(uuid "8ef03ecf-2d19-4535-a69e-dd6b9fdb064b")
 	)
 	(label "SPI_SCK"
 		(at 121.92 129.54 180)
@@ -4075,7 +4075,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "31f387d6-b474-47b1-bf0e-d539ae0da766")
+		(uuid "a7eda262-1c54-41e3-b346-e52a0a302bb3")
 	)
 	(label "SPI_MOSI"
 		(at 121.92 132.08 180)
@@ -4085,7 +4085,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "10a3d67d-247e-479a-b021-af66a3540ed7")
+		(uuid "428ce034-e847-4abd-9ec6-d7027cda424c")
 	)
 	(label "CLK_40M"
 		(at 259.08 88.9 0)
@@ -4095,7 +4095,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "48d66de3-9551-469f-b36d-90518ea6e1a8")
+		(uuid "b57dc400-5a16-4dab-87be-198d96703d84")
 	)
 	(hierarchical_label "CAN1_CS"
 		(shape input)
@@ -4106,7 +4106,7 @@
 			)
 			(justify right)
 		)
-		(uuid "d7765aa5-7795-408d-a507-8b579f07b4b7")
+		(uuid "64504c00-9df6-4f5d-9dd8-bf6e632b01b2")
 	)
 	(hierarchical_label "SPI_SCK"
 		(shape input)
@@ -4117,7 +4117,7 @@
 			)
 			(justify right)
 		)
-		(uuid "20bed420-6d0f-43eb-95bb-19aa3d592e72")
+		(uuid "01cb29e1-97ae-4abe-8aa5-59ad3b166f5c")
 	)
 	(hierarchical_label "SPI_MOSI"
 		(shape input)
@@ -4128,7 +4128,7 @@
 			)
 			(justify right)
 		)
-		(uuid "a6dd363a-c725-4a41-b198-f75f75a42ced")
+		(uuid "50d17c89-7a32-484d-9f44-7e66c9ecbfb4")
 	)
 	(hierarchical_label "SPI_MISO"
 		(shape output)
@@ -4139,7 +4139,7 @@
 			)
 			(justify right)
 		)
-		(uuid "04ea9024-83cf-4a21-bd87-3edf21979739")
+		(uuid "1dc3bad1-b6ac-4aad-8301-97bab4825074")
 	)
 	(hierarchical_label "CAN1_INT"
 		(shape output)
@@ -4150,7 +4150,7 @@
 			)
 			(justify left)
 		)
-		(uuid "ab003817-8c0c-45e0-9475-57edfd3edc6b")
+		(uuid "df6355d9-0b8e-4931-81ae-5257611d7127")
 	)
 	(hierarchical_label "CAN1_TXD"
 		(shape output)
@@ -4161,7 +4161,7 @@
 			)
 			(justify left)
 		)
-		(uuid "842b1000-a6dd-4e41-9c47-080846746669")
+		(uuid "64f28b56-9d34-4b3b-b61b-dfe76f9c46bb")
 	)
 	(hierarchical_label "CAN1_RXD"
 		(shape input)
@@ -4172,7 +4172,7 @@
 			)
 			(justify left)
 		)
-		(uuid "d4581c85-40be-4e7d-94ab-71c7ef1d74e8")
+		(uuid "1e3686c0-7257-46ff-acc3-7df13ad361c4")
 	)
 	(hierarchical_label "CAN2_CS"
 		(shape input)
@@ -4183,7 +4183,7 @@
 			)
 			(justify right)
 		)
-		(uuid "2d126d7e-cba1-4878-b30f-c2ed8db49432")
+		(uuid "e906a384-36ab-4fa9-8c6e-3526d9d7adb4")
 	)
 	(hierarchical_label "CAN2_INT"
 		(shape output)
@@ -4194,7 +4194,7 @@
 			)
 			(justify left)
 		)
-		(uuid "c0d0c69a-1b27-4bdb-b18f-bee297b7b900")
+		(uuid "5aeed611-8145-43fb-85be-7a9fd45eab2f")
 	)
 	(hierarchical_label "CAN2_TXD"
 		(shape output)
@@ -4205,7 +4205,7 @@
 			)
 			(justify left)
 		)
-		(uuid "7b63460c-5c42-448d-ac98-dbb50ce2b74b")
+		(uuid "b69bc907-88ec-4f1a-938e-291ac6955a36")
 	)
 	(hierarchical_label "CAN2_RXD"
 		(shape input)
@@ -4216,7 +4216,7 @@
 			)
 			(justify left)
 		)
-		(uuid "ef1c3c25-393d-41d1-80df-132a4eaf5e36")
+		(uuid "69cc41ed-8639-427b-9aac-94608ad18b60")
 	)
 	(text "CAN controllers: MCP2518FD x2 on SPI1, one 40 MHz oscillator feeding both"
 		(exclude_from_sim no)
@@ -4227,7 +4227,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "96c1b379-ec51-4871-b5e1-89bc823eccf5")
+		(uuid "7d289a47-4c7f-4881-a20f-bed638e9c0bb")
 	)
 	(sheet_instances
 		(path "/"
