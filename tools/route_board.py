@@ -126,7 +126,8 @@ def switch_routes(copper, host=True):
     # IC の下の列の西端 (3.3V、SPI、CS) は、西を回る SW0・SW1 の線に囲まれるので、足のすぐ下にビアを打って
     # 部品面か内層へ逃がす。ビアは 0.5 mm ピッチに収まるよう 2 段にずらす。
     spi = {}
-    for number, dy in ((15, 2.9), (16, 2.2), (17, 2.9), (18, 2.2), (19, 2.9)):
+    # DEBIX 版の CS (15 番) は足から北へ出る (下の late を参照)。足の下のビアは要らない
+    for number, dy in (((15, 2.9),) if host else ()) + ((16, 2.2), (17, 2.9), (18, 2.2), (19, 2.9)):
         pad = copper.pads[f"U701.{number}"]
         x = (pad.rect[0] + pad.rect[2]) / 2
         if copper.via_ok(x, dy, *VIA, pad.net):
@@ -134,15 +135,15 @@ def switch_routes(copper, host=True):
             routes.append((pad.net, f"U701.{number}", (x, dy, "B"), 0.15, "B"))
             spi[number] = (x, dy)
     late = []
-    if 15 in spi and not host:
-        # DEBIX 版の CS: IC の足のビアから内層で北へ、裏面に移って MISO・MOSI の内層の線 (X 44.5・45.7) を IC の下で越え、
-        # IC の西のビアで内層に戻って西を回る SW0・SW1 の裏面の線を越え、R702 の脇のビア (裏面の CS の線の上) へ
-        # (経路探索に任せると、IC の北 (Y 10.6) まで上がって戻る)。SPI の 3 本より先に引く (MISO が先に IC の西寄り
-        # (X 44.1) を北へ抜けると、IC の西のビアが入らない)
-        late += [("via", "/SW_CS", 41.05, 5.7, *VIA), ("via", "/SW_CS", 43.95, 6.2, *VIA), ("via", "/SW_CS", 46.25, 5.25, *VIA),
-                 ("path", "/SW_CS", [spi[15], (46.25, 3.35), (46.25, 5.25)], 0.15, "I"),
-                 ("path", "/SW_CS", [(46.25, 5.25), (45.3, 6.2), (43.95, 6.2)], 0.15, "B"),
-                 ("path", "/SW_CS", [(43.95, 6.2), (41.55, 6.2), (41.05, 5.7)], 0.15, "I")]
+    if not host:
+        # DEBIX 版の CS: 足から北 (IC の下、足の列と放熱パッドのあいだ) へ出て、IC の西のビアで部品面へ移り、MISO・MOSI の
+        # 内層の線 (X 44.5・45.7) と西を回る SW0・SW1 の裏面の線を部品面 (Y 4.9) でまとめて越え、プルアップ R702 の東の
+        # ビアで裏面に戻って R702 へ (以前は内層・裏面・内層と渡ってビアが 4 つ要った)。SPI の 3 本より先に引く (MISO が
+        # 先に IC の西寄り (X 44.1) を北へ抜けると、IC の西のビアが入らない)
+        late += [("via", "/SW_CS", 46.25, 5.25, *VIA), ("via", "/SW_CS", 41.8, 4.9, *VIA),
+                 ("path", "/SW_CS", ["U701.15", (46.7, 4.8), (46.25, 5.25)], 0.15, "B"),
+                 ("path", "/SW_CS", [(46.25, 5.25), (45.9, 4.9), (41.8, 4.9)], 0.15, "F"),
+                 ("path", "/SW_CS", [(41.8, 4.9), "R702.2"], 0.15, "B")]
     # SPI は ADC モジュールと共用。モジュールの左の列のパッドから IC のビアまでと、ホストのヘッダ脇の直列抵抗
     # までを先に引く (自動配線が毎回残す。内層 2 を優先)
     for number, module, host_pad in ((16, "U601.24", "R1.2"), (17, "U601.26", "R2.2"), (18, "U601.22", "J1.18")):
@@ -431,21 +432,22 @@ def debix_routes(copper):
     配置と通り道 (build_board.ANCHORS["debix"] と対):
       * ヘッダの直下 (Y 48〜52) は幅 3.8 mm の帯。層ごとに向きを分ける:
           内層 2: UART 4 本 (Linux ×2、GNSS ×2) が東のピン (9〜15 番) から西へ (Y 50.5〜51.7)
-          裏面:   CAN の TXD・RXD 4 本が西のピン (31〜37 番) から東へ (Y 49.3〜50.5)、ONOFF・SYS_nRST が東へ
+          裏面:   CAN の TXD・RXD 4 本が西のピン (31〜37 番) から東へ (Y 48.85〜50.05)、ONOFF・SYS_nRST が東へ。
+                  内層 2 の UART とは 0.2 mm しか離れていないので、真上・真下に重ねず Y をずらす
           部品面: 内側の列のピンから真下の直列抵抗への短い線、外側の列のピンの隙間を下りる線 (GPIO3_IO20、SW_INT、
                   I2C、UART4 TXD、M7 RXD)、GNSS の RESET・EXTINT が西へ (Y 49.8・50.5)
         隙間を下りる線は、その下を通る線と同じ層にならないように層を選んである。
       * 帯の下 (Y 48.05) にビアを 1 列並べ、そこから内層 2 の縦の幹線が南へ下りる。CAN の 4 本は Y 48.7〜49.1 のビアで
         内層へ移り、トランシーバ (裏面、足が南向き) の真下まで下りて裏面へ出る。ヘッダのピンの並び (37, 35, 33, 31) と
         トランシーバの足の並び (ch2 の RXD・TXD、ch1 の RXD・TXD) が同じ順なので交差しない。
-      * 幹線の並び (西→東、X): SW_INT 30.8 (J3 の北まで) | GNSS MOSI 32.2 | SDA 33.0 | CAN2 RXD 33.55 | SW_CS 34.3 | SCL 35.0 |
+      * 幹線の並び (西→東、X): SW_INT 30.8 (J3 の北まで) | SDA 33.0 | CAN2 RXD 33.55 | SW_CS 34.3 | SCL 35.0 |
         (Q101 のゲート・12V のビア 35.5) | SCLK 36.0 | CAN2 TXD 36.7 | MISO 37.4 | CAN1 RXD 37.9 | MOSI 39.7 | CAN1 TXD 40.5 |
         (モジュールの電源・GND のビア 41.4) | SW_INT 42.5 (Y 35 以南) | 降圧 IC (ビアの列) | 降圧の入力 46.4 | ADC_CS 48.7
       * J3 の西の袋小路 (X 23.7〜27.1) を内層で下りる: UART4 TXD 23.7、M7 RXD 24.3 (裏面の帯から)、GNSS CS 24.9、
         GNSS UART TX 25.5、RX 26.0、Linux TXD 26.6、RXD 27.1。
       * 裏面の東西の線は帯のすぐ下に 3 本: GPIO3_IO20 (Y 46.4)、M7 RXD (47.0)、UART4 TXD (47.5)。12V の幹線はその北 (Y 47.75〜48.75)。
         ビアと隣の長い線は 0.6 mm 離す (線の幅 0.15 + 余裕 0.06 と間隔 0.15 で 0.51 要る)。
-      * GNSS の SPI (CLK・MISO) は部品面で ZED の北の縁へ。MOSI は内層の短い幹線で裏面の直列抵抗へ。
+      * GNSS の SPI (CLK・MISO) は部品面で ZED の北の縁へ。MOSI は部品面で真下へ下り、ビア 1 つで裏面の直列抵抗へ。
       * 12V 系 (部品面): ヒューズ → MOSFET (Q101) の足へ 1 mm 幅、MOSFET のドレインから真下の電解コンデンサへ 1.5 mm 幅。
         制御 IC (裏面) の 12V 入力とゲートはビア 1 つずつで部品面へ。入力の TVS は裏面 (制御 IC の南)。
     """
@@ -524,34 +526,39 @@ def debix_routes(copper):
           ("/SW_CS", (41.0, 13.0, "B"), "R702.2", 0.15, "B")]
     # ---- 外側の列のピンの隙間を部品面で下りて、Y 48.05 のビアで内層 2 へ: SW_INT (隙間 31)、I2C SDA (33)、SCL (35)。
     # 外側のピンから隙間へは 2 列のあいだ (Y 53.7) を東へずれる (真下の隙間 29 は GNSS MISO が西へ抜けるのに使う)。
-    # GNSS の MOSI (内側の列、24 番) は真下のビアから内層の短い幹線で裏面の直列抵抗 R511 へ (ビアは MOSFET の足の南西)
+    # GNSS の MOSI (内側の列、24 番) は部品面のままビアの列の西 (X 31.5〜31.7、MOSFET の足の西) を真下へ下り、
+    # 裏面の直列抵抗 R511 の真上のビアで裏面へ (以前は真下のビアから内層の短い幹線へ下りて、ビアが 2 つ要った)
     r += [("via", "/SW_INT", 31.0, 48.05, *VIAF), ("via", "/I2C_SDA", 33.0, 48.05, *VIAF), ("via", "/I2C_SCL", 35.0, 48.05, *VIAF),
-          ("via", "/GNSS_SPI_MOSI", 32.2, 48.05, *VIAF), ("via", "/GNSS_SPI_MOSI", 31.6, 43.8, *VIAF),
+          ("via", "/GNSS_SPI_MOSI", 31.5, 43.7, *VIAF),
           ("/SW_INT", "J1.25", (31.0, 48.05, "F"), 0.15, "F"), ("/I2C_SDA", "J1.23", (33.0, 48.05, "F"), 0.15, "F"),
-          ("/I2C_SCL", "J1.21", (35.0, 48.05, "F"), 0.15, "F"), ("/GNSS_SPI_MOSI", "J1.24", (32.2, 48.05, "F"), 0.15, "F"),
-          ("/GNSS_SPI_MOSI", (32.2, 48.05, "I"), (32.2, 44.4, "I"), 0.15, "I"), ("/GNSS_SPI_MOSI", (32.2, 44.4, "I"), (31.6, 43.8, "I"), 0.15, "I"),
-          ("/GNSS_SPI_MOSI", (31.6, 43.8, "B"), "R511.1", 0.15, "B")]
+          ("/I2C_SCL", "J1.21", (35.0, 48.05, "F"), 0.15, "F"),
+          ("path", "/GNSS_SPI_MOSI", ["J1.24", (31.7, 52.4), (31.7, 48.1), (31.5, 47.9), (31.5, 43.7)], 0.15, "F"),
+          ("path", "/GNSS_SPI_MOSI", [(31.5, 43.7), (31.7, 43.9), "R511.1"], 0.15, "B")]
     # SW_INT: J3 の真上まで下り、裏面で CAN ブロックの北 (Y 35.8、12V の太い線の裏) を東へ、モジュールの裏で内層へ戻ってスイッチ IC へ
     r += [("via", "/SW_INT", 30.8, 35.8, *VIAF), ("via", "/SW_INT", 42.2, 35.8, *VIAF),
           ("/SW_INT", (31.0, 48.05, "I"), (30.8, 47.3, "I"), 0.15, "I"), ("/SW_INT", (30.8, 47.3, "I"), (30.8, 35.8, "I"), 0.15, "I"),
           ("/SW_INT", (30.8, 35.8, "B"), (42.2, 35.8, "B"), 0.15, "B"),
           ("/SW_INT", (42.2, 35.8, "I"), (42.5, 35.3, "I"), 0.15, "I"), ("/SW_INT", (42.5, 35.3, "I"), (42.5, 20.0, "I"), 0.15, "I"), ("/SW_INT", (42.5, 20.0, "I"), (int_x, 17.5, "B"), 0.15, "IB")]
-    # I2C: SDA は GNSS MOSI と CAN2 RXD のあいだ (X 33.0) を下りてプルアップ R804 へ (裏面)。SCL は SW_CS の東を下り、
+    # I2C: SDA は SW_INT と CAN2 RXD のあいだ (X 33.0) を下りてプルアップ R804 へ (裏面)。SCL は SW_CS の東を下り、
     # Y 9.8 で西へ戻ってプルアップ R803 へ
     r += [("via", "/I2C_SDA", 31.5, 11.0, *VIAF), ("via", "/I2C_SCL", 30.5, 9.8, *VIAF),
           ("/I2C_SDA", (33.0, 48.05, "I"), (33.0, 11.4, "I"), 0.15, "I"),
           ("/I2C_SDA", (33.0, 11.4, "I"), (31.5, 11.0, "I"), 0.15, "I"), ("/I2C_SDA", (31.5, 11.0, "B"), "R804.2", 0.15, "B"),
           ("/I2C_SCL", (35.0, 48.05, "I"), (35.0, 9.8, "I"), 0.15, "I"), ("/I2C_SCL", (35.0, 9.8, "I"), (30.5, 9.8, "I"), 0.15, "I"),
           ("/I2C_SCL", (30.5, 9.8, "B"), "R803.2", 0.15, "B")]
-    # ---- CAN の TXD・RXD: ヘッダの隙間 (17〜23) を裏面で下り、帯の下側を東へ、ビアで内層 2 へ。
-    # トランシーバの真下 (0 Ω の南) まで下りて裏面へ出る。ジャンパのパッド (部品面) を避けた所にビアを置く
-    for net, pin, gap, lane, xb, yb, x, xv, yv, mid, pad in (
-            ("/CAN2_RXD", "J1.37", 17.0, 49.3, 33.55, 48.7, 33.55, 33.55, 25.3, None, "R402.1"),
-            ("/CAN2_TXD", "J1.35", 19.0, 49.7, 36.4, 48.7, 36.7, 36.7, 25.6, (36.3, 26.4), "R401.1"),
-            ("/CAN1_RXD", "J1.33", 21.0, 50.1, 38.1, 49.1, 37.9, 37.2, 26.5, None, "R302.1")):
-        r += [("via", net, xb, yb, *VIAF), ("via", net, xv, yv, *VIAF),
-              (net, pin, (gap, lane, "B"), 0.15, "B"), (net, (gap, lane, "B"), (xb, lane, "B"), 0.15, "B"),
-              (net, (xb, lane, "B"), (xb, yb, "B"), 0.15, "B"), (net, (xb, yb, "I"), (x, yb - 0.5, "I"), 0.15, "I"),
+    # ---- CAN の TXD・RXD: ピンの東の隙間 (19〜25) を裏面で下り、斜めに帯の下側 (Y 48.85〜50.05、0.4 mm 間隔) へ
+    # 寄って東へ、ビアで内層 2 へ。トランシーバの真下 (0 Ω の南) まで下りて裏面へ出る。ジャンパのパッド (部品面) を
+    # 避けた所にビアを置く。帯の上側 (Y 50.5〜51.7) は内層 2 の UART が西へ走るので、その真下を空ける (以前は CAN1 の
+    # 2 本が Linux の UART の真下を 5〜7 mm 重なって走っていた)
+    def lane(net, pin, gap, y, xb, yb):
+        return ("path", net, [pin, (gap, 53.7), (gap, 51.9), (gap + 51.9 - y, y), (xb - (y - yb), y), (xb, yb)], 0.15, "B")
+
+    for net, pin, gap, y, xb, yb, x, xv, yv, mid, pad in (
+            ("/CAN2_RXD", "J1.37", 19.0, 48.85, 33.55, 48.7, 33.55, 33.55, 25.3, None, "R402.1"),
+            ("/CAN2_TXD", "J1.35", 21.0, 49.25, 36.4, 48.7, 36.7, 36.7, 25.6, (36.3, 26.4), "R401.1"),
+            ("/CAN1_RXD", "J1.33", 23.0, 49.65, 38.1, 49.1, 37.9, 37.2, 26.5, None, "R302.1")):
+        r += [("via", net, xb, yb, *VIAF), ("via", net, xv, yv, *VIAF), lane(net, pin, gap, y, xb, yb),
+              (net, (xb, yb, "I"), (x, yb - 0.5, "I"), 0.15, "I"),
               (net, (x, yb - 0.5, "I"), (x, yv + 0.6, "I"), 0.15, "I"), (net, (x, yv + 0.6, "I"), (xv, yv, "I"), 0.15, "I")]
         if mid:
             r += [(net, (xv, yv, "B"), (*mid, "B"), 0.15, "B"), (net, (*mid, "B"), pad, 0.15, "B")]
@@ -559,8 +566,7 @@ def debix_routes(copper):
             r += [(net, (xv, yv, "B"), pad, 0.15, "B")]
     # CAN1 TXD: 12V のビア (X 41.25) の脇は X 40.5、その南は X 40.8 (C301 と R301 のあいだの GND のビアを避ける)
     r += [("via", "/CAN1_TXD", 40.8, 49.0, *VIAF), ("via", "/CAN1_TXD", 40.8, 26.5, *VIAF),
-          ("/CAN1_TXD", "J1.31", (23.0, 50.5, "B"), 0.15, "B"), ("/CAN1_TXD", (23.0, 50.5, "B"), (40.8, 50.5, "B"), 0.15, "B"),
-          ("/CAN1_TXD", (40.8, 50.5, "B"), (40.8, 49.0, "B"), 0.15, "B"), ("/CAN1_TXD", (40.8, 49.0, "I"), (40.5, 48.5, "I"), 0.15, "I"),
+          lane("/CAN1_TXD", "J1.31", 25.0, 50.05, 40.8, 49.0), ("/CAN1_TXD", (40.8, 49.0, "I"), (40.5, 48.5, "I"), 0.15, "I"),
           ("/CAN1_TXD", (40.5, 48.5, "I"), (40.5, 46.5, "I"), 0.15, "I"), ("/CAN1_TXD", (40.5, 46.5, "I"), (40.8, 46.2, "I"), 0.15, "I"),
           ("/CAN1_TXD", (40.8, 46.2, "I"), (40.8, 27.0, "I"), 0.15, "I"), ("/CAN1_TXD", (40.8, 27.0, "I"), (40.8, 26.5, "I"), 0.15, "I"),
           ("/CAN1_TXD", (40.8, 26.5, "B"), "R301.1", 0.15, "B")]
@@ -668,15 +674,15 @@ def debix_routes(copper):
           ("/M7_RXD", (24.3, 46.9, "I"), (24.3, 24.75, "I"), 0.15, "I"), ("/M7_RXD", (24.3, 24.75, "B"), (29.3, 24.75, "B"), 0.15, "B"),
           ("/M7_RXD", (29.3, 24.75, "B"), "J3.6", 0.15, "B")]
     # ---- GPIO3_IO20: 隙間 27 を部品面で下り、袋小路の東 (Linux の RXD の幹線の東) のビアで裏面へ、裏面の帯の一番下 (Y 46.6) を
-    # 東へ、降圧の出力コンデンサの西 (X 48.2) で南下、裏面で東へ、TVS の北のビアから内層でコネクタの 9 番へ
+    # 東へ、降圧の出力コンデンサの西 (X 48.2) で南下、裏面で東へ、ch1 の対の縦の線 (裏面、X 53.6・54.1) の手前のビアから
+    # 内層でコネクタの 9 番へ (SYS_nRST は部品面を通るので、内層の Y 35.5 は空いている。以前は部品面の短い線で対をまたいで、
+    # TVS の北のビアで内層へ下りていた)
     r += [("via", "/GPIO3_IO20", 27.6, 46.4, *VIAF),
           ("/GPIO3_IO20", "J1.27", (27.0, 47.0, "F"), 0.15, "F"), ("/GPIO3_IO20", (27.0, 47.0, "F"), (27.6, 46.4, "F"), 0.15, "F"),
           ("/GPIO3_IO20", (27.6, 46.4, "B"), (48.2, 46.4, "B"), 0.15, "B"),
           ("/GPIO3_IO20", (48.2, 46.4, "B"), (48.2, 34.85, "B"), 0.15, "B"), ("/GPIO3_IO20", (48.2, 34.85, "B"), (52.45, 34.85, "B"), 0.15, "B"),
           ("/GPIO3_IO20", (52.45, 34.85, "B"), (53.0, 35.4, "B"), 0.15, "B"),
-          # ch1 の対の縦の線 (X 53.6・54.1) を部品面の短い線 (降圧の出力コンデンサ C113 の南) でまたぎ、TVS の北のビアから内層で 9 番へ
-          ("via", "/GPIO3_IO20", 53.0, 35.4, *VIAF), ("/GPIO3_IO20", (53.0, 35.4, "F"), (54.9, 36.1, "F"), 0.15, "F"),
-          ("via", "/GPIO3_IO20", 54.9, 36.1, *VIAF), ("/GPIO3_IO20", (54.9, 36.1, "I"), "J901.9", 0.15, "I")]
+          ("via", "/GPIO3_IO20", 53.0, 35.4, *VIAF), ("path", "/GPIO3_IO20", [(53.0, 35.4), (53.1, 35.5), "J901.9"], 0.15, "I")]
     # ---- GNSS の UART2 TXD (ZED → メインコネクタ): ZED の南の縁から部品面で Y 22.2 (終端のジャンパと抵抗のあいだ) を東へ、
     # モジュールの西の縁の手前でビア、裏面で Y 22.6 を SW_INT の幹線の東まで行き、内層でスイッチ入力の線の帯 (裏面、
     # Y 17〜26) の下を東へ、降圧の出力コンデンサの南 (X 49.4) で北上し (CAN の対は裏面を西へ走る)、インダクタの裏で
@@ -736,14 +742,16 @@ def debix_routes(copper):
           ("/J2_38", (18.0, 50.0, "I"), (17.6, 49.6, "I"), 0.15, "I"), ("/J2_38", (17.6, 49.6, "I"), "J4.2", 0.15, "I"),
           ("/J2_38", "J4.2", (5.9, 46.3, "F"), 0.15, "F"), ("/J2_38", (5.9, 46.3, "F"), (2.6, 46.3, "F"), 0.15, "F"),
           ("/J2_38", (2.6, 46.3, "F"), "JP3.2", 0.15, "F")]
-    # ---- ONOFF・SYS_nRST (内側の列、東端): 裏面でヘッダ沿いに東へ。SYS_nRST は降圧の出力コンデンサの北東で内層へ
-    # 下りてコネクタの 10 番へ。ONOFF は裏面のまま、GND のビアの南と 12V の裏面の幹線の北を東へ抜け、コネクタの外側の列の
+    # ---- ONOFF・SYS_nRST (内側の列、東端): 裏面でヘッダ沿いに東へ。SYS_nRST は降圧の出力コンデンサの北東のビアで
+    # 部品面へ出て、コネクタの内側の列の西 (X 58.4・60.1) を南へ下りて 10 番へ (内層の Y 35.5 は GPIO3_IO20 が使う)。
+    # ONOFF は裏面のまま、GND のビアの南と 12V の裏面の幹線の北を東へ抜け、コネクタの外側の列の
     # 東 (X 63.6) を南へ下りて、34 番に東から入る (引き出し線は使わない。内層を通すとビアが 2 つ要る)。X 63.0 より西へ
     # 寄せると内層 2 の UART2 RXD (X 62.9) の真上を 5 mm 並んで走るので、仕上げでも形を変えない (run の KEEP_SHAPE)。
     # 電流制限 IC からコネクタへの内層の線 (5・6 番) はこのあとで引く
     r += [("via", "/SYS_nRST", 53.5, 50.4, *VIAF),
           ("/SYS_nRST", "J1.12", (44.0, 50.4, "B"), 0.15, "B"), ("/SYS_nRST", (44.0, 50.4, "B"), (53.5, 50.4, "B"), 0.15, "B"),
-          ("/SYS_nRST", (53.5, 50.4, "I"), (53.5, 34.25, "I"), 0.15, "I"), ("/SYS_nRST", (53.5, 34.25, "I"), "J901.10", 0.15, "I"),
+          ("path", "/SYS_nRST", [(53.5, 50.4), (53.7, 50.2), (55.7, 50.2), (56.0, 50.5), (56.8, 50.5), (58.4, 48.9), (58.4, 39.5),
+                                 (60.1, 37.8), (60.1, 34.9), (60.75, 34.25), "J901.10"], 0.15, "F"),
           ("/ONOFF", "J1.10", (46.0, 51.0, "B"), 0.15, "B"), ("/ONOFF", (46.0, 51.0, "B"), (53.9, 51.0, "B"), 0.15, "B"),
           ("path", "/ONOFF", [(53.9, 51.0), (54.7, 50.2), (55.35, 50.2), (56.15, 49.4), (57.65, 49.4), (59.35, 47.7), (62.85, 47.7),
                               (63.6, 46.95), (63.6, 36.25), (62.85, 35.5), (62.15, 35.5)], 0.15, "B"),
@@ -1925,6 +1933,10 @@ GLOSS_WIGGLE = 0.3         # 枝の途中の区間を引き直してみる、そ
 GLOSS_WIGGLE_TRIES = 10    # 1 本の枝で、途中の区間の引き直しを試す回数の上限
 GLOSS_PAIR_SLACK = 2.0     # CAN の対の線を変えるとき、相手の線と並んで走る長さを減らしてよい上限 [mm] (1 回の変更ごと。
                            # 対の端の短い並走は動かせ、長い並走は崩さない)
+GLOSS_STACK = 0.3          # 内層 2 と裏面 (0.2 mm しか離れていない) で、ほかの信号の線と重なって並ぶとみなす中心のずれ [mm]
+GLOSS_STACK_SLACK = 0.5    # 線を変えるとき、重なって並ぶ長さを増やしてよい上限 [mm]
+GLOSS_PARALLEL = 0.8       # これ以上太い、固定した電源の線の輪 (ビアを 2 つ並べて電流を分けるなど) は切らない [mm]
+QUIET_NETS = {"GND", *TREES}   # 重なって並んでもよい相手 (電源・GND の線は、信号から見ると基準の銅箔)
 GlossPad = collections.namedtuple("GlossPad", "c layers rect obj")
 # 形を変えないネット (端を中心へ届かせるだけ): RF は 50 Ω の線。DEBIX 版は CAN の対も (run で加える)
 KEEP_SHAPE = {"/GNSS/RF"}
@@ -2188,7 +2200,12 @@ def gloss_net(copper, net, segs, vias, pads, grounded, keep_shape):
     for c in sorted(chains, key=lambda c: (all(c["fixed"]), min(c["widths"]), -polyline_length(c["points"])),
                     reverse=True):
         a, b = find(c["ends"][0]), find(c["ends"][1])
-        if a == b:
+        if a == b and all(c["fixed"]) and min(c["widths"]) >= GLOSS_PARALLEL and any(n[0] == "via" for n in c["ends"]) \
+                and not any(set(o["ends"]) == set(c["ends"]) for o in keep):
+            # 太い電源の並列 (ビアを 2 つ並べた所など。設計して固定した輪) は残す。同じ 2 点を結ぶ二重の線は切る
+            keep.append(c)
+            stats["parallel kept"] += 1
+        elif a == b:
             stats["loops"] += 1
         else:
             parent[a] = b
@@ -2277,6 +2294,33 @@ def gloss_net(copper, net, segs, vias, pads, grounded, keep_shape):
                     total += dist(p, q) / n
         return total
 
+    # 内層 2 と裏面は 0.2 mm しか離れていない。ほかの信号の線の真上 (真下) を同じ向きに並んで走る長さ (中心のずれ
+    # GLOSS_STACK 以内、向きの差 10° 以内。0.1 mm ごとに数える)。電源・GND の線の上は数えない
+    facing = {pcbnew.In2_Cu: pcbnew.B_Cu, pcbnew.B_Cu: pcbnew.In2_Cu} if not SIX and net not in QUIET_NETS else {}
+    stack_memo = {}
+
+    def stacked_length(pts, layer):
+        if layer not in facing:
+            return 0.0
+        memo_key = (tuple(pts), layer)
+        if memo_key not in stack_memo:
+            box = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+            near = [i for i in copper._near(box, GLOSS_STACK + 0.1) if i.kind == "track" and i.layer == facing[layer]
+                    and i.net != net and i.net not in QUIET_NETS and dist(i.a, i.b) > tol]
+            total = 0.0
+            for p, q in zip(pts, pts[1:]):
+                length = dist(p, q)
+                along = [i for i in near if abs((q[0] - p[0]) * (i.b[1] - i.a[1]) - (q[1] - p[1]) * (i.b[0] - i.a[0]))
+                         <= 0.17 * length * dist(i.a, i.b)]
+                if length <= tol or not along:
+                    continue
+                n = max(1, int(length / 0.1))
+                total += length / n * sum(1 for k in range(n) if any(
+                    point_segment(p[0] + (k + 0.5) / n * (q[0] - p[0]), p[1] + (k + 0.5) / n * (q[1] - p[1]), *i.a, *i.b)
+                    <= GLOSS_STACK for i in along))
+            stack_memo[memo_key] = total
+        return stack_memo[memo_key]
+
     def acceptable(c, pts, ws, new, layer=None):
         """枝 c を点の列 pts (線分ごとの幅 ws、層 layer。省けば c の層) に変えてよいか。new は新しく引く線分の番号。"""
         layer = c["layer"] if layer is None else layer
@@ -2314,6 +2358,9 @@ def gloss_net(copper, net, segs, vias, pads, grounded, keep_shape):
                 return False
         # CAN の対: 相手の線と並んで走る長さを GLOSS_PAIR_SLACK mm より減らさない (対の端の短い並走は動かせる)
         if mates and coupled_length(c["points"], c["layer"]) - coupled_length(pts, layer) > GLOSS_PAIR_SLACK:
+            return False
+        # 内層 2 と裏面で、ほかの信号の線と重なって並ぶ長さを増やさない (隣の層の線との結合は同じ層の隣より強い)
+        if stacked_length(pts, layer) > stacked_length(c["points"], c["layer"]) + GLOSS_STACK_SLACK:
             return False
         return True
 
@@ -2713,6 +2760,31 @@ def under_modules(target, path):
     return total
 
 
+def stacked_runs(path):
+    """内層 2 と裏面で、別の信号のネットの線が重なって並ぶ (中心のずれ GLOSS_STACK 以内、向きの差 10° 以内) 長さの
+    合計 [mm] (0.1 mm ごとに数える。電源・GND の線は除く)。4 層の版だけ。"""
+    if SIX:
+        return 0.0
+    tracks = {pcbnew.In2_Cu: [], pcbnew.B_Cu: []}
+    for t in pcbnew.LoadBoard(str(path)).GetTracks():
+        if t.GetClass() == "PCB_TRACK" and t.GetLayer() in tracks and t.GetNetname() not in QUIET_NETS:
+            tracks[t.GetLayer()].append((t.GetNetname(), FRAME.board_xy(t.GetStart()), FRAME.board_xy(t.GetEnd())))
+    total = 0.0
+    for net, p, q in tracks[pcbnew.In2_Cu]:
+        length = math.dist(p, q)
+        along = [(a, b) for other, a, b in tracks[pcbnew.B_Cu] if other != net and math.dist(a, b) > GLOSS_TOL
+                 and abs((q[0] - p[0]) * (b[1] - a[1]) - (q[1] - p[1]) * (b[0] - a[0])) <= 0.17 * length * math.dist(a, b)
+                 and min(point_segment(*p, *a, *b), point_segment(*q, *a, *b), point_segment(*a, *p, *q),
+                         point_segment(*b, *p, *q)) <= GLOSS_STACK]
+        if length <= GLOSS_TOL or not along:
+            continue
+        n = max(1, int(length / 0.1))
+        total += length / n * sum(1 for k in range(n) if any(
+            point_segment(p[0] + (k + 0.5) / n * (q[0] - p[0]), p[1] + (k + 0.5) / n * (q[1] - p[1]), *a, *b) <= GLOSS_STACK
+            for a, b in along))
+    return total
+
+
 def octile(p, q):
     """p と q を 45° 刻みの線で結ぶ最短の長さ。"""
     dx, dy = abs(q[0] - p[0]), abs(q[1] - p[1])
@@ -2788,7 +2860,7 @@ def untangle(target, path, min_gain=3.0, max_victims=4, rounds=12):
         backup, fixed_backup = path.read_text(), set(FIXED)
         drc_backup = (ROOT / "out" / f"{target}-drc.json").read_text()
         before, bends_before = sum(net_lengths(board).values()), sum(sharp_bends(path).values())
-        hidden_before = under_modules(target, path)
+        hidden_before, stacked_before = under_modules(target, path), stacked_runs(path)
         items = [i for o_net, o in [(net, c)] + moved for i in {id(i): i for cell in copper.grid.values() for i in cell}.values()
                  if i.kind == "track" and i.net == o_net and i.layer == o["layer"]
                  and all(min(point_segment(*p, *s, *e) for s, e in zip(o["points"], o["points"][1:])) <= 0.002 for p in (i.a, i.b))]
@@ -2809,16 +2881,16 @@ def untangle(target, path, min_gain=3.0, max_victims=4, rounds=12):
         violations, unconnected = report(target, quiet=True)
         after = sum(net_lengths(pcbnew.LoadBoard(str(path))).values())
         names = sorted({n for n, _ in moved})
-        bends, hidden = sum(sharp_bends(path).values()), under_modules(target, path)
+        bends, hidden, stacked = sum(sharp_bends(path).values()), under_modules(target, path), stacked_runs(path)
         if ok and not violations and not unconnected and after < before - min_gain / 2 and bends <= bends_before \
-                and hidden <= hidden_before + 0.01:
+                and hidden <= hidden_before + 0.01 and stacked <= stacked_before + GLOSS_STACK_SLACK:
             print(f"{target}: untangled {net} ({old:.1f} mm, {excess:.1f} mm longer than direct) by moving {names}: "
                   f"total length {before:.0f} -> {after:.0f} mm")
             done += 1
         else:
             print(f"    untangle {net}: moving {names} gave violations {violations}, unconnected {unconnected}, "
                   f"sharp bends {bends_before} -> {bends}, under modules {hidden_before:.1f} -> {hidden:.1f} mm, "
-                  f"total length {before:.0f} -> {after:.0f} mm - undone")
+                  f"stacked in2/B {stacked_before:.1f} -> {stacked:.1f} mm, total length {before:.0f} -> {after:.0f} mm - undone")
             path.write_text(backup)
             FIXED.clear()
             FIXED.update(fixed_backup)
