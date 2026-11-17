@@ -47,7 +47,7 @@ HEADER = {
 FINE = float(os.environ.get("HAT_FINE", "0.15"))   # 信号の線幅と間隔 [mm]
 RULES = {"min_clearance": min(0.15, FINE), "min_track_width": 0.1, "min_via_diameter": 0.5,
          "min_through_hole_diameter": 0.2, "min_via_annular_width": 0.1, "min_resolved_spokes": 1,
-         "min_copper_edge_clearance": 0.25, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25}
+         "min_copper_edge_clearance": 0.3, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25}
 NET_CLASSES = [
     # 名前、線幅、間隔、ビア径、ビア穴、当てはめるネット名 (ワイルドカード可)
     ("Default", FINE, FINE, *VIA, []),
@@ -69,8 +69,11 @@ DRU_RULES = """(version 1)
 
 # 挿入部品のパッド径を標準より小さくするもの: 部品 → 径 [mm]
 # メインコネクタは 1.25 mm ピッチの 2 列。標準の 0.95 mm だとピンの隙間が 0.30 mm で、外側の列を
-# 引き出す線が通らない。0.84 mm にして、0.1 mm の線を両側 0.15 mm 空けて通す (穴 0.55 mm、残り幅 0.145 mm)。
+# 引き出す線が通らない。0.84 mm にして、0.1 mm の線を両側 0.15 mm 空けて通す。
 PAD_DIAMETER = {"J901": 0.84}
+# 穴径を変えるもの: 部品 → 穴 [mm]。メインコネクタは Harwin の推奨 0.55 ±0.05 mm (DRG-00182) の範囲で 0.54 mm にし、
+# 0.84 mm のパッドの残り幅を 0.15 mm (JLCPCB の 4 層の PTH の下限) にする。0.55 mm だと 0.145 mm で下限を割る
+PAD_DRILL = {"J901": 0.54}
 
 
 FRAME = Frame((ORIGIN_X, ORIGIN_Y), WIDTH, HEIGHT)
@@ -166,7 +169,11 @@ ANCHORS = {
         "BT501": (15.0, 28.0, 0, "B"),         # GNSS のバックアップ電池 (ZED の裏)
         "U502": (23.2, 13.0, 0, "B"),          # V_USB 用 LDO
         # USB の VBUS の TVS と直列 10 Ω: 部品面、J501 の南 (TVS はカソードを北のビアの側へ、10 Ω はその東)
-        "D502": (17.45, 11.2, -90, "F"), "R517": (19.6, 12.6, 0, "F"),
+        "D502": (17.45, 11.2, -90, "F"), "R517": (19.6, 12.6, 0, "F"), "C507": (24.55, 36.05, 180, "B"),
+        # ZED の裏の小さい部品: 自動配置に任せると、C507 (V_BCKP の 100 nF) に場所を取られて連鎖して動くので、今の位置で固定
+        "R501": (25.0, 35.0, 180, "B"), "C504": (23.0, 36.75, -90, "B"), "D501": (23.0, 30.25, 90, "B"),
+        "C505": (21.0, 35.25, 180, "B"), "FB501": (22.5, 33.5, 180, "B"), "C502": (20.5, 33.25, 90, "B"),
+        "C501": (26.5, 31.75, 0, "B"),
     },
     "debix": {
         # RTC: 電池 (BT801) の裏。ヘッダの上 (低い部品しか置けず、ホストの信号が集まる) は配線が詰まったので離した。
@@ -512,6 +519,10 @@ def place_all(board, target):
         for pad in board.FindFootprintByReference(ref).Pads():
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
                 pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(diameter), pcbnew.FromMM(diameter)))
+    for ref, drill in PAD_DRILL.items():
+        for pad in board.FindFootprintByReference(ref).Pads():
+            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                pad.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(drill), pcbnew.FromMM(drill)))
     # フットプリントの放熱ビア (ランド 0.5、穴 0.3 mm) はアニュラリングが 0.1 mm で、標準工程の下限 (0.125 mm) に
     # 届かない。ランドを 0.55 mm に広げる (穴は TI の推奨どおり 0.3 のまま)
     for fp in board.GetFootprints():

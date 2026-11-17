@@ -342,11 +342,13 @@ def gnss():
 
     # バックアップ電池 (3.3V からショットキーと 1 kΩ で充電)
     s.wire("U501.36", (148, 52), (184, 52))
-    s.flag("VBCKP", (160, 52))
+    s.flag("VBCKP", (164, 52))
     s.part("Device:Battery_Cell", "BT501", "MS621T-FL11E", BATT, (172, 52), {1: "VBCKP", 2: "GND"}, pin=1)
     res(s, "R501", "1k", (190, 52), "_CHG", "VBCKP", "left")
     two(s, "Device:D_Schottky", "D501", "BAS70H", SOD123F, (194, 52), "_CHG", "+3V3", "right")
     s.wire("R501.1", "D501.1")
+    # 36 番の直近に 100 nF (電池は 16 mm 先で、手はんだで付けるまでは 1 kΩ だけで支えている。RTC 側と揃える)
+    cap(s, "C507", "100n", (154, 52), "VBCKP", "GND")
 
     # ホストへ直接出す信号
     s.wire("U501.53", (168, 100))

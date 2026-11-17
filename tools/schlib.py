@@ -634,7 +634,30 @@ class Canvas:
                 start = text.rindex("\n\t(symbol\n", 0, where)
                 line_end = text.index("\n", text.index("(at ", start))
                 text = text[:line_end] + f'\n\t\t(mirror {part["mirror"]})' + text[line_end:]
-        path.write_text(tidy_fields(text, self.fields))
+        path.write_text(tidy_fields(not_in_bom(text), self.fields))
+
+
+# 買う部品ではないもの: 部品表には載せない (基板のフットプリントも「部品表・配置表から除く」になっている)
+NOT_IN_BOM = ("Connector:TestPoint", "Jumper:SolderJumper", "Mechanical:MountingHole")
+
+
+def not_in_bom(text):
+    """テストパッド・はんだジャンパ・取付穴の (in_bom yes) を no にする。"""
+    out, pos = [], 0
+    marker = "\n\t(symbol\n\t\t(lib_id "
+    while True:
+        start = text.find(marker, pos)
+        if start < 0:
+            break
+        end = block_end(text, start + 2)
+        block = text[start:end]
+        if re.search(r'\(lib_id "(' + "|".join(map(re.escape, NOT_IN_BOM)) + ')', block):
+            block = block.replace("\n\t\t(in_bom yes)", "\n\t\t(in_bom no)", 1)
+        out.append(text[pos:start])
+        out.append(block)
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def canonical(path):

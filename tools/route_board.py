@@ -822,6 +822,15 @@ def debix_routes(copper):
           ("via", "/GNSS/VBUS_F", 20.75, 12.2, *VIAF), ("path", "/GNSS/VBUS_F", ["R517.2", (20.75, 12.2)], 0.3, "F"),
           ("path", "/GNSS/VBUS_F", [(20.75, 12.2), "U502.1"], 0.3, "B"),
           ("path", "/GNSS/VBUS_F", ["C503.1", "U502.1"], 0.3, "B"),
+          # ZED の V_BCKP の 100 nF (C507、裏面): R501 の電池側の足の南に置き、1 番 (東) は R501.2 へ、2 番 (西) は C504 の
+          # GND の足へ (そのビアを共用する。C507 の東は V_USB のビアと内層 2 の UART に挟まれて GND のビアが入らない)
+          ("path", "/GNSS/VBCKP", ["C507.1", "R501.2"], 0.2, "B"),
+          ("path", "GND", ["C507.2", "C504.2"], 0.3, "B"),
+          # ZED の 36 番 → 東のビア → R501.2。C507 の線を表に入れると VBCKP が配線済みになり、短い線の工程 (以前ここを
+          # 引いていた) が VBCKP を飛ばすので、仕上げ後の形をここに書く
+          ("path", "/GNSS/VBCKP", ["U501.36", (23.15, 34.7), (24.49, 34.7)], 0.15, "F"),
+          ("via", "/GNSS/VBCKP", 24.89, 34.3, *VIAF), ("path", "/GNSS/VBCKP", [(24.49, 34.7), (24.89, 34.3)], 0.2, "F"),
+          ("path", "/GNSS/VBCKP", [(24.89, 34.3), (24.89, 34.6), "R501.2"], 0.15, "B"),
           ("via", "+5V", 37.3126, 14.3626, *VIAF), ("path", "+5V", [(37.3126, 14.3626), "C601.1"], 0.3, "B"),
           ("via", "+3V3", 21.7319, 32.2469, *VIAF), ("path", "+3V3", ["D501.2", (21.7319, 32.2469)], 0.3, "B"),
           ("path", "+3V3", ["U501.33", (21.7319, 32.2469)], 0.3, "F"), ("path", "+3V3", ["U501.34", (21.7319, 32.2469)], 0.3, "F"),
@@ -1706,10 +1715,11 @@ def fence(copper, net="/GNSS/RF", offset=1.0, pitch=1.2):
     return count
 
 
-def guard_vias(board, target, reach=1.0, offsets=(0.75, 1.0, 1.25)):
+def guard_vias(board, target, reach=1.0, offsets=(0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.25, 1.5)):
     """信号のビアのそばに GND のビアが無ければ 1 つ打つ (層をまたぐ戻り電流の道)。打てた数を返す。
 
-    近い所から 22.5° おきに探し、0.75 mm に入らなければ 1.0、1.25 mm まで広げる (ビアの列や部品の脇は近くが空かない)。
+    近い所から 7.5° おきに探し、1.0 mm までに入らなければ 1.25、1.5 mm まで広げる (ビアの列や部品の脇は近くが空かない。
+    1 mm を超えても、戻り電流の回り道は短くなる)。22.5° おきでは、斜めの線のあいだの空きを見落としていた。
     """
     copper = make_copper(target, board)
     power = {net for net, width in net_widths(board).items() if width >= 0.3} | FANOUT
@@ -1718,8 +1728,8 @@ def guard_vias(board, target, reach=1.0, offsets=(0.75, 1.0, 1.25)):
     for via in list(copper.vias):
         if via.net in power or any(math.hypot(via.x - x, via.y - y) <= reach for x, y in gnd):
             continue
-        spots = ((via.x + r * math.cos(math.radians(22.5 * k)), via.y + r * math.sin(math.radians(22.5 * k)))
-                 for r in offsets for k in range(16))
+        spots = ((via.x + r * math.cos(math.radians(7.5 * k)), via.y + r * math.sin(math.radians(7.5 * k)))
+                 for r in offsets for k in range(48))
         for x, y in spots:
             if copper.via_ok(x, y, *VIA, "GND"):
                 copper.add_via(x, y, *VIA, "GND", locked=False)
@@ -3278,7 +3288,17 @@ def finish_touches(target, path):
     print(f"{target}: tidied overlapping and dead-end tracks (removed, added) {tidy_tracks(target, path)}")
     polish(target, path)
     print(f"{target}: removed {remove_dangling(target, path)} dangling tracks and vias")
+    late_guards(target, path)
     report(target, show=200)
+
+
+def late_guards(target, path):
+    """仕上げ (polish) でビアが動いたあと、脇に GND のビアが無くなった信号のビアに打ち直す。"""
+    board = pcbnew.LoadBoard(str(path))
+    count = guard_vias(board, target)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    board.Save(str(path))
+    print(f"{target}: GND vias beside signal vias after polish {count}")
 
 
 def add_pours(board, target):
@@ -3451,7 +3471,7 @@ def lay_out(target, path):
     # 結ぶ足など) は、ここで外す。相手のビアは線をたどって 2 mm より先か、まだ打っていないことがあり、fanout の
     # 「もうビアへつながっている」の判定にかからない (外さないと横にビアを打つ)
     wired = {"U502.3", "U502.1", "U701.38", "U201.8", "U202.3", "C115.1", "J501.B9", "C601.1", "D501.2", "U501.33", "U501.34",
-             "FB501.1", "R602.1", "D502.1", "R517.1"} if target == "debix" else set()
+             "FB501.1", "R602.1", "D502.1", "R517.1", "C507.2"} if target == "debix" else set()
     before = len(copper.vias)
     failed = copper.fanout(FANOUT, more=MORE_VIAS, skip=module_pads | wired)
     print(f"{target}: plane fanout {len(copper.vias) - before} vias, could not connect {failed}")
@@ -3515,6 +3535,7 @@ def run(target, path):
     if "--gloss" in sys.argv:                 # 仕上げの gloss だけ (今の配線に)
         polish(target, path)
         print(f"{target}: removed {remove_dangling(target, path)} dangling tracks and vias")
+        late_guards(target, path)
         report(target, show=200)
         return
     if "--more" in sys.argv:
