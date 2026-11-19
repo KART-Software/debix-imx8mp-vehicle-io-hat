@@ -1,0 +1,5 @@
+(version 1)
+# RF の線と同じ層の GND ベタを離す (近いとコプレーナ線路になってインピーダンスが下がる)
+(rule rf_pour
+  (condition "A.NetClass == 'RF' && B.Type == 'Zone'")
+  (constraint clearance (min 0.5mm)))
