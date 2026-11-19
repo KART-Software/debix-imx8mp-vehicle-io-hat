@@ -80,8 +80,8 @@ def erc():
 
 
 def kicad_netlist(schematic):
-    from netlist import export_netlist, read_netlist
-    return read_netlist(export_netlist(schematic))
+    import sch_netlist
+    return sch_netlist.read(schematic)
 
 
 def check_intent(pro, comps, pad_net):

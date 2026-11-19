@@ -14,7 +14,11 @@ sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parent / "blocks")]
 
 import floorplan  # noqa: E402
 import pcb  # noqa: E402
-from build_pcb import build  # noqa: E402
+from build_pcb import build as build_all  # noqa: E402
+
+
+def build():
+    return build_all()[0]
 
 OUT = ROOT / "out" / "v2"
 S = 15                      # 1 mm あたりの画素数
@@ -108,9 +112,7 @@ def areas(board):
         for ref, part in board.parts.items():
             if floorplan.SHEET_BLOCK.get(part["sheetname"]) != name:
                 continue
-            side = "F" if ref in floorplan.FRONT[name] else "B"
-            if ref == "J1":
-                side = "B"
+            side = board.side(ref) if ref in board.placed else "F" if ref in floorplan.FRONT[name] else "B"
             x0, y0, x1, y1 = board.courtyard(ref)
             used[side] += (x1 - x0) * (y1 - y0)
             count[side] += 1

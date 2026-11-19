@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pcbnew
 
-import netlist
+import sch_netlist
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "v2" / "debix"
@@ -74,7 +74,7 @@ def load_footprint(fpid):
 
 class Board:
     def __init__(self, schematic=OUT / f"{NAME}.kicad_sch"):
-        self.parts, self.pad_net = netlist.read(schematic)
+        self.parts, self.pad_net = sch_netlist.read(schematic)
         self.board = pcbnew.BOARD()
         self.board.SetCopperLayerCount(4)
         self.board.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
@@ -282,3 +282,22 @@ def write_project(path):
     data["net_settings"] = {"classes": classes, "meta": {"version": 5}, "net_colors": None, "netclass_assignments": None,
                             "netclass_patterns": patterns}
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":      # python3 pcb.py Lib:Footprint ... → パッドの位置と大きさ (フットプリントの座標、Y は上向き)
+    import sys
+    for fpid in sys.argv[1:]:
+        fp = load_footprint(fpid)
+        box = fp.GetCourtyard(pcbnew.F_CrtYd).BBox()
+        print(f"{fpid}: コートヤード x {pcbnew.ToMM(box.GetLeft()):.2f}..{pcbnew.ToMM(box.GetRight()):.2f}"
+              f"  y {-pcbnew.ToMM(box.GetBottom()):.2f}..{-pcbnew.ToMM(box.GetTop()):.2f}")
+        seen = set()
+        for pad in fp.Pads():
+            key = (pad.GetNumber(), pad.GetPosition().x, pad.GetPosition().y)
+            if key in seen:
+                continue
+            seen.add(key)
+            b = pad.GetBoundingBox()
+            kind = "穴" if pad.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH) else ""
+            print(f"   {pad.GetNumber():>3} ({pcbnew.ToMM(pad.GetPosition().x):6.2f}, {-pcbnew.ToMM(pad.GetPosition().y):6.2f})"
+                  f"  {pcbnew.ToMM(b.GetWidth()):.2f} x {pcbnew.ToMM(b.GetHeight()):.2f} {kind}")

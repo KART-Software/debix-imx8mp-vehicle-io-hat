@@ -1,20 +1,33 @@
 """基板を白紙から組み立てる。
 
-    python3 v2/tools/build_pcb.py            # v2/debix/debix-hat-v2.kicad_pcb を作る
+    python3 v2/tools/build_pcb.py                  # 全部: v2/debix/debix-hat-v2.kicad_pcb
+    python3 v2/tools/build_pcb.py --block power_in # そのブロックだけを載せた基板を out/v2/blocks/ に作り、DRC をかける
+                                                   # (名前はシート名の小文字。複数なら , で区切る)
 
-段階 2 の時点: 外形、層構成、設計ルール、位置の決まっている部品まで。ブロックの中の部品は基板の外に並ぶ。
+手順: 位置の決まっている部品 → 各ブロックの配置 (PLACE) → 各ブロックの配線 (ROUTES) → GND のベタ → 保存。
 """
+import shutil
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parent / "blocks")]
 
+import blocks  # noqa: E402
+import check  # noqa: E402
+import finish  # noqa: E402
 import floorplan  # noqa: E402
 import pcb  # noqa: E402
+import route  # noqa: E402
+
+# (ブロックのファイル, シート名, {n})
+BLOCKS = [("host", "HOST", ""), ("power_in", "POWER_IN", ""), ("power_3v3", "POWER_3V3", ""), ("can", "CAN1", "3"),
+          ("can", "CAN2", "4"), ("gnss", "GNSS", ""), ("adc", "ADC", ""), ("sw_in", "SW_IN", ""), ("rtc", "RTC", ""),
+          ("main_conn", "MAIN_CONN", "")]
 
 
-def build():
+def base():
     b = pcb.Board()
     for i, (x, y) in enumerate(pcb.HOLES, start=1):
         b.place(f"H{i}", x, y)
@@ -28,7 +41,67 @@ def build():
     return b
 
 
+def build(only=None, stop_on_error=False):
+    """基板を組み立てる。only にシート名 (小文字) の集合を渡すと、そのブロックだけ載せる。
+    (基板, ルータ, [ブロック], {ブロック名: 失敗した行})"""
+    b = base()
+    used = [blocks.Block(module, sheet, n) for module, sheet, n in BLOCKS if only is None or sheet.lower() in only]
+    for blk in used:
+        blk.place(b)
+    r = route.Router(b)
+    for rect in floorplan.ISOLATION:
+        r.keepout(rect)
+    for x, y in pcb.HOLES:
+        r.keepout((x - 3.0, y - 3.0, x + 3.0, y + 3.0))
+    for rect in floorplan.VIA_FREE:
+        r.keepout(rect, what="via")
+    failed = {}
+    for blk in used:
+        bad = blk.apply_routes(b, r, stop_on_error)
+        if bad:
+            failed[blk.sheet_name] = bad
+    return b, r, used, failed
+
+
+
+
+def report_block(only):
+    b, r, used, failed = build(only)
+    finish.add_ground(b)
+    out = ROOT / "out" / "v2" / "blocks" / "_".join(sorted(only))
+    out.mkdir(parents=True, exist_ok=True)
+    path = b.save(out / f"{pcb.NAME}.kicad_pcb")
+    for blk in used:
+        missing = blk.missing(b)
+        print(f"{blk.sheet_name}: 部品 {len(blk.refs()) - len(missing)} / {len(blk.refs())} 個を配置、配線 {len(blk.routes)} 行"
+              + (f"、未配置 {' '.join(missing)}" if missing else ""))
+        for i, row, why in failed.get(blk.sheet_name, []):
+            print(f"   行 {i} が置けない: {why}\n      {row}")
+    res = check.drc(path, parity=False, refill=True)
+    print("  ", check.summary(res))
+    for kind, text, items in check.violations(res)[:25]:
+        print("     ", kind, "|", text[:70], "|", "; ".join(f"{d[:42]} {w}" for d, w in items))
+    refs = set().union(*(blk.refs() for blk in used)) & set(b.placed)
+    defer = set()
+    for blk in used:
+        defer |= {blk.net(b, n) for n in blk.defer}
+    inner = check.internal_open(res, refs, defer)
+    print(f"   ブロックの中の未接続 {len(inner)}")
+    for net, texts in inner[:40]:
+        print("     ", net, "|", " ↔ ".join(t[:60] for t in texts))
+    return path
+
+
 if __name__ == "__main__":
-    board = build()
-    print(board.save())
-    print(f"置いた部品 {len(board.placed)} / {len(board.fps)}")
+    if "--block" in sys.argv:
+        print(report_block(set(sys.argv[sys.argv.index("--block") + 1].split(","))))
+    else:
+        board, router, used, failed = build()
+        finish.add_ground(board)
+        saved = board.save()
+        print(saved)
+        print(check.summary(check.drc(saved, refill=True)))
+        print(f"置いた部品 {len(board.placed)} / {len(board.fps)}")
+        for name, rows in failed.items():
+            for i, row, why in rows:
+                print(f"{name} 行 {i}: {why}")
