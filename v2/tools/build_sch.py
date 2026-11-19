@@ -1,0 +1,198 @@
+"""ブロックの定義から回路図を作り、確かめる。
+
+    python3 v2/tools/build_sch.py            # 作って、ERC と照合
+    python3 v2/tools/build_sch.py --pdf      # さらに out/v2/sch/ に PDF と PNG (シートごと)
+
+照合は 3 つ:
+  1. 線から求めたつながりが、ブロックに書いた意図と一致する (sch.py が書き出す前に調べる)
+  2. KiCad が出すネットリストが、ブロックに書いた意図と全ピンで一致する
+  3. 今の基板の回路図 (debix/debix-hat.kicad_sch) と、部品・値・フットプリント・パッドのつながりが一致する
+     (ネットの名前ではなく、つながっているパッドの組で比べる)
+  さらに tools/check_netlist.py (仕様から書いた接続表) で 0 件。
+"""
+import importlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path[:0] = [str(HERE), str(HERE.parent / "blocks"), str(ROOT / "tools")]
+
+from sch import G, Project, RAILS  # noqa: E402
+
+NAME = "debix-hat-v2"
+OUT = HERE.parent / "debix"
+# (ブロック, シート名, {n}, 最上位での位置, {ポート: 最上位のネット})
+BLOCKS = [
+    ("host", "HOST", "", G(30, 40), {}),
+    ("power_in", "POWER_IN", "", G(110, 40), {}),
+    ("power_3v3", "POWER_3V3", "", G(110, 56), {}),
+    ("can", "CAN1", "3", G(110, 72), {"TXD": "CAN1_TXD", "RXD": "CAN1_RXD", "CANH": "CAN1_H", "CANL": "CAN1_L"}),
+    ("can", "CAN2", "4", G(110, 90), {"TXD": "CAN2_TXD", "RXD": "CAN2_RXD", "CANH": "CAN2_H", "CANL": "CAN2_L"}),
+    ("gnss", "GNSS", "", G(110, 108), {}),
+    ("adc", "ADC", "", G(110, 140), {}),
+    ("sw_in", "SW_IN", "", G(110, 172), {}),
+    ("rtc", "RTC", "", G(30, 150), {}),
+    ("main_conn", "MAIN_CONN", "", G(210, 40), {}),
+]
+
+
+def project():
+    pro = Project(OUT, NAME, "DEBIX Infinity HAT (v2: ブロックごとの設計)")
+    sheets = {}
+    for module, name, n, at, nets in BLOCKS:
+        if module not in sheets:
+            sheets[module] = importlib.import_module(module).schematic()
+        pro.box(sheets[module], name, n, at, nets)
+    pro.top.text("DEBIX Infinity HAT (v2)。シート 1 枚 = 基板のブロック 1 つ。ブロックのあいだの信号はラベルの名前でつながる", G(20, 20), 2.5)
+    for i in range(4):
+        pro.top.part("Mechanical:MountingHole", f"H{i + 1}", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5", G(214 + 10 * i, 190), {},
+                     fields=((0, -3.2), (0, 3.2)))
+    return pro
+
+
+def write_support():
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "sym-lib-table").write_text(
+        '(sym_lib_table\n\t(version 7)\n'
+        '\t(lib (name "hat")(type "KiCad")(uri "${KIPRJMOD}/../../lib/hat.kicad_sym")(options "")(descr "HAT symbols"))\n'
+        '\t(lib (name "hat_modules")(type "KiCad")(uri "${KIPRJMOD}/../../lib/hat_modules.kicad_sym")(options "")(descr "HAT modules"))\n)\n')
+    (OUT / "fp-lib-table").write_text(
+        '(fp_lib_table\n\t(version 7)\n'
+        '\t(lib (name "hat")(type "KiCad")(uri "${KIPRJMOD}/../../lib/hat.pretty")(options "")(descr "HAT footprints"))\n)\n')
+    pro = OUT / f"{NAME}.kicad_pro"
+    if not pro.exists():
+        pro.write_text(json.dumps({"meta": {"filename": pro.name, "version": 3}}, indent=2) + "\n")
+
+
+def erc():
+    report = ROOT / "out" / "v2" / "erc.rpt"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["kicad-cli", "sch", "erc", str(OUT / f"{NAME}.kicad_sch"), "-o", str(report), "--severity-all"],
+                   capture_output=True, text=True)
+    text = report.read_text()
+    lines = [l for l in text.splitlines() if l.startswith("[") or l.strip().startswith("@")]
+    count = sum(int(n) for n in re.findall(r"ERC messages: (\d+)", text))
+    return count, lines
+
+
+def kicad_netlist(schematic):
+    from netlist import export_netlist, read_netlist
+    return read_netlist(export_netlist(schematic))
+
+
+def check_intent(pro, comps, pad_net):
+    """照合 2: KiCad のネットリストと、ブロックに書いた意図。"""
+    problems = []
+    want = {}       # (ref, pin) → 鍵
+    for sheet, name, n, _, nets, _ in pro.boxes:
+        for (ref, pin), net in sheet.nets().items():
+            ref = ref.replace("{n}", n)
+            if net is None:
+                key = None
+            elif net in RAILS:
+                key = net
+            elif net in sheet.port_shape:
+                key = ("top", nets.get(net, net))
+            else:
+                key = (name, net)
+            want[(ref, pin)] = key
+    for (ref, pin), net in pro.top.nets().items():
+        want[(ref, pin)] = None if net is None else net if net in RAILS else ("top", net)
+    by_net, by_key = {}, {}
+    for pad, key in want.items():
+        net = pad_net.get(pad)
+        if net is None:
+            problems.append(f"{pad[0]}.{pad[1]}: ネットリストに無い")
+        elif key is None:
+            if not net.startswith("unconnected-"):
+                problems.append(f"{pad[0]}.{pad[1]}: 未接続のはずが {net}")
+        else:
+            by_net.setdefault(net, set()).add(key)
+            by_key.setdefault(key, set()).add(net)
+    for pad in pad_net:
+        if pad not in want:
+            problems.append(f"{pad[0]}.{pad[1]}: 意図に無いピン")
+    problems += [f"ネット {net} に別々の意図 {sorted(map(str, keys))}" for net, keys in by_net.items() if len(keys) > 1]
+    problems += [f"意図 {key} が {sorted(nets)} に分かれている" for key, nets in by_key.items() if len(nets) > 1]
+    return problems
+
+
+def check_same_as_old(comps, pad_net, only=None):
+    """照合 3: 今の基板の回路図と同じ回路か。only を渡すと、その部品番号だけで比べる (作りかけの確認用)。"""
+    old_comps, old_pads = kicad_netlist(ROOT / "debix" / "debix-hat.kicad_sch")
+    problems = []
+    refs = set(only) if only else set(old_comps) | set(comps)
+    for ref in sorted(refs):
+        a, b = old_comps.get(ref), comps.get(ref)
+        if not a or not b:
+            problems.append(f"{ref}: {'新しい回路図に無い' if a else '今の回路図に無い'}")
+        elif (a["value"], a["footprint"]) != (b["value"], b["footprint"]):
+            problems.append(f"{ref}: 値かフットプリントが違う {a['value']} {a['footprint']} / {b['value']} {b['footprint']}")
+
+    def groups(pads):
+        nets = {}
+        for (ref, pin), net in pads.items():
+            if ref in refs:
+                nets.setdefault(net, set()).add((ref, pin))
+        return {frozenset(v) for v in nets.values()}
+
+    if only:        # 一部だけのとき: 同じネットにいるパッドの組が、その部品の範囲で同じか
+        old, new = groups(old_pads), groups(pad_net)
+    else:
+        old, new = groups(old_pads), groups(pad_net)
+    for g in sorted(old - new, key=sorted):
+        problems.append("今の回路図だけにあるつながり: " + " ".join(f"{r}.{p}" for r, p in sorted(g))[:300])
+    for g in sorted(new - old, key=sorted):
+        problems.append("新しい回路図だけにあるつながり: " + " ".join(f"{r}.{p}" for r, p in sorted(g))[:300])
+    return problems
+
+
+def check_spec():
+    """仕様から書いた接続表 (tools/check_netlist.py) との照合。"""
+    import check_netlist
+    check_netlist.EXPECT["v2"] = (str(OUT / f"{NAME}.kicad_sch"), check_netlist.EXPECT["debix"][1])
+    return check_netlist.check("v2")
+
+
+def pdf():
+    out = ROOT / "out" / "v2" / "sch"
+    out.mkdir(parents=True, exist_ok=True)
+    target = out / f"{NAME}.pdf"
+    subprocess.run(["kicad-cli", "sch", "export", "pdf", str(OUT / f"{NAME}.kicad_sch"), "-o", str(target)],
+                   capture_output=True, text=True)
+    subprocess.run(["pdftoppm", "-png", "-r", "110", str(target), str(out / "page")], capture_output=True, text=True)
+    return sorted(out.glob("page-*.png"))
+
+
+def main():
+    write_support()
+    pro = project()
+    pro.write()
+    count, lines = erc()
+    print(f"ERC: {count} 件")
+    for l in lines[:40]:
+        print("   ", l)
+    comps, pad_net = kicad_netlist(OUT / f"{NAME}.kicad_sch")
+    print(f"部品 {len(comps)} 個、ピン {len(pad_net)} 本")
+    p2 = check_intent(pro, comps, pad_net)
+    print(f"照合 2 (意図とネットリスト): {len(p2)} 件")
+    for l in p2[:30]:
+        print("   ", l)
+    partial = len(comps) < 196
+    p3 = check_same_as_old(comps, pad_net, only=set(comps) if partial else None)
+    print(f"照合 3 (今の回路図と同じか{'、できた分だけ' if partial else ''}): {len(p3)} 件")
+    for l in p3[:30]:
+        print("   ", l)
+    spec = check_spec() if not partial else True
+    if "--pdf" in sys.argv:
+        for png in pdf():
+            print(png)
+    return 0 if not (count or p2 or p3) and spec else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
