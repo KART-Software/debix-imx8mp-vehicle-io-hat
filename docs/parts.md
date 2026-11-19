@@ -21,7 +21,7 @@
 | GNSS | ZED-X20P | `RF_GPS:ZED-F9P` (ピン互換) | `RF_GPS:ublox_ZED` | 未 (マニュアルの推奨寸法との照合が残る) |
 | V_USB 用 LDO | TPS7A2033PDBVR | `Regulator_Linear:TPS7A20xxxDBV` | `Package_TO_SOT_SMD:SOT-23-5` | 未 |
 | USB の ESD 保護 | TPD2E2U06DRLR | `Power_Protection:TPD2E2U06DRL` | `Package_TO_SOT_SMD:SOT-553` | 未 |
-| RTC (DEBIX 版) | RV-3028-C7 | `Timer_RTC:RV-3028-C7` | `Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm` | 未 |
+| RTC (DEBIX 版) | RV-3032-C7-32.768kHz-2.5ppm-TA-QA (RV-3028-C7 の在庫が無いので替えた。2026-11-19) | `hat:RV-3032-C7` (`gen_symbols.py` が KiCad の RV-3028-C7 の記号を写し、ピン番号だけ付け替える) | `Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm` | 未 (ピン番号はデータシートのブロック図と照合済み。ランドは未照合) |
 | CAN コントローラ (Pi 5 版) | MCP2518FDT-E/QBB | `hat:MCP2518FD_QBB` (ピン番号は標準の `Interface_CAN_LIN:MCP2518FD-xQBB` と同じ。配線しやすいピン並びにしたもの) | `Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm` | 未 |
 | 40 MHz 発振器 (Pi 5 版) | SiT8924BA-22-33E-40.000000 | `Oscillator:SiT8008xx-2x-xxE` | `Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm` | 済 |
 | ID EEPROM (Pi 5 版) | CAT24C32YI-GT3 | `Memory_EEPROM:CAT24C256` (ピン互換) | `Package_SO:TSSOP-8_4.4x3mm_P0.65mm` | 未 |

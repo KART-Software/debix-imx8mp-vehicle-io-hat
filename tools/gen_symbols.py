@@ -17,7 +17,10 @@ PARTS を編集して再実行する:
   MCP2518FD     Microchip DS20006027、VDFN-14 (KiCad 標準シンボルと同じピン番号)
   ADS8688A モジュール  github.com/ORyomei/ads8688a-module の PcbLib のパッド番号と、
                        モジュール基板 (PcbDoc) で各パッドの下にある信号
+  RV-3032-C7    Micro Crystal RV-3032-C7 データシートのブロック図 (KiCad の RV-3028-C7 の記号を写し、
+                ピンの番号だけ付け替える。外形とピンの位置は同じなので、回路図の線はそのまま)
 """
+import re
 import subprocess
 from pathlib import Path
 
@@ -137,6 +140,43 @@ PARTS = [
 ]
 
 
+# 標準ライブラリの記号を写して、ピンの番号だけ付け替えるもの。numbers は ピン名 → 新しい番号。
+STOCK = Path("/usr/share/kicad/symbols")
+COPIES = [
+    {
+        "name": "RV-3032-C7",
+        "from": ("Timer_RTC", "RV-3028-C7"),
+        "numbers": {"VBACKUP": "1", "SDA": "2", "~{INT}": "3", "EVI": "4", "VSS": "5", "VDD": "6", "CLKOUT": "7", "SCL": "8"},
+        "datasheet": "https://www.microcrystal.com/fileadmin/Media/Products/RTC/App.Manual/RV-3032-C7_App-Manual.pdf",
+        "description": "Temperature compensated Realtime Clock/Calendar, I2C, backup switchover and trickle charger, "
+                       "1.3 V to 5.5 V, MicroCrystal C7",
+    },
+]
+
+
+def copied(part):
+    lib, name = part["from"]
+    text = (STOCK / f"{lib}.kicad_sym").read_text()
+    start = text.index(f'(symbol "{name}"')
+    depth, end = 0, start
+    while True:
+        depth += {"(": 1, ")": -1}.get(text[end], 0)
+        end += 1
+        if depth == 0:
+            break
+    block = text[start:end].replace(f'"{name}', f'"{part["name"]}')
+    block = re.sub(r'\(property "Datasheet" "[^"]*"', f'(property "Datasheet" "{part["datasheet"]}"', block)
+    block = re.sub(r'\(property "Description" "[^"]*"', f'(property "Description" "{part["description"]}"', block)
+
+    def renumber(m):
+        pin_name = re.search(r'\(name "([^"]+)"', m.group(0)).group(1)
+        return re.sub(r'\(number "\d+"', f'(number "{part["numbers"][pin_name]}"', m.group(0))
+
+    block, n = re.subn(r'\(pin \w+ line\n.*?\(number "\d+"', renumber, block, flags=re.S)
+    assert n == len(part["numbers"]) == len(set(part["numbers"].values())), part["name"]
+    return "\t" + block + "\n"
+
+
 def prop(key, value, x, y, hide=False):
     hidden = " (hide yes)" if hide else ""
     return f'\t\t(property "{key}" "{value}" (at {x:.2f} {y:.2f} 0){hidden} {FONT})\n'
@@ -219,6 +259,10 @@ def main():
             if part.get("lib", "hat") == lib:
                 body.append(symbol(part))
                 print(f'{lib}:{part["name"]}: {check(part)} pins')
+        for part in COPIES:
+            if part.get("lib", "hat") == lib:
+                body.append(copied(part))
+                print(f'{lib}:{part["name"]}: copied from {":".join(part["from"])}, {len(part["numbers"])} pins renumbered')
         body.append(')\n')
         path = lib_dir / f"{lib}.kicad_sym"
         path.write_text("".join(body))

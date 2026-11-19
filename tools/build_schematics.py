@@ -619,27 +619,28 @@ def sw_in():
 
 def rtc():
     s = Sheet(COMMON / "rtc.kicad_sch", 8)
-    s.text("RTC: RV-3028-C7 with rechargeable backup cell (trickle charge set in the RTC)", (30, 14), 2.5)
-    s.part("Timer_RTC:RV-3028-C7", "U801", "RV-3028-C7", "Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm",
-           (120, 80), {7: "+3V3", 5: "GND", 3: "I2C_SCL", 4: "I2C_SDA", 2: "RTC_INT",
-                       6: "RTC_VBAT", 1: "_CLKOUT", 8: "_EVI"})
+    s.text("RTC: RV-3032-C7 with rechargeable backup cell (trickle charge set in the RTC)", (30, 14), 2.5)
+    # RV-3028-C7 の在庫が無いので RV-3032-C7 (同じ外形、ピン配置は VSS 以外すべて違う。2026-11-19)
+    s.part("hat:RV-3032-C7", "U801", "RV-3032-C7", "Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm",
+           (120, 80), {6: "+3V3", 5: "GND", 8: "I2C_SCL", 2: "I2C_SDA", 3: "RTC_INT",
+                       1: "RTC_VBAT", 7: "_CLKOUT", 4: "_EVI"})
     s.place_fields("U801", reference=(13.5, 9.0, "left"), value=(13.5, 11.1, "left"))
 
     # 電源と I2C のプルアップ (DEBIX 側にプルアップがあれば実装しない)
-    s.wire("U801.7", (118, 62), (72, 62))
+    s.wire("U801.6", (118, 62), (72, 62))
     s.power("+3V3", (72, 62))
     cap(s, "C801", "100n", (110, 62), "+3V3", "GND")
     s.wire((102, 62), (102, 70))
     res(s, "R803", "4.7k", (102, 70), "+3V3", "I2C_SCL")
-    s.wire("U801.3", (96, 76))
+    s.wire("U801.8", (96, 76))
     s.port("I2C_SCL", "input", at=(96, 76))
     s.wire((78, 62), (78, 72))
     res(s, "R804", "4.7k", (78, 72), "+3V3", "I2C_SDA")
-    s.wire("U801.4", (72, 78))
+    s.wire("U801.2", (72, 78))
     s.port("I2C_SDA", "bidirectional", at=(72, 78))
 
     # バックアップ電池。充電は RTC 内蔵のトリクル充電。
-    s.wire("U801.6", (120, 56), (136, 56))
+    s.wire("U801.1", (120, 56), (136, 56))
     s.flag("RTC_VBAT", (125, 56))
     cap(s, "C802", "100n", (130, 56), "RTC_VBAT", "GND")
     s.wire((136, 56), (146, 56))
@@ -649,12 +650,12 @@ def rtc():
 
     # INT はオープンドレイン
     res(s, "R802", "10k", (144, 72), "+3V3", "RTC_INT")
-    s.wire("U801.2", (150, 78))
+    s.wire("U801.3", (150, 78))
     s.port("RTC_INT", "output", at=(150, 78), angle=0)
-    s.wire("U801.1", (136, 82))
+    s.wire("U801.7", (136, 82))
     testpoint(s, "TP801", "CLKOUT", (136, 82), "_CLKOUT")
     s.place_fields("TP801", reference=(2.0, 1.4, "left"), value=(2.0, 3.4, "left"))
-    s.wire("U801.8", (98, 82))
+    s.wire("U801.4", (98, 82))
     res(s, "R805", "10k", (104, 82), "_EVI", "GND")                 # 未使用の入力は固定
     testpoint(s, "TP802", "EVI", (98, 82), "_EVI")
     s.place_fields("TP802", reference=(-2.0, 1.4, "right"), value=(-2.0, 3.4, "right"))

@@ -65,14 +65,14 @@ EXPECT = {
         # COMMON と同じ名前の行は、その行にピンを足す
         ("GND", "J1.5 J1.7 J1.39 J1.40 U801.5"),
         ("5V", "J1.6 J1.8"),
-        ("3V3", "U801.7"),
+        ("3V3", "U801.6"),   # RV-3032-C7: 1 VBACKUP、2 SDA、3 INT、4 EVI、5 VSS、6 VDD、7 CLKOUT、8 SCL
         ("Linux コンソール RX", "J1.9 J3.3"), ("Linux コンソール TX", "J1.11 J3.2"),
         ("ONOFF", "J1.10 J901.34"), ("SYS_nRST", "J1.12 J901.10"),
         ("GNSS UART2 TX", "J1.13"), ("UART3 TX → R516 (1 kΩ)", "J1.15 R516.1"),
         ("ADC CS", "J1.14 U601.23"), ("ADC・SW MOSI", "J1.16"),
         ("ADC・SW MISO", "J1.18"), ("ADC・SW SCLK", "J1.20"),
         ("M7 コンソール RX", "J1.17 J3.6"), ("M7 コンソール TX", "J1.19 J3.5"),
-        ("I2C4 SCL", "J1.21 U801.3"), ("I2C4 SDA", "J1.23 U801.4"),
+        ("I2C4 SCL", "J1.21 U801.8"), ("I2C4 SDA", "J1.23 U801.2"),
         ("スイッチ IC CS", "J1.22 U701.15"), ("スイッチ IC INT", "J1.25 U701.24"),
         ("ECSPI2 MOSI", "J1.24 U501.43"), ("ECSPI2 MISO", "J1.26 U501.42"),
         ("ECSPI2 SCLK", "J1.28 U501.45"), ("GNSS CS", "J1.29 U501.44"),
@@ -80,11 +80,11 @@ EXPECT = {
         ("GNSS RESET", "J1.30 U501.49"), ("GNSS EXTINT", "J1.32 U501.51"),
         ("CAN1 TXD", "J1.31 U301.1"), ("CAN1 RXD", "J1.33 U301.4"),
         ("CAN2 TXD", "J1.35 U401.1"), ("CAN2 RXD", "J1.37 U401.4"),
-        ("RTC INT", "J1.34 U801.2"),
+        ("RTC INT", "J1.34 U801.3"),
         # 36・38 番は既定で閉じたジャンパ JP2・JP3 を通って PPS につながる。J4 はその J2 側 (バックライト用)
         ("PPS", "U501.53 JP1.3 JP2.1 JP3.1"),
         ("J2 36 番 → J4", "J1.36 J4.1 JP2.2"), ("J2 38 番 → J4", "J1.38 J4.2 JP3.2"),
-        ("RTC バックアップ", "U801.6 R801.1"),
+        ("RTC バックアップ", "U801.1 R801.1"),
     ]),
     "rpi5": ("rpi5/rpi5-hat.kicad_sch", COMMON + [
         # J1 は Raspberry Pi の 40 ピンヘッダ (docs/pinmap-rpi5.md)
