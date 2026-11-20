@@ -132,8 +132,9 @@ class Router:
                 self._add(Shape("circle", (x, y, r), "FGIB", "__hole__", tag, hole=r) if abs((x1 - x0) - (y1 - y0)) < 0.01
                           else Shape("rect", (x0, y0, x1, y1), "FGIB", "__hole__", tag, hole=1.0))
                 continue
-            layers = "FGIB" if attr == pcbnew.PAD_ATTRIB_PTH else ("B" if fp.IsFlipped() else "F")
-            if not any(pad.IsOnLayer(pcb.LAYERS[l]) for l in layers):
+            # 面実装のパッドは、実際に銅箔のある面で見る (基板の縁に挟む SMA は、裏返さなくても裏面にパッドがある)
+            layers = "FGIB" if attr == pcbnew.PAD_ATTRIB_PTH else "".join(l for l in "FB" if pad.IsOnLayer(pcb.LAYERS[l]))
+            if not layers:
                 continue            # ペーストだけのパッドなど
             round_pad = pad.GetShape(pcbnew.F_Cu if "F" in layers else pcbnew.B_Cu) == pcbnew.PAD_SHAPE_CIRCLE
             if round_pad:
@@ -192,7 +193,7 @@ class Router:
                 need = half + self._gap(net, s.net)
             if d < need - 1e-4:
                 return f"{s.tag or s.kind} ({s.net}) まで {d - half:.3f} mm"
-            if s.hole and s.net != net:           # ほかのネットの穴: 穴の縁からも離す
+            if s.hole and s.net != net and s.net != "__hole__":   # ほかのネットの穴: 穴の縁からも離す (めっき無しの穴は上で見た)
                 cx, cy = (s.geom[0], s.geom[1]) if s.kind == "circle" else ((s.geom[0] + s.geom[2]) / 2, (s.geom[1] + s.geom[3]) / 2)
                 if _pt_seg((cx, cy), a, b) - s.hole < half + HOLE - 1e-4:
                     return f"{s.tag} の穴"

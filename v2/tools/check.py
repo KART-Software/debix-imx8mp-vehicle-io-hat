@@ -18,7 +18,10 @@ ROOT = HERE.parents[1]
 def drc(path, parity=True, refill=False):
     """kicad-cli の DRC をかけて結果 (dict) を返す。refill=True なら、先にベタを塗り直して基板を保存する
     (kicad-cli が塗ると、.kicad_dru の RF の線のまわりの間隔などのルールが効く)。"""
-    out = ROOT / "out" / "v2" / f"{Path(path).stem}-drc.json"
+    path = Path(path).resolve()
+    main = path.parent == ROOT / "v2" / "debix"
+    # ブロック単体の基板は、その基板の隣に出す (同時に走らせてもぶつからない)
+    out = ROOT / "out" / "v2" / f"{path.stem}-drc.json" if main else path.with_name(f"{path.stem}-drc.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     cmd = ["kicad-cli", "pcb", "drc", str(path), "--format", "json", "--severity-error", "-o", str(out)]
     if parity:
