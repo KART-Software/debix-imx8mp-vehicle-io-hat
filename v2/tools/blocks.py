@@ -10,7 +10,9 @@
     PORTS  = {ネット: (点, 層)}                            # ブロックの外へつなぐ端
     DEFER  = {ネット, ...}                                 # ブロックの中ではつなぎ切らないネット (幹線や電源の木に任せる)
 
-点は (x, y)、"REF.pad" (パッドの中心)、("REF.pad", dx, dy) (パッドの中心からのずれ) のどれか。
+点は (x, y)、"REF.pad" (パッドの中心)、("REF.pad", dx, dy) (パッドの中心からのずれ)、("abs", x, y) (基板座標) のどれか。
+2 回使うブロックで、番号ごとに違う分は PLACE_N = {"3": {...}}、ROUTES_N = {"3": [...]} に書く (共通の表のあとに足す)。
+PLACE の値も ("abs", x, y, 回転, 面) と書けば基板座標。
 ネットは回路図に書いた名前 ("BUCK_SW"、"_cboot"、"+5V" など)。部品番号の {n} は、2 回使うブロックの番号に置き換わる。
 層は F (部品面)、I (内層 2)、B (裏面)。
 """
@@ -33,8 +35,8 @@ class Block:
         self.sheet = _SHEETS[module]
         key = sheet.lower()
         self.ox, self.oy = floorplan.ORIGINS[key]
-        self.place_table = getattr(self.mod, "PLACE", {})
-        self.routes = getattr(self.mod, "ROUTES", [])
+        self.place_table = {**getattr(self.mod, "PLACE", {}), **getattr(self.mod, "PLACE_N", {}).get(n, {})}
+        self.routes = list(getattr(self.mod, "ROUTES", [])) + list(getattr(self.mod, "ROUTES_N", {}).get(n, []))
         self.defer = set(getattr(self.mod, "DEFER", ()))
 
     def ref(self, name):
@@ -56,6 +58,8 @@ class Block:
         if isinstance(p, str):
             ref, num = p.split(".")
             return board.pad(self.ref(ref), num)
+        if p[0] == "abs":
+            return (round(p[1], 4), round(p[2], 4))
         if isinstance(p[0], str):
             ref, num = p[0].split(".")
             x, y = board.pad(self.ref(ref), num)
@@ -63,12 +67,16 @@ class Block:
         return (round(self.ox + p[0], 4), round(self.oy + p[1], 4))
 
     def place(self, board):
-        for name, (x, y, rot, side) in self.place_table.items():
+        for name, row in self.place_table.items():
+            if row[0] == "abs":
+                x, y, rot, side = row[1:]
+            else:
+                x, y, rot, side = self.ox + row[0], self.oy + row[1], row[2], row[3]
             if "." in name:
                 ref, num = name.split(".")
-                board.place_pad(f"{self.ref(ref)}.{num}", self.ox + x, self.oy + y, rot, side)
+                board.place_pad(f"{self.ref(ref)}.{num}", x, y, rot, side)
             else:
-                board.place(self.ref(name), self.ox + x, self.oy + y, rot, side)
+                board.place(self.ref(name), x, y, rot, side)
 
     def missing(self, board):
         return sorted(r for r in self.refs() if r not in board.placed)
