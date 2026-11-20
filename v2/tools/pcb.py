@@ -278,7 +278,11 @@ class Board:
         text = path.read_text()
         if "(stackup" not in text:          # 層構成は Python の API から書けないので、保存したファイルに書き足す
             at = text.index("(setup") + len("(setup")
-            path.write_text(text[:at] + "\n" + stackup_text() + text[at:])
+            text = text[:at] + "\n" + stackup_text() + text[at:]
+        # 自作フットプリントの 3D データは「基板の 1 つ上の lib/」を指している。基板の場所からの相対パスに直す
+        lib = Path("${KIPRJMOD}") / Path(*[".."] * len(path.resolve().parent.relative_to(ROOT).parts)) / "lib" \
+            if path.resolve().is_relative_to(ROOT) else ROOT / "lib"
+        path.write_text(text.replace("${KIPRJMOD}/../lib/", f"{lib}/"))
         write_project(path.with_suffix(".kicad_pro"))
         path.with_suffix(".kicad_dru").write_text(DRU)
         return path
