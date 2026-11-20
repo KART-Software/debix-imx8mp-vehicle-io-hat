@@ -20,6 +20,7 @@ import finish  # noqa: E402
 import floorplan  # noqa: E402
 import pcb  # noqa: E402
 import route  # noqa: E402
+import silk  # noqa: E402
 import trunks  # noqa: E402
 
 # (ブロックのファイル, シート名, {n})
@@ -103,6 +104,11 @@ if __name__ == "__main__":
         print(report_block(set(sys.argv[sys.argv.index("--block") + 1].split(","))))
     else:
         board, router, used, failed = build()
+        g = finish.ground_vias(router)
+        print(f"GND のビア: 信号のビアのそば {g['guard']} (1.0 / 1.5 / 2.0 mm 以内)、つなぎ {g['stitch']}。"
+              f"2.0 mm 以内に置けなかった信号のビア {len(g['unguarded'])}: {g['unguarded']}")
+        hidden, bad = silk.apply(board, floorplan.SILK)
+        print(f"シルク: 置けずに隠した部品番号 {len(hidden)} {' '.join(hidden)}、置けなかった説明の文字 {len(bad)} {bad}")
         finish.add_ground(board)
         saved = board.save()
         print(saved)

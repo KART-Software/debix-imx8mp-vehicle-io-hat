@@ -242,6 +242,21 @@ class Router:
         self.vias.append((net, x, y, diameter, drill))
         self._add(Shape("circle", (x, y, diameter / 2), "FGIB", net, f"ビア {net}", hole=drill / 2))
 
+    def via_ok(self, net, x, y, size=VIA, pad_gap=0.1, hole_gap=0.25):
+        """仕上げで足すビアを (x, y) に置けるか。via() の条件に加えて、同じネットのパッドからも pad_gap 離し
+        (パッドの中のビアははんだを吸う)、同じネットの穴とも hole_gap 離す。"""
+        diameter, drill = size
+        if self.blocked((x, y), (x, y), diameter / 2, "FGIB", net, via=True):
+            return False
+        for s in self._near((x, y, x, y), 1.5):
+            if s.hole:
+                cx, cy = (s.geom[0], s.geom[1]) if s.kind == "circle" else ((s.geom[0] + s.geom[2]) / 2, (s.geom[1] + s.geom[3]) / 2)
+                if math.hypot(cx - x, cy - y) - s.hole - drill / 2 < hole_gap - 1e-4:
+                    return False
+            if s.net == net and "." in s.tag and s.dist_seg((x, y), (x, y)) < diameter / 2 + pad_gap - 1e-4:
+                return False
+        return True
+
     def link(self, net, start, goal, width, layer, grid=0.1, margin=2.5, bounds=None, turn=0.25):
         """start から goal まで、layer の中を 45° 刻みで経路探索して線を置く。bounds は探す範囲 (既定は 2 点の外接長方形 + margin)。"""
         pts = self.search(net, start, goal, width, layer, grid, margin, bounds, turn)

@@ -10,6 +10,7 @@
 """
 import json
 import math
+import uuid
 from pathlib import Path
 
 import pcbnew
@@ -47,6 +48,7 @@ DRU = """(version 1)
   (constraint clearance (min 0.5mm)))
 """
 # 層構成: JLCPCB JLC04161H-7628 (1.6 mm、外層 35 µm、内層 17.5 µm)
+ID_SPACE = uuid.UUID("6a1f0c52-7d3e-4b8a-9c41-2f5e8d7b3a10")     # UUID を名前から作るときの名前空間
 STACKUP = {"prepreg": (0.2104, 4.4), "core": (1.065, 4.6)}
 
 
@@ -235,9 +237,43 @@ class Board:
 
     # ---- 書き出す
 
+    def stable_ids(self):
+        """全部の物の UUID を、中身 (部品番号、ネット、座標) から作り直す。作り直しても同じファイルになる
+        (KiCad は物を UUID の順に書き出すので、並び順もそろう)。"""
+        seen = {}
+
+        def set_id(item, *key):
+            text = "|".join(str(k) for k in key)
+            n = seen[text] = seen.get(text, -1) + 1
+            item.SetUuid(pcbnew.KIID(str(uuid.uuid5(ID_SPACE, f"{text}#{n}"))))
+
+        def xy(p):
+            return f"{p.x},{p.y}"
+
+        for ref, fp in self.fps.items():
+            set_id(fp, "fp", ref)
+            for pad in fp.Pads():
+                set_id(pad, "pad", ref, pad.GetNumber(), xy(pad.GetFPRelativePosition()))
+            for field in fp.GetFields():
+                set_id(field, "field", ref, field.GetName())
+            for g in fp.GraphicalItems():
+                set_id(g, "gr", ref, g.GetClass(), g.GetLayer(), xy(g.GetPosition()))
+            for z in fp.Zones():
+                set_id(z, "fpzone", ref, z.GetZoneName())
+        for t in self.board.GetTracks():
+            if t.GetClass() == "PCB_VIA":
+                set_id(t, "via", t.GetNetname(), xy(t.GetPosition()))
+            else:
+                set_id(t, "seg", t.GetNetname(), t.GetLayer(), xy(t.GetStart()), xy(t.GetEnd()))
+        for z in self.board.Zones():
+            set_id(z, "zone", z.GetZoneName(), z.GetNetname())
+        for d in self.board.GetDrawings():
+            set_id(d, "draw", d.GetClass(), d.GetLayer(), xy(d.GetPosition()))
+
     def save(self, path=None):
         path = Path(path or OUT / f"{NAME}.kicad_pcb")
         self.park()
+        self.stable_ids()
         pcbnew.SaveBoard(str(path), self.board)
         text = path.read_text()
         if "(stackup" not in text:          # 層構成は Python の API から書けないので、保存したファイルに書き足す
