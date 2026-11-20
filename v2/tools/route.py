@@ -227,8 +227,8 @@ class Router:
         why = self.blocked((x, y), (x, y), diameter / 2, "FGIB", net, via=True)
         if why:
             raise RouteError(f"{net}: ビア ({x}, {y}) が置けない: {why}")
-        for s in self._near((x, y, x, y), 1.5):       # 穴どうしの間隔
-            if s.hole and s.net != net:
+        for s in self._near((x, y, x, y), 1.5):       # 穴どうしの間隔 (同じネットの穴とも離す。KiCad の DRC が見る)
+            if s.hole:
                 cx, cy = (s.geom[0], s.geom[1]) if s.kind == "circle" else ((s.geom[0] + s.geom[2]) / 2, (s.geom[1] + s.geom[3]) / 2)
                 if math.hypot(cx - x, cy - y) - s.hole - drill / 2 < 0.25:
                     raise RouteError(f"{net}: ビア ({x}, {y}) の穴が {s.tag} の穴に近い")
