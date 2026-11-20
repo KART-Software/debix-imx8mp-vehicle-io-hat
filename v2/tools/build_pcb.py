@@ -4,7 +4,7 @@
     python3 v2/tools/build_pcb.py --block power_in # そのブロックだけを載せた基板を out/v2/blocks/ に作り、DRC をかける
                                                    # (名前はシート名の小文字。複数なら , で区切る)
 
-手順: 位置の決まっている部品 → 各ブロックの配置 (PLACE) → 各ブロックの配線 (ROUTES) → GND のベタ → 保存。
+手順: 位置の決まっている部品 → 各ブロックの配置 (PLACE) → 各ブロックの配線 (ROUTES) → ブロックのあいだ (v2/trunks.py) → GND のベタ → 保存。
 """
 import shutil
 import sys
@@ -20,6 +20,7 @@ import finish  # noqa: E402
 import floorplan  # noqa: E402
 import pcb  # noqa: E402
 import route  # noqa: E402
+import trunks  # noqa: E402
 
 # (ブロックのファイル, シート名, {n})
 # 順番に意味がある: 先に置いたブロックの線とビアを、あとのブロックの経路探索がよける (ADC のパッド脇のビアの列 → CAN)
@@ -61,6 +62,10 @@ def build(only=None, stop_on_error=False):
         bad = blk.apply_routes(b, r, stop_on_error)
         if bad:
             failed[blk.sheet_name] = bad
+    if only is None:            # ブロックのあいだの配線は、全部のブロックを載せたときだけ
+        bad = trunks.apply(b, r, stop_on_error)
+        if bad:
+            failed["ブロックのあいだ"] = bad
     return b, r, used, failed
 
 
