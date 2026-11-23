@@ -26,7 +26,7 @@
 | 40 MHz 発振器 (Pi 5 版) | SiT8924BA-22-33E-40.000000 | `Oscillator:SiT8008xx-2x-xxE` | `Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm` | 済 |
 | ID EEPROM (Pi 5 版) | CAT24C32YI-GT3 | `Memory_EEPROM:CAT24C256` (ピン互換) | `Package_SO:TSSOP-8_4.4x3mm_P0.65mm` | 未 |
 | ADC モジュール | (自作モジュール) | `hat_modules:ADS8688A_Module` | `hat:ADS8688A_Module` | 済 (Altium の PcbLib と全パッド一致) |
-| ADC (v2 だけ。2026-11-23) | ADS8688AIDBTR (JLC の在庫 31 個。ALARM を使わないので ADS8688IDBTR (在庫 7444 個) でも同じ基板で動く) | `hat:ADS8688A` (ピン番号はデータシート SBAS680 の DBT のピン表。KiCad 標準の `Analog_ADC:ADS8688` と同じ番号) | `Package_SO:TSSOP-38_4.4x9.7mm_P0.5mm` | 未 (ランドは KiCad 標準。TI の図面 MPDS368 との照合が残る) |
+| ADC (v2 だけ。2026-11-23) | ADS8688AIDBTR (C2670630。JLC・LCSC とも在庫 31 個、$14.4)。ALARM を使わないので ADS8688IDBTR (C527390。JLC 7444 個 / LCSC 7338 個、$9.2〜9.5) でも同じ基板で動く | `hat:ADS8688A` (ピン番号はデータシート SBAS680 の DBT のピン表。KiCad 標準の `Analog_ADC:ADS8688` と同じ番号) | `Package_SO:TSSOP-38_4.4x9.7mm_P0.5mm` | 未 (ランドは KiCad 標準。TI の図面 MPDS368 との照合が残る) |
 
 ## 受動部品・保護部品
 
@@ -45,18 +45,21 @@
 | フェライトビーズ | BLM15HB121SH1 | `Inductor_SMD:L_0402_1005Metric` | 未 |
 | スイッチ入力の ESD 用コンデンサ | 15 nF 50 V X7R、0402 (型番は未選定。例: GRM155R71H153KA12) | `Capacitor_SMD:C_0402_1005Metric` | 未 |
 
-v2 の ADC (モジュールをやめて直接載せた分。2026-11-23。在庫は JLC の検索で同じ日に見た数):
+v2 の ADC (モジュールをやめて直接載せた分。2026-11-23)。在庫は同じ日に見た数。「JLC」は実装用の在庫 (jlcsearch の検索)、「LCSC」は通販の在庫
+(LCSC の製品ページ)。jlcsearch に数字が無い部品は LCSC の在庫だけを書いた (JLC の実装用の在庫は未確認)。
 
-| 部品 | 発注型番 | フットプリント | 照合 |
-|---|---|---|---|
-| 入力の 1 kΩ (4 素子のアレイ ×4) | 4D02WGF1001TCE (1 %、在庫 46241。代替 YC124-FR-071KL、在庫 8015) | `Resistor_SMD:R_Array_Convex_4x0402` | 未 |
-| 入力の 10 nF ×8 | C0G、50 V (25 V でも可)、0402。型番は未選定 (例: GRM1555C1H103JA16)。**JLC の在庫は確かめられていない** (0603 なら CC0603FRNPO9BN103 に在庫 1785 個があるが、今の配置には入らない) | `Capacitor_SMD:C_0402_1005Metric` | 未 |
-| REFCAP の 22 µF | CL21A226MAQNNNE (25 V X5R、0805、在庫 223280。モジュールは GRT21BR61E226ME13L) | `Capacitor_SMD:C_0805_2012Metric` | 未 |
-| REFIO の 10 µF | 25 V X5R、0603 (モジュールと同じ GRT188R61E106ME13D。代替 CGA0603X5R106K250JT、在庫 2769) | `Capacitor_SMD:C_0603_1608Metric` | 未 |
-| AVDD・DVDD の 10 µF | CL05A106MP5NUNC (10 V X5R、0402、在庫 758680) | `Capacitor_SMD:C_0402_1005Metric` | 未 |
-| AVDD・REFCAP の 1 µF | CL05A105KA5NQNC (25 V X5R、0402、在庫 361500) | `Capacitor_SMD:C_0402_1005Metric` | 未 |
-| AVDD のフェライトビーズ | BLM15AG601SN1D (600 Ω / 100 MHz、300 mA、0.52 Ω、在庫 576700) | `Inductor_SMD:L_0402_1005Metric` | 未 |
-| SDO の 22 Ω | 0402WGF220JTCE (在庫 2375000) | `Resistor_SMD:R_0402_1005Metric` | 未 |
+| 部品 | 発注型番 (LCSC の番号) | 在庫 | フットプリント | 照合 |
+|---|---|---|---|---|
+| 入力の 1 kΩ (4 素子のアレイ ×4) | 4D02WGF1001TCE (C2769475、1 %)。代替 YC124-FR-071KL (C728712) | JLC 45392 / LCSC 45350。代替は JLC 8015 | `Resistor_SMD:R_Array_Convex_4x0402` | 未 |
+| 入力の 10 nF ×8 (C0G、0402) | CGA0402C0G103J250GT (C36911359、HRE、25 V、±5 %)。代替 GRM1555CYA103JE01D (C1518210、村田、35 V) | JLC 8805 / LCSC 8805。代替は LCSC 8840 (JLC は未確認) | `Capacitor_SMD:C_0402_1005Metric` | 未 |
+| REFCAP の 22 µF | CL21A226MAQNNNE (C45783、25 V X5R、0805、JLC の Basic) | LCSC 223280 | `Capacitor_SMD:C_0805_2012Metric` | 未 |
+| REFIO の 10 µF | CL10A106MA8NRNC (C96446、25 V X5R、0603)。モジュールは GRT188R61E106ME13D (検索に出ない) | LCSC 546760 | `Capacitor_SMD:C_0603_1608Metric` | 未 |
+| AVDD・DVDD の 10 µF | CL05A106MP5NUNC (C315248、10 V X5R、0402) | LCSC 758680 | `Capacitor_SMD:C_0402_1005Metric` | 未 |
+| AVDD・REFCAP の 1 µF | CL05A105KA5NQNC (C52923、25 V X5R、0402、JLC の Basic) | LCSC 361500 | `Capacitor_SMD:C_0402_1005Metric` | 未 |
+| AVDD のフェライトビーズ | BLM15AG601SN1D (C76884、600 Ω / 100 MHz、300 mA、0.52 Ω) | JLC 617176 / LCSC 576700 | `Inductor_SMD:L_0402_1005Metric` | 未 |
+| SDO の 22 Ω | 0402WGF220JTCE (C25092、JLC の Basic) | LCSC 2374900 | `Resistor_SMD:R_0402_1005Metric` | 未 |
+
+10 nF の C0G は 0603 だと LCSC の在庫が 0 だった (CC0603JRNPO9BN103、GRM1885C1H103JA01D)。0402 のほうが手に入る。
 
 ## コネクタ
 
