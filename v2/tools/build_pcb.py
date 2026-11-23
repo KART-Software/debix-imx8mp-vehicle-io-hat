@@ -24,7 +24,7 @@ import silk  # noqa: E402
 import trunks  # noqa: E402
 
 # (ブロックのファイル, シート名, {n})
-# 順番に意味がある: 先に置いたブロックの線とビアを、あとのブロックの経路探索がよける (ADC のパッド脇のビアの列 → CAN)
+# 順番に意味がある: 先に置いたブロックの線とビアを、あとのブロックの経路探索がよける (ADC の SPI のビアと IC の下のビア → CAN)
 BLOCKS = [("host", "HOST", ""), ("power_in", "POWER_IN", ""), ("power_3v3", "POWER_3V3", ""), ("adc", "ADC", ""),
           ("can", "CAN1", "3"), ("can", "CAN2", "4"), ("gnss", "GNSS", ""), ("sw_in", "SW_IN", ""), ("rtc", "RTC", ""),
           ("main_conn", "MAIN_CONN", "")]

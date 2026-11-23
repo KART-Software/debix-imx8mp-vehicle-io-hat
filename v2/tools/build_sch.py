@@ -7,8 +7,9 @@
   1. 線から求めたつながりが、ブロックに書いた意図と一致する (sch.py が書き出す前に調べる)
   2. KiCad が出すネットリストが、ブロックに書いた意図と全ピンで一致する
   3. 今の基板の回路図 (debix/debix-hat.kicad_sch) と、部品・値・フットプリント・パッドのつながりが一致する
-     (ネットの名前ではなく、つながっているパッドの組で比べる)
-  さらに tools/check_netlist.py (仕様から書いた接続表) で 0 件。
+     (ネットの名前ではなく、つながっているパッドの組で比べる)。ADC のシートの部品 (6xx) は除く:
+     2026-11-23 に、v2 だけモジュールをやめて ADS8688A を基板に直接載せたので、そこは回路が違う
+  さらに tools/check_netlist.py (仕様から書いた接続表) で 0 件。ADC の行は下の ADC_TABLE に差し替える。
 """
 import importlib
 import json
@@ -121,11 +122,46 @@ def check_intent(pro, comps, pad_net):
     return problems
 
 
+ADC_REF = re.compile(r"^(U|C|R|RN|TP|FB)6\d\d$")       # ADC のシートの部品。今の基板 (モジュール) とは回路が違う
+
+# ADC の接続表 (tools/check_netlist.py の表の U601 の行の代わり)。IC のピン番号は ADS8688A のデータシート (SBAS680) の
+# DBT パッケージのピン表から、抵抗アレイは「k 番ピンの向かいが 9 − k 番」(1〜4 番が IC の側) として書いた。
+# 回路図を作るスクリプト (blocks/adc.py) の表は見ない
+_P = {0: 16, 1: 18, 2: 21, 3: 23, 4: 25, 5: 27, 6: 12, 7: 14}
+_G = {0: 17, 1: 19, 2: 20, 3: 22, 4: 24, 5: 26, 6: 13, 7: 15}
+_RN_P = {0: "RN601.1", 1: "RN601.3", 2: "RN602.2", 3: "RN602.4", 4: "RN603.3", 5: "RN603.1", 6: "RN604.4", 7: "RN604.2"}
+_RN_G = {0: "RN601.2", 1: "RN601.4", 2: "RN602.1", 3: "RN602.3", 4: "RN603.4", 5: "RN603.2", 6: "RN604.3", 7: "RN604.1"}
+
+
+def _across(pin):
+    ref, n = pin.split(".")
+    return f"{ref}.{9 - int(n)}"
+
+
+ADC_TABLE = [
+    ("GND", "U601.4 U601.6 U601.8 U601.10 U601.11 U601.28 U601.29 U601.31 U601.32 U601.33 "
+            + " ".join(_across(_RN_G[k]) for k in range(8))),
+    ("5V", "FB601.1"), ("ADC AVDD", "FB601.2 U601.9 U601.30 C601.1 C603.1 C604.1"),
+    ("3V3", "U601.34 C605.1 R601.1 R602.1"),
+    ("ADC・SW SCLK", "U601.37"), ("ADC・SW MOSI", "U601.1"), ("ADC・SW MISO", "R604.2"), ("ADC SDO", "U601.36 R604.1"),
+    ("ADC CS", "U601.38 R601.2"), ("ADC RST", "U601.2 R602.2"), ("GND", "U601.3"),
+    ("ADC REFIO", "U601.5 C607.1"), ("ADC REFCAP", "U601.7 C608.1 C609.1"),
+    ("GND", "C601.2 C603.2 C604.2 C605.2 C607.2 C608.2 C609.2"),
+]
+for _k in range(8):
+    _cp, _cg = (2, 1) if 2 <= _k <= 5 else (1, 2)         # 10 nF は 1 番が上の足の側 (ch2〜5 は GND が上)
+    ADC_TABLE += [(f"AIN_{_k}P", _across(_RN_P[_k])),
+                  (f"AIN_{_k} フィルタ後 P", f"{_RN_P[_k]} U601.{_P[_k]} C61{_k + 1}.{_cp}"),
+                  (f"AIN_{_k} フィルタ後 GND", f"{_RN_G[_k]} U601.{_G[_k]} C61{_k + 1}.{_cg}")]
+
+
 def check_same_as_old(comps, pad_net, only=None):
-    """照合 3: 今の基板の回路図と同じ回路か。only を渡すと、その部品番号だけで比べる (作りかけの確認用)。"""
+    """照合 3: 今の基板の回路図と同じ回路か。only を渡すと、その部品番号だけで比べる (作りかけの確認用)。
+    ADC のシートの部品は除いて比べる (ADC につながる相手のパッドの組が同じことは、これで確かめられる)。"""
     old_comps, old_pads = kicad_netlist(ROOT / "debix" / "debix-hat.kicad_sch")
     problems = []
     refs = set(only) if only else set(old_comps) | set(comps)
+    refs = {r for r in refs if not ADC_REF.match(r)}
     for ref in sorted(refs):
         a, b = old_comps.get(ref), comps.get(ref)
         if not a or not b:
@@ -154,7 +190,12 @@ def check_same_as_old(comps, pad_net, only=None):
 def check_spec():
     """仕様から書いた接続表 (tools/check_netlist.py) との照合。"""
     import check_netlist
-    check_netlist.EXPECT["v2"] = (str(OUT / f"{NAME}.kicad_sch"), check_netlist.EXPECT["debix"][1])
+    table = []
+    for label, pins in check_netlist.EXPECT["debix"][1]:
+        pins = " ".join(p for p in pins.split() if not p.startswith("U601."))
+        if pins:
+            table.append((label, pins))
+    check_netlist.EXPECT["v2"] = (str(OUT / f"{NAME}.kicad_sch"), table + ADC_TABLE)
     return check_netlist.check("v2")
 
 
@@ -182,7 +223,7 @@ def main():
     print(f"照合 2 (意図とネットリスト): {len(p2)} 件")
     for l in p2[:30]:
         print("   ", l)
-    partial = len(comps) < 196
+    partial = len(comps) < 212
     p3 = check_same_as_old(comps, pad_net, only=set(comps) if partial else None)
     print(f"照合 3 (今の回路図と同じか{'、できた分だけ' if partial else ''}): {len(p3)} 件")
     for l in p3[:30]:

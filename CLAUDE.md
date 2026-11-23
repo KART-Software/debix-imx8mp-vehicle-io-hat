@@ -15,7 +15,7 @@ FSAE 車両用の HAT を 2 種類作る: DEBIX Infinity (i.MX8MP) 版と Raspbe
 | `docs/` | `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-*.md`、`mechanical.md` |
 | `mech/` | DEBIX と Pi 5 の 3D データから取った座標 |
 | `out/` | 生成した図や DRC の結果 (git に入れない) |
-| `v2/` | DEBIX 版をブロックごとの進め方で作り直した別の設計 (回路は同じ、道具も別。`v2/README.md`)。`debix/` と `tools/` とは独立 |
+| `v2/` | DEBIX 版をブロックごとの進め方で作り直した別の設計 (道具も別。`v2/README.md`)。`debix/` と `tools/` とは独立。回路は同じだが、ADC だけはモジュールをやめて ADS8688A を直接載せている (2026-11-23) |
 
 要件の出どころ (ほかのリポジトリ) は `docs/spec.md` の 7 章。
 

@@ -14,6 +14,7 @@ PARTS を編集して再実行する:
   TPS2553       TI のデータシート、DBV (SOT-23-6) の列
   TCAN1044A-Q1  TI SLLSFJ3D  表 5-1 (5 番ピンが VIO の「V」付き品)
   TIC12400-Q1   TI SCPS260C  DCP (HTSSOP-38)
+  ADS8688A      TI SBAS680  DBT (TSSOP-38) のピン表。KiCad 標準の Analog_ADC:ADS8688 と同じ番号 (35 番は A 付きの品では ALARM)。v2 の基板で使う
   MCP2518FD     Microchip DS20006027、VDFN-14 (KiCad 標準シンボルと同じピン番号)
   ADS8688A モジュール  github.com/ORyomei/ads8688a-module の PcbLib のパッド番号と、
                        モジュール基板 (PcbDoc) で各パッドの下にある信号
@@ -81,6 +82,27 @@ PARTS = [
         "right": [("7", "CANH", "bidirectional"), None, ("6", "CANL", "bidirectional")],
         "top": [("3", "VCC", "power_in"), None, None, None, ("5", "VIO", "power_in")],
         "bottom": [("2", "GND", "power_in")],
+    },
+    {
+        # 行の並び: 1 チャネルが 4 段 (P、空き 2 段、GND)。P と GND のあいだ (7.62 mm) に 10 nF の記号がちょうど入る
+        "name": "ADS8688A",
+        "value": "ADS8688AIDBTR",
+        "footprint": "Package_SO:TSSOP-38_4.4x9.7mm_P0.5mm",
+        "datasheet": "https://www.ti.com/lit/ds/symlink/ads8688a.pdf",
+        "description": "8-channel 16-bit 500-kSPS SAR ADC, bipolar inputs from a single 5-V supply, TSSOP-38",
+        # 左の列はピン番号の順 (ch0・1・6・7 は P が上、ch2〜5 は GND が上)。抵抗アレイの並びと合う
+        "left": [p for k, a in ((0, 16), (1, 18), (2, 20), (3, 22), (4, 24), (5, 26), (6, 12), (7, 14))
+                 for p in ((str(a), f"AIN_{k}{'GND' if 2 <= k <= 5 else 'P'}", "passive"), None, None,
+                           (str(a + 1), f"AIN_{k}{'P' if 2 <= k <= 5 else 'GND'}", "passive"))]
+                + [None, ("10", "AUX_IN", "passive"), ("11", "AUX_GND", "passive")],
+        "right": [("38", "~{CS}", "input"), ("37", "SCLK", "input"), ("1", "SDI", "input"), ("36", "SDO", "tri_state"), None,
+                  ("2", "~{RST}/~{PD}", "input"), None, None, None, ("3", "DAISY", "input"), None, None, None, None, None,
+                  ("35", "ALARM", "output"), None, None, None,
+                  ("4", "~{REFSEL}", "input"), None, None, ("5", "REFIO", "passive"), None, None, None, None,
+                  ("7", "REFCAP", "passive"), None, None, None, None, None, None, ("6", "REFGND", "power_in")],
+        "top": [("9", "AVDD", "power_in"), ("30", "AVDD", "passive"), None, None, None, ("34", "DVDD", "power_in")],
+        "bottom": [("8", "AGND", "power_in"), ("28", "AGND", "passive"), ("29", "AGND", "passive"), ("31", "AGND", "passive"),
+                   ("32", "AGND", "passive"), None, ("33", "DGND", "power_in")],
     },
     {
         "name": "TIC12400-Q1",
