@@ -113,8 +113,36 @@ def add_zone(board, layer, net, name, priority=0):
     return zone
 
 
+def add_keepout(board, rect, name):
+    """4 層ともベタを塗らない範囲 (ルールエリア)。線とビアは配線の道具の禁止域 (build_pcb) で止めている。"""
+    zone = pcbnew.ZONE(board.board)
+    layers = pcbnew.LSET()
+    for layer in "FGIB":
+        layers.AddLayer(pcb.LAYERS[layer])
+    zone.SetLayerSet(layers)
+    zone.SetIsRuleArea(True)
+    zone.SetZoneName(name)
+    zone.SetDoNotAllowZoneFills(True)
+    zone.SetDoNotAllowTracks(False)
+    zone.SetDoNotAllowVias(False)
+    zone.SetDoNotAllowPads(False)
+    zone.SetDoNotAllowFootprints(False)
+    x0, y0, x1, y1 = rect
+    outline = zone.Outline()
+    outline.NewOutline()
+    for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+        p = pcb.to_kicad(x, y)
+        outline.Append(p.x, p.y)
+    board.board.Add(zone)
+    return zone
+
+
 def add_ground(board):
-    """内層 1 に GND の面、部品面・内層 2・裏面に GND のベタを置いて塗る。"""
+    """内層 1 に GND の面、部品面・内層 2・裏面に GND のベタを置いて塗る。
+    PoE のピンのまわり (floorplan.ISOLATION) は 4 層ともベタを塗らない (2026-11-26。それまでは線とビアしか止めていなかった)。"""
+    import floorplan
+    for i, rect in enumerate(floorplan.ISOLATION):
+        add_keepout(board, rect, f"PoE isolation {i + 1}")
     add_zone(board, "G", "GND", "GND plane")
     for layer in "FIB":
         add_zone(board, layer, "GND", f"GND pour {layer}")

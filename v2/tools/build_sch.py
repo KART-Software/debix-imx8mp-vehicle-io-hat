@@ -124,7 +124,7 @@ def check_intent(pro, comps, pad_net):
 
 NEW_REFS = {"J5", "RN1", "R1", "R2", "R3", "R4"}    # 今の基板と違う部品 (2026-11-26): LVDS の貫通ソケット J5、SPI の直列抵抗 R1〜R4 → アレイ RN1
 SERIES_ARRAYS = {"RN1"}   # SPI の直列抵抗のアレイ (4 素子)
-CHANGED_FP = {"C105"}    # 外形を変えた部品: C105 は 1206 → 0805 (貫通ソケットとのすき間。2026-11-26)
+CHANGED_FP = {"C105", "C107"}    # 外形を変えた部品: C105 は 1206 → 0805 (貫通ソケットとのすき間。2026-11-26)
 ADC_REF = re.compile(r"^(U|C|R|RN|TP|FB)6\d\d$")       # ADC のシートの部品。今の基板 (モジュール) とは回路が違う
 
 # ADC の接続表 (tools/check_netlist.py の表の U601 の行の代わり)。IC のピン番号は ADS8688A のデータシート (SBAS680) の
