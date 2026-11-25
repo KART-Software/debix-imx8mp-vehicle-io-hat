@@ -123,6 +123,7 @@ def check_intent(pro, comps, pad_net):
 
 
 NEW_REFS = {"J5"}        # 今の基板に無い部品: LVDS の貫通ソケット (2026-11-26)
+CHANGED_FP = {"C105"}    # 外形を変えた部品: C105 は 1206 → 0805 (貫通ソケットとのすき間。2026-11-26)
 ADC_REF = re.compile(r"^(U|C|R|RN|TP|FB)6\d\d$")       # ADC のシートの部品。今の基板 (モジュール) とは回路が違う
 
 # ADC の接続表 (tools/check_netlist.py の表の U601 の行の代わり)。IC のピン番号は ADS8688A のデータシート (SBAS680) の
@@ -167,7 +168,7 @@ def check_same_as_old(comps, pad_net, only=None):
         a, b = old_comps.get(ref), comps.get(ref)
         if not a or not b:
             problems.append(f"{ref}: {'新しい回路図に無い' if a else '今の回路図に無い'}")
-        elif (a["value"], a["footprint"]) != (b["value"], b["footprint"]):
+        elif (a["value"], a["footprint"]) != (b["value"], b["footprint"]) and ref not in CHANGED_FP:
             problems.append(f"{ref}: 値かフットプリントが違う {a['value']} {a['footprint']} / {b['value']} {b['footprint']}")
 
     def groups(pads):
