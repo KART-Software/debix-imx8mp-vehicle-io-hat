@@ -1,6 +1,6 @@
 # 部品とライブラリの対応
 
-更新: 2026-11-23 (v2 の ADC の部品を追加)
+更新: 2026-11-26 (v2 の LVDS の貫通ソケットまわりを追加)
 
 選定した部品ごとに、発注型番、KiCad のシンボル、フットプリントをまとめる。「照合」は、フットプリントのランド寸法とピン番号をメーカーの図面と突き合わせたかどうか。
 
@@ -71,6 +71,15 @@ v2 の ADC (モジュールをやめて直接載せた分。2026-11-23)。在庫
 | DEBIX の J2 の相手 | 2×20、2.0 mm ピッチのソケット | `Connector_Generic:Conn_02x20_Odd_Even` | `Connector_PinSocket_2.00mm:PinSocket_2x20_P2.00mm_Vertical` | 未 |
 | デバッグ UART (DEBIX 版) | 1×6、1.27 mm ピッチのピンヘッダ | `Connector_Generic:Conn_01x06` | `Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical` | 未 |
 | Pi 5 の 40 ピンの相手 | 2×20、2.54 mm ピッチのソケット | `Connector_Generic:Conn_02x20_Odd_Even` | `Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical` | 未 |
+
+v2 の LVDS の貫通ソケットまわり (2026-11-26)。在庫と型番は未確認のものを含む。
+
+| 部品 | 発注型番 | フットプリント | 照合 |
+|---|---|---|---|
+| LVDS の貫通ソケット J5 | Samtec SQT-109-03-L-D (2 × 9、2.0 mm、樹脂 6.35 mm、足 5.28 mm)。足を長く残すなら SQT-109-02-L-D (15.24 mm)。手はんだ。JLC の実装用の一覧に 2 × 9 は無い (2026-11-22) | `hat:PinSocket_2x09_P2.00mm_PassThrough` | 未 (樹脂の高さと足の長さは Samtec のカタログ F-226。ピンの位置は J10 の外形から計算) |
+| J5 に挿すケーブル | 2 × 9 の 2.0 mm IDC ソケット (例: Samtec TCSD-09)。18 芯 | — | 未 |
+| SPI の直列抵抗 RN1 | 33 Ω × 4、0402 × 4 のアレイ (型番は未選定。例: 4D02WGJ0330TCE) | `Resistor_SMD:R_Array_Convex_4x0402` | 未 |
+| 降圧の入力 C105 | 4.7 µF 50 V、**0805** (型番は未選定。C104 は 1206 のまま) | `Capacitor_SMD:C_0805_2012Metric` | 未 |
 
 ## コネクタの相手側 (ハーネス)
 
