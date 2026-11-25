@@ -634,7 +634,7 @@
 	(wire
 		(pts
 			(xy 71.12 76.20)
-			(xy 82.55 76.20)
+			(xy 77.47 76.20)
 		)
 		(stroke
 			(width 0)
@@ -656,7 +656,7 @@
 	(wire
 		(pts
 			(xy 71.12 81.28)
-			(xy 78.74 81.28)
+			(xy 82.55 81.28)
 		)
 		(stroke
 			(width 0)
@@ -667,7 +667,7 @@
 	(wire
 		(pts
 			(xy 71.12 83.82)
-			(xy 77.47 83.82)
+			(xy 78.74 83.82)
 		)
 		(stroke
 			(width 0)
@@ -1985,8 +1985,8 @@
 		)
 		(uuid "a0f6ce42-9bdf-52c6-ae40-74cb502a5d6a")
 	)
-	(label "MSPI_SCLK"
-		(at 82.55 76.20 180)
+	(label "SW_CS"
+		(at 77.47 76.20 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1995,7 +1995,7 @@
 		)
 		(uuid "09057d39-4772-579c-9098-002ec997f8ec")
 	)
-	(label "MSPI_MOSI"
+	(label "MSPI_SCLK"
 		(at 82.55 78.74 180)
 		(effects
 			(font
@@ -2005,8 +2005,8 @@
 		)
 		(uuid "5517522d-b6fe-559b-a8d2-429b3226ea5b")
 	)
-	(label "ADC_CS"
-		(at 78.74 81.28 180)
+	(label "MSPI_MOSI"
+		(at 82.55 81.28 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2015,8 +2015,8 @@
 		)
 		(uuid "6b4244c2-1ac3-5a99-ab19-61e8f898ad45")
 	)
-	(label "SW_CS"
-		(at 77.47 83.82 180)
+	(label "ADC_CS"
+		(at 78.74 83.82 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3290,8 +3290,18 @@
 				(justify right)
 			)
 		)
-		(pin "MSPI_SCLK" output
+		(pin "SW_CS" output
 			(at 71.12 76.20 0)
+			(uuid "61c4d79e-6c05-5563-b581-2426b4b8d47d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MSPI_SCLK" output
+			(at 71.12 78.74 0)
 			(uuid "39d17e13-b13a-5072-b5ee-29e269891194")
 			(effects
 				(font
@@ -3301,7 +3311,7 @@
 			)
 		)
 		(pin "MSPI_MOSI" output
-			(at 71.12 78.74 0)
+			(at 71.12 81.28 0)
 			(uuid "05ef9e8c-a6d5-5978-8dac-a5a0cfcf3940")
 			(effects
 				(font
@@ -3311,18 +3321,8 @@
 			)
 		)
 		(pin "ADC_CS" output
-			(at 71.12 81.28 0)
-			(uuid "280773bd-98cd-5be2-9276-86662cadabea")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "SW_CS" output
 			(at 71.12 83.82 0)
-			(uuid "61c4d79e-6c05-5563-b581-2426b4b8d47d")
+			(uuid "280773bd-98cd-5be2-9276-86662cadabea")
 			(effects
 				(font
 					(size 1.27 1.27)

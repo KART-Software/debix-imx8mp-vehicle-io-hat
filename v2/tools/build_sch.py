@@ -122,7 +122,8 @@ def check_intent(pro, comps, pad_net):
     return problems
 
 
-NEW_REFS = {"J5"}        # 今の基板に無い部品: LVDS の貫通ソケット (2026-11-26)
+NEW_REFS = {"J5", "RN1", "R1", "R2", "R3", "R4"}    # 今の基板と違う部品 (2026-11-26): LVDS の貫通ソケット J5、SPI の直列抵抗 R1〜R4 → アレイ RN1
+SERIES_ARRAYS = {"RN1"}   # SPI の直列抵抗のアレイ (4 素子)
 CHANGED_FP = {"C105"}    # 外形を変えた部品: C105 は 1206 → 0805 (貫通ソケットとのすき間。2026-11-26)
 ADC_REF = re.compile(r"^(U|C|R|RN|TP|FB)6\d\d$")       # ADC のシートの部品。今の基板 (モジュール) とは回路が違う
 
@@ -198,7 +199,25 @@ def check_spec():
         if pins:
             table.append((label, pins))
     check_netlist.EXPECT["v2"] = (str(OUT / f"{NAME}.kicad_sch"), table + ADC_TABLE)
-    return check_netlist.check("v2")
+    # 直列抵抗のアレイ RN1 (k 番と 9 − k 番が 1 素子) は、照合の道具には 2 ピンの抵抗 4 個として見せる
+    # (道具は「R で始まる 2 ピンの直列抵抗」しか知らないので、そのままだと 1 番と 2 番を同じ信号とみなす)
+    read = check_netlist.read_netlist
+
+    def read_split(path):
+        comps, pad_net = read(path)
+        for ref in SERIES_ARRAYS:
+            comp = comps.pop(ref)
+            for k in range(1, 5):
+                comps[f"{ref}_{k}"] = comp
+                pad_net[(f"{ref}_{k}", "1")] = pad_net.pop((ref, str(k)))
+                pad_net[(f"{ref}_{k}", "2")] = pad_net.pop((ref, str(9 - k)))
+        return comps, pad_net
+
+    check_netlist.read_netlist = read_split
+    try:
+        return check_netlist.check("v2")
+    finally:
+        check_netlist.read_netlist = read
 
 
 def pdf():
@@ -225,7 +244,7 @@ def main():
     print(f"照合 2 (意図とネットリスト): {len(p2)} 件")
     for l in p2[:30]:
         print("   ", l)
-    partial = len(comps) < 213
+    partial = len(comps) < 210
     p3 = check_same_as_old(comps, pad_net, only=set(comps) if partial else None)
     print(f"照合 3 (今の回路図と同じか{'、できた分だけ' if partial else ''}): {len(p3)} 件")
     for l in p3[:30]:
