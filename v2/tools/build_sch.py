@@ -122,6 +122,7 @@ def check_intent(pro, comps, pad_net):
     return problems
 
 
+NEW_REFS = {"J5"}        # 今の基板に無い部品: LVDS の貫通ソケット (2026-11-26)
 ADC_REF = re.compile(r"^(U|C|R|RN|TP|FB)6\d\d$")       # ADC のシートの部品。今の基板 (モジュール) とは回路が違う
 
 # ADC の接続表 (tools/check_netlist.py の表の U601 の行の代わり)。IC のピン番号は ADS8688A のデータシート (SBAS680) の
@@ -161,7 +162,7 @@ def check_same_as_old(comps, pad_net, only=None):
     old_comps, old_pads = kicad_netlist(ROOT / "debix" / "debix-hat.kicad_sch")
     problems = []
     refs = set(only) if only else set(old_comps) | set(comps)
-    refs = {r for r in refs if not ADC_REF.match(r)}
+    refs = {r for r in refs if not ADC_REF.match(r) and r not in NEW_REFS}
     for ref in sorted(refs):
         a, b = old_comps.get(ref), comps.get(ref)
         if not a or not b:
@@ -223,7 +224,7 @@ def main():
     print(f"照合 2 (意図とネットリスト): {len(p2)} 件")
     for l in p2[:30]:
         print("   ", l)
-    partial = len(comps) < 212
+    partial = len(comps) < 213
     p3 = check_same_as_old(comps, pad_net, only=set(comps) if partial else None)
     print(f"照合 3 (今の回路図と同じか{'、できた分だけ' if partial else ''}): {len(p3)} 件")
     for l in p3[:30]:

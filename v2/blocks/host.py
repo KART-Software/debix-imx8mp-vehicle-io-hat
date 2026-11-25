@@ -12,6 +12,8 @@ J2 = {
     31: "CAN1_TXD", 32: "GNSS_EXTINT", 33: "CAN1_RXD", 34: "RTC_INT", 35: "CAN2_TXD", 36: "J2_36", 37: "CAN2_RXD",
     38: "J2_38", 39: "GND", 40: "GND",
 }
+# DEBIX の J10 (LVDS、マニュアル 表 5) の 1〜18 番。1〜3 番は液晶の 5 V、7〜12・15〜18 番は LVDS0 の 5 対。HAT では GND だけつなぐ
+J10 = {**{n: None for n in range(1, 19)}, 4: "GND", 5: "GND", 6: "GND", 13: "GND", 14: "GND"}
 # このシートの中だけで使うネット (ヘッダのピンにはラベルが付く)
 LOCAL = {"LNX_RXD", "LNX_TXD", "M7_RXD", "J2_UART4_TXD", "J2_ADC_CS", "J2_MSPI_MOSI", "J2_MSPI_SCLK", "J2_SW_CS", "J2_36", "J2_38"}
 # ホストから見た向き
@@ -46,6 +48,10 @@ def schematic():
     s.wire(j[8], G(172, 98), G(172, 96))
     s.wire(G(172, 96), G(178, 96), G(178, 90))
     s.power("+5V", G(178, 90))
+
+    # LVDS のヘッダ (DEBIX の J10) の 1〜18 番を HAT の上へ貫通させるソケット。信号は HAT ではどこにもつながない
+    s.text("LVDS の貫通ソケット: DEBIX の J10 (2 × 15) の 1〜18 番。足の長いソケットで HAT の上へ出す。GND だけ HAT につなぐ", G(214, 96), 1.8)
+    s.part("Connector_Generic:Conn_02x09_Odd_Even", "J5", "DEBIX_J10_1-18", "hat:PinSocket_2x09_P2.00mm_PassThrough", G(232, 116), J10)
 
     # SPI の直列抵抗 (ヘッダのそばに置く)
     s.text("SPI の直列抵抗 (駆動側の終端。ヘッダのそばに置く)", G(214, 46), 1.8)
