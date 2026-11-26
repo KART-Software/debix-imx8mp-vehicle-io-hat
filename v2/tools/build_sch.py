@@ -126,7 +126,7 @@ NEW_REFS = {"J5", "RN1", "R1", "R2", "R3", "R4"}    # 今の基板と違う部�
 # 保護の直列抵抗 1 kΩ (2026-11-26)。今の基板では線が直結している所に足した R5〜R9 と、0 Ω から変えた CAN の RXD の R302・R402。
 # 照合 3 と仕様の照合では、両端を同じ信号とみなす
 PROTECT = {"R5", "R6", "R7", "R8", "R9"}
-NEW_REFS |= PROTECT
+NEW_REFS |= PROTECT | {"R518"}          # R518: ZED の RESET のプルアップ (2026-11-26)
 SERIES_ARRAYS = {"RN1"}   # SPI の直列抵抗のアレイ (4 素子)
 CHANGED_FP = {"C105", "C107", "R302", "R402"}    # 外形か値を変えた部品: C105 は 1206 → 0805 (貫通ソケットとのすき間)、R302・R402 は 0 Ω → 1 kΩ (2026-11-26)
 ADC_REF = re.compile(r"^(U|C|R|RN|TP|FB)6\d\d$")       # ADC のシートの部品。今の基板 (モジュール) とは回路が違う
@@ -254,7 +254,7 @@ def main():
     print(f"照合 2 (意図とネットリスト): {len(p2)} 件")
     for l in p2[:30]:
         print("   ", l)
-    partial = len(comps) < 215
+    partial = len(comps) < 216
     p3 = check_same_as_old(comps, pad_net, only=set(comps) if partial else None)
     print(f"照合 3 (今の回路図と同じか{'、できた分だけ' if partial else ''}): {len(p3)} 件")
     for l in p3[:30]:

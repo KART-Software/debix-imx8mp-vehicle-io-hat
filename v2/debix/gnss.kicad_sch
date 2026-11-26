@@ -7616,6 +7616,85 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 165.10 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ea7eb500-9bed-5b32-865b-96273a7af577")
+		(property "Reference" "R518"
+			(at 160.45 185.59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 160.97 187.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 165.10 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.10 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 165.10 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5f8b9302-3026-599e-a865-32833dd3bd36")
+		)
+		(pin "2"
+			(uuid "4895886a-2f14-50bb-838b-5dee5c44aed4")
+		)
+		(instances
+			(project "debix-hat-v2"
+				(path "/688543d8-62d0-5abe-ae3e-495677f711b1/af183e18-a660-5977-95ff-267470d68514"
+					(reference "R518")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 223.52 180.34 90)
 		(unit 1)
@@ -9955,8 +10034,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 215.90 185.42 0)
+		(lib_id "power:+3V3")
+		(at 165.10 190.50 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9966,6 +10045,83 @@
 		(dnp no)
 		(uuid "b4ff483e-69af-56cc-bc0a-d938a748988c")
 		(property "Reference" "#PWR0519"
+			(at 165.10 190.50 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 165.10 194.06 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 165.10 190.50 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.10 190.50 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 165.10 190.50 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f8ed5180-6fa9-5a7c-9e49-2abb059e1222")
+		)
+		(instances
+			(project "debix-hat-v2"
+				(path "/688543d8-62d0-5abe-ae3e-495677f711b1/af183e18-a660-5977-95ff-267470d68514"
+					(reference "#PWR0519")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 215.90 185.42 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1658c783-9036-5b70-a0ce-31363eeb2c27")
+		(property "Reference" "#PWR0520"
 			(at 215.90 185.42 0)
 			(hide yes)
 			(show_name no)
@@ -10020,12 +10176,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f8ed5180-6fa9-5a7c-9e49-2abb059e1222")
+			(uuid "6a527945-2d04-5b65-974c-d3b671989a53")
 		)
 		(instances
 			(project "debix-hat-v2"
 				(path "/688543d8-62d0-5abe-ae3e-495677f711b1/af183e18-a660-5977-95ff-267470d68514"
-					(reference "#PWR0519")
+					(reference "#PWR0520")
 					(unit 1)
 				)
 			)
@@ -10041,8 +10197,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1658c783-9036-5b70-a0ce-31363eeb2c27")
-		(property "Reference" "#PWR0520"
+		(uuid "82e511a8-a960-56e3-85ca-28d4433603f2")
+		(property "Reference" "#PWR0521"
 			(at 373.38 165.10 0)
 			(hide yes)
 			(show_name no)
@@ -10097,12 +10253,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6a527945-2d04-5b65-974c-d3b671989a53")
+			(uuid "f1ce8e23-8a1a-57fc-b74e-2081d93545dc")
 		)
 		(instances
 			(project "debix-hat-v2"
 				(path "/688543d8-62d0-5abe-ae3e-495677f711b1/af183e18-a660-5977-95ff-267470d68514"
-					(reference "#PWR0520")
+					(reference "#PWR0521")
 					(unit 1)
 				)
 			)
@@ -10118,8 +10274,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "82e511a8-a960-56e3-85ca-28d4433603f2")
-		(property "Reference" "#PWR0521"
+		(uuid "051d9df5-c7d7-5f8f-a5d0-6db5787cea6e")
+		(property "Reference" "#PWR0522"
 			(at 347.98 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -10174,12 +10330,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f1ce8e23-8a1a-57fc-b74e-2081d93545dc")
+			(uuid "d1539b9e-40f9-5d39-89e2-423425af6aff")
 		)
 		(instances
 			(project "debix-hat-v2"
 				(path "/688543d8-62d0-5abe-ae3e-495677f711b1/af183e18-a660-5977-95ff-267470d68514"
-					(reference "#PWR0521")
+					(reference "#PWR0522")
 					(unit 1)
 				)
 			)
@@ -10195,8 +10351,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "051d9df5-c7d7-5f8f-a5d0-6db5787cea6e")
-		(property "Reference" "#PWR0522"
+		(uuid "d283762e-2b83-5664-a3e3-03f385715431")
+		(property "Reference" "#PWR0523"
 			(at 309.88 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -10251,12 +10407,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d1539b9e-40f9-5d39-89e2-423425af6aff")
+			(uuid "6e06a9c2-fc0b-541e-a5da-f4bed0dff411")
 		)
 		(instances
 			(project "debix-hat-v2"
 				(path "/688543d8-62d0-5abe-ae3e-495677f711b1/af183e18-a660-5977-95ff-267470d68514"
-					(reference "#PWR0522")
+					(reference "#PWR0523")
 					(unit 1)
 				)
 			)
@@ -10272,8 +10428,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d283762e-2b83-5664-a3e3-03f385715431")
-		(property "Reference" "#PWR0523"
+		(uuid "278696d3-f1ac-54ef-b894-9a42569ceccb")
+		(property "Reference" "#PWR0524"
 			(at 347.98 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -10328,12 +10484,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6e06a9c2-fc0b-541e-a5da-f4bed0dff411")
+			(uuid "9dd15419-c2e9-5caf-ab76-43c6e9ce70e5")
 		)
 		(instances
 			(project "debix-hat-v2"
 				(path "/688543d8-62d0-5abe-ae3e-495677f711b1/af183e18-a660-5977-95ff-267470d68514"
-					(reference "#PWR0523")
+					(reference "#PWR0524")
 					(unit 1)
 				)
 			)
@@ -10349,8 +10505,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "fd530afc-5c8a-5035-83e8-0c2829ee572c")
-		(property "Reference" "#FLG0524"
+		(uuid "d99a4950-7a19-5c39-b44b-32d1d5457915")
+		(property "Reference" "#FLG0525"
 			(at 337.82 228.60 0)
 			(hide yes)
 			(show_name no)
@@ -10405,12 +10561,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "dcd7c6db-ad5f-50cf-9572-c37860a82916")
+			(uuid "58419027-ecc3-54bb-b2bd-5f62ab145780")
 		)
 		(instances
 			(project "debix-hat-v2"
 				(path "/688543d8-62d0-5abe-ae3e-495677f711b1/af183e18-a660-5977-95ff-267470d68514"
-					(reference "#FLG0524")
+					(reference "#FLG0525")
 					(unit 1)
 				)
 			)
@@ -10426,8 +10582,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d99a4950-7a19-5c39-b44b-32d1d5457915")
-		(property "Reference" "#FLG0525"
+		(uuid "e2839fed-b707-52d2-b626-7a6955aafe11")
+		(property "Reference" "#FLG0526"
 			(at 337.82 238.76 0)
 			(hide yes)
 			(show_name no)
@@ -10482,12 +10638,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "58419027-ecc3-54bb-b2bd-5f62ab145780")
+			(uuid "ce79bbd3-cfe2-5309-829d-2f5a348eff9f")
 		)
 		(instances
 			(project "debix-hat-v2"
 				(path "/688543d8-62d0-5abe-ae3e-495677f711b1/af183e18-a660-5977-95ff-267470d68514"
-					(reference "#FLG0525")
+					(reference "#FLG0526")
 					(unit 1)
 				)
 			)
@@ -11495,82 +11651,88 @@
 		(uuid "e80ffa0b-51f6-5a31-859c-ccb554a73e95")
 	)
 	(junction
-		(at 172.72 167.64)
+		(at 165.10 182.88)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "cf669926-4f1a-5fb6-b71b-9917af66e343")
 	)
 	(junction
-		(at 210.82 129.54)
+		(at 172.72 167.64)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b62a5090-0026-5f9d-b218-aca7f875f454")
 	)
 	(junction
-		(at 215.90 114.30)
+		(at 210.82 129.54)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "80c8c806-e253-5366-9f51-461300b0ea25")
 	)
 	(junction
-		(at 226.06 129.54)
+		(at 215.90 114.30)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "4ba9d861-416e-506f-8790-52467e8d135e")
 	)
 	(junction
-		(at 241.30 114.30)
+		(at 226.06 129.54)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "15196f94-0242-54b0-b9d0-4c6333072b02")
 	)
 	(junction
-		(at 248.92 137.16)
+		(at 241.30 114.30)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "5f7b78c7-1d29-58a8-b407-892ec3cd667c")
 	)
 	(junction
-		(at 254.00 193.04)
+		(at 248.92 137.16)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "86c3580c-96ba-50ee-b0ca-bd50a396f533")
 	)
 	(junction
-		(at 309.88 109.22)
+		(at 254.00 193.04)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "25e4ab50-805d-59c7-a181-22355a19f683")
 	)
 	(junction
-		(at 309.88 134.62)
+		(at 309.88 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b87c00ab-5c32-53eb-a237-41bc06d56dde")
 	)
 	(junction
-		(at 332.74 109.22)
+		(at 309.88 134.62)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "2c208497-0b74-5ba4-9eb6-d390eb384693")
 	)
 	(junction
-		(at 332.74 124.46)
+		(at 332.74 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "4c0661a4-7f53-5cdf-b342-1a1f686e2f23")
 	)
 	(junction
-		(at 332.74 147.32)
+		(at 332.74 124.46)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "c5422ea3-9233-5e81-ba7c-ad31d06b5e84")
 	)
 	(junction
-		(at 332.74 160.02)
+		(at 332.74 147.32)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "7584d35f-f2a8-5b1b-8ec1-c3f34f94becc")
+	)
+	(junction
+		(at 332.74 160.02)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c909f63b-c42b-5754-b7a5-f7b19b53c35c")
 	)
 	(no_connect
 		(at 271.78 152.40)
