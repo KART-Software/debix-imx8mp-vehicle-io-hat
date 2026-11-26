@@ -5,10 +5,10 @@ from sch import Sheet
 
 J2 = {
     1: None, 2: None, 3: None, 4: None,            # PoE (最大 57 V)。つながない
-    5: "GND", 6: "+5V", 7: "GND", 8: "+5V", 9: "LNX_RXD", 10: "ONOFF", 11: "LNX_TXD", 12: "SYS_nRST",
-    13: "GNSS_UART_RX", 14: "J2_ADC_CS", 15: "GNSS_UART_TX", 16: "J2_MSPI_MOSI", 17: "M7_RXD", 18: "MSPI_MISO",
+    5: "GND", 6: "+5V", 7: "GND", 8: "+5V", 9: "LNX_RXD", 10: "J2_ONOFF", 11: "LNX_TXD", 12: "J2_SYS_nRST",
+    13: "J2_GNSS_UART_RX", 14: "J2_ADC_CS", 15: "GNSS_UART_TX", 16: "J2_MSPI_MOSI", 17: "M7_RXD", 18: "MSPI_MISO",
     19: "J2_UART4_TXD", 20: "J2_MSPI_SCLK", 21: "I2C_SCL", 22: "J2_SW_CS", 23: "I2C_SDA", 24: "GNSS_SPI_MOSI",
-    25: "SW_INT", 26: "GNSS_SPI_MISO", 27: "GPIO3_IO20", 28: "GNSS_SPI_CLK", 29: "GNSS_SPI_CS", 30: "GNSS_RESET",
+    25: "SW_INT", 26: "GNSS_SPI_MISO", 27: "J2_GPIO3_IO20", 28: "GNSS_SPI_CLK", 29: "GNSS_SPI_CS", 30: "GNSS_RESET",
     31: "CAN1_TXD", 32: "GNSS_EXTINT", 33: "CAN1_RXD", 34: "RTC_INT", 35: "CAN2_TXD", 36: "J2_36", 37: "CAN2_RXD",
     38: "J2_38", 39: "GND", 40: "GND",
 }
@@ -17,7 +17,13 @@ J10 = {**{n: None for n in range(1, 19)}, 4: "GND", 5: "GND", 6: "GND", 13: "GND
 # SPI の直列抵抗のアレイ: k 番 (ヘッダ側) と 9 − k 番 (幹線側) が 1 素子。基板の上では西から SW_CS・SCLK・MOSI・ADC_CS の順
 RN1 = {1: "J2_SW_CS", 8: "SW_CS", 2: "J2_MSPI_SCLK", 7: "MSPI_SCLK", 3: "J2_MSPI_MOSI", 6: "MSPI_MOSI", 4: "J2_ADC_CS", 5: "ADC_CS"}
 # このシートの中だけで使うネット (ヘッダのピンにはラベルが付く)
-LOCAL = {"LNX_RXD", "LNX_TXD", "M7_RXD", "J2_UART4_TXD", "J2_ADC_CS", "J2_MSPI_MOSI", "J2_MSPI_SCLK", "J2_SW_CS", "J2_36", "J2_38"}
+LOCAL = {"LNX_RXD", "LNX_TXD", "M7_RXD", "J2_UART4_TXD", "J2_ADC_CS", "J2_MSPI_MOSI", "J2_MSPI_SCLK", "J2_SW_CS", "J2_36", "J2_38",
+         "J2_ONOFF", "J2_SYS_nRST", "J2_GNSS_UART_RX", "J2_GPIO3_IO20", "J2_PPS"}
+# 保護の直列抵抗 1 kΩ (2026-11-26)。1 番ピンがヘッダの側 (R9 だけは ZED の側)
+#   R5・R9: SBC の IO の電源が落ちているあいだ、HAT の 3.3 V の出力 (ZED の TXD、PPS) から SBC のピンへ流れ込む電流を抑える
+#   R6〜R8: ハーネスへ出る SBC のピン (電源ボタン、リセット、予備の GPIO) に、ハーネスから入る電流を抑える
+SERIES = [("R5", "J2_GNSS_UART_RX", "GNSS_UART_RX"), ("R6", "J2_ONOFF", "ONOFF"), ("R7", "J2_SYS_nRST", "SYS_nRST"),
+          ("R8", "J2_GPIO3_IO20", "GPIO3_IO20"), ("R9", "GNSS_PPS", "J2_PPS")]
 # ホストから見た向き
 OUTPUTS = {"GNSS_UART_TX", "I2C_SCL", "GNSS_SPI_MOSI", "GNSS_SPI_CLK", "GNSS_SPI_CS", "GNSS_RESET", "GNSS_EXTINT",
            "CAN1_TXD", "CAN2_TXD"}
@@ -72,30 +78,45 @@ def schematic():
         s.wire(rn[9 - k], G(250, y))
         s.port(b, "output", G(250, y), "r")
 
+    # 保護の直列抵抗
+    s.text("保護の直列抵抗 1 kΩ。R5・R9: SBC の電源が落ちているあいだの流れ込みを抑える", G(214, 150), 1.8)
+    s.text("R6〜R8: ハーネスへ出る SBC のピンに入る電流を抑える", G(214, 154), 1.8)
+    for i, (ref, a, b) in enumerate(SERIES):
+        y = 164 + 8 * i
+        r = R(s, ref, "1k", G(250, y), "r", a, b)
+        s.wire(G(228, y), r[1])
+        s.wire(r[2], G(268, y))
+        if ref == "R9":
+            s.port(a, "input", G(228, y), "l")
+            s.label(b, G(258, y))
+        else:
+            s.label(a, G(229, y))
+            s.port(b, "bidirectional" if b in BIDIR else "input", G(268, y), "r")
+
     # デバッグ UART
     s.text("デバッグ UART (1.27 mm ピッチ): Linux と M7 のコンソール", G(30, 46), 1.8)
     s.part("Connector_Generic:Conn_01x06", "J3", "DEBUG_UART", "Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical", G(70, 60),
            {1: "GND", 2: "LNX_TXD", 3: "LNX_RXD", 4: "GND", 5: "M7_TXD", 6: "M7_RXD"})
 
     # PPS の行き先と、LVDS 液晶のバックライト用ヘッダ
-    s.text("M7 の UART4 TXD (J2 の 19 番): 既定は M7 のコンソール。切り替えると GNSS の PPS", G(30, 82), 1.8)
+    s.text("M7 の UART4 TXD (J2 の 19 番): 既定は M7 のコンソール。切り替えると GNSS の PPS (R9 の先)", G(30, 82), 1.8)
     jp = s.part("Jumper:SolderJumper_3_Bridged12", "JP1", "J2_19", FP["JP3"], G(60, 94),
-                {1: "M7_TXD", 2: "J2_UART4_TXD", 3: "GNSS_PPS"}, rot=270, fields=((-6, -3.4), (-6, -1.9)))
+                {1: "M7_TXD", 2: "J2_UART4_TXD", 3: "J2_PPS"}, rot=270, fields=((-6, -3.4), (-6, -1.9)))
     s.wire(G(38, 94), jp[2])
     s.label("J2_UART4_TXD", G(39, 94))
     s.wire(jp[1], G(60, 88), G(76, 88))
     s.label("M7_TXD", G(62, 88))
     s.wire(jp[3], G(60, 100), G(80, 100))
-    s.port("GNSS_PPS", "input", G(80, 100), "r", side="l")
+    s.label("J2_PPS", G(62, 100))
     s.text("J2 の 36・38 番: 既定は PPS。LVDS 液晶を使うときは JP2・JP3 を切り、バックライトの 2 ピンを J4 に挿す", G(30, 112), 1.8)
     j4 = s.part("Connector_Generic:Conn_01x02", "J4", "BACKLIGHT", "Connector_PinHeader_2.00mm:PinHeader_1x02_P2.00mm_Vertical", G(96, 120),
                 {1: "J2_36", 2: "J2_38"}, fields=((6, 0.2), (8.5, 1.8)))
-    a = JP(s, "JP2", "PPS_36", G(56, 120), "r", "GNSS_PPS", "J2_36")
+    a = JP(s, "JP2", "PPS_36", G(56, 120), "r", "J2_PPS", "J2_36")
     s.wire(G(38, 120), a[1])
-    s.label("GNSS_PPS", G(39, 120))
-    b = JP(s, "JP3", "PPS_38", G(56, 130), "r", "GNSS_PPS", "J2_38", side="d")
+    s.label("J2_PPS", G(39, 120))
+    b = JP(s, "JP3", "PPS_38", G(56, 130), "r", "J2_PPS", "J2_38", side="d")
     s.wire(G(38, 130), b[1])
-    s.label("GNSS_PPS", G(39, 130))
+    s.label("J2_PPS", G(39, 130))
     s.wire(a[2], j4[1])
     s.label("J2_36", G(66, 120))
     s.wire(b[2], G(88, 130), G(88, 122), j4[2])
@@ -138,6 +159,11 @@ PLACE = {
     "JP1": AP(26.0, 20.6, 270, "F"),                # J3 の南。1 番 (M7_TXD) が北
     # ---- PPS のジャンパ: J4 のすぐ北。PPS のパッドどうしを向かい合わせる
     "JP3": AP(8.4, 50.5, 180, "F"), "JP2": AP(11.9, 50.5, 0, "F"),
+    # ---- 保護の直列抵抗 (2026-11-26)。1 番ピンがヘッダの側 (R9 は ZED の側)
+    "R5": AP(41.0, 50.75, 270, "F"),                # UART RX: ヘッダの 13 番のすぐ南 (ヘッダと LVDS のプラグのあいだ)
+    "R6": AP(63.3, 39.2, 90, "B"), "R7": AP(63.9, 42.7, 90, "B"),      # ONOFF・SYS_nRST: メインコネクタの東の縁 (裏面)
+    "R8": AP(46.0, 34.75, 0, "F"),                  # GPIO3_IO20: ADC の北の帯の線の途中
+    "R9": AP(11.05, 45.56, 90, "F"),                # PPS: ZED の 53 番のすぐ北
 }
 
 
@@ -180,17 +206,22 @@ ROUTES = (
                              A(29.95, 45.5), A(28.85, 44.4), A(28.85, 28.36), A(28.55, 28.06), "J3.3"], 0.15, "B"),
         ("path", "M7_TXD", ["JP1.1", A(25.2, 22.7), A(25.2, 25.17), A(25.55, 25.52), "J3.5"], 0.2, "F"),
         # ---- PPS: ZED の 53 番 → J4 の東を北へ → JP2・JP3 の向かい合うパッド
-        ("path", "GNSS_PPS", ["U501.53", A(9.9, 44.4), A(10.15, 44.65), A(10.15, 50.5), "JP2.1"], 0.2, "F"),
-        ("path", "GNSS_PPS", [A(10.15, 50.5), "JP3.1"], 0.2, "F"),
+        #      ZED の 53 番 → R9 (1 kΩ) → J4 の東を北へ。JP1 へ行く内層 2 の線のビアは (10.15, 46.4) (trunks.py)
+        ("path", "GNSS_PPS", ["U501.53", A(9.9, 44.3), A(10.65, 45.05), "R9.1"], 0.2, "F"),
+        ("path", "J2_PPS", ["R9.2", A(10.72, 46.4), A(10.15, 46.4), A(10.15, 50.5), "JP2.1"], 0.2, "F"),
+        ("path", "J2_PPS", [A(10.15, 50.5), "JP3.1"], 0.2, "F"),
+        # ---- UART RX: ヘッダの 13 番 → 14 番と 16 番のあいだを南へ → R5 (1 kΩ)。その先は trunks.py
+        ("path", "J2_GNSS_UART_RX", ["J1.13", A(41.0, 53.7), "R5.1"], 0.15, "F"),
         # ---- J2 の 36・38 番: J4 (挿入部品) から裏面でヘッダへ。ジャンパの反対側のパッドは J4 のピンへ
         ("path", "J2_38", ["JP3.2", A(7.75, 49.1), A(7.0, 48.35), "J4.2"], 0.2, "F"),
         ("path", "J2_38", ["J4.2", A(7.0, 50.2), A(7.8, 51.0), A(17.3, 51.0), A(18.0, 51.7), "J1.38"], 0.2, "B"),
         ("via", "J2_36", A(13.45, 50.4)), ("path", "J2_36", ["JP2.2", A(13.45, 50.4)], 0.2, "F"),
         ("path", "J2_36", ["J4.1", A(9.0, 50.0), A(9.4, 50.4), A(19.1, 50.4), A(20.0, 51.3), "J1.36"], 0.2, "B"),
     ])
-# GNSS_PPS は JP1 の 3 番 (J3 の南) へも行く。そこは段階 4 (モジュールの下を通す)
-DEFER = {"+5V", "GNSS_PPS"}
+# PPS (R9 の先) は JP1 の 3 番 (J3 の南) へも行く。そこは段階 4 (モジュールの下を通す)。
+# ONOFF・SYS_nRST・GPIO3_IO20 は、ヘッダから抵抗までも段階 4 (trunks.py)
+DEFER = {"+5V", "J2_PPS", "J2_ONOFF", "J2_SYS_nRST", "J2_GPIO3_IO20", "ONOFF", "SYS_nRST", "GPIO3_IO20", "GNSS_UART_RX"}
 PORTS = {
     **{net: (A(*RN_SV[net]), "I") for net in RN_X},
-    "+5V": ("J1.6", "F"), "GNSS_PPS": ("JP1.3", "F"),
+    "+5V": ("J1.6", "F"), "J2_PPS": ("JP1.3", "F"),
 }

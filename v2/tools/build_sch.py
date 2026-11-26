@@ -123,8 +123,12 @@ def check_intent(pro, comps, pad_net):
 
 
 NEW_REFS = {"J5", "RN1", "R1", "R2", "R3", "R4"}    # 今の基板と違う部品 (2026-11-26): LVDS の貫通ソケット J5、SPI の直列抵抗 R1〜R4 → アレイ RN1
+# 保護の直列抵抗 1 kΩ (2026-11-26)。今の基板では線が直結している所に足した R5〜R9 と、0 Ω から変えた CAN の RXD の R302・R402。
+# 照合 3 と仕様の照合では、両端を同じ信号とみなす
+PROTECT = {"R5", "R6", "R7", "R8", "R9"}
+NEW_REFS |= PROTECT
 SERIES_ARRAYS = {"RN1"}   # SPI の直列抵抗のアレイ (4 素子)
-CHANGED_FP = {"C105", "C107"}    # 外形を変えた部品: C105 は 1206 → 0805 (貫通ソケットとのすき間。2026-11-26)
+CHANGED_FP = {"C105", "C107", "R302", "R402"}    # 外形か値を変えた部品: C105 は 1206 → 0805 (貫通ソケットとのすき間)、R302・R402 は 0 Ω → 1 kΩ (2026-11-26)
 ADC_REF = re.compile(r"^(U|C|R|RN|TP|FB)6\d\d$")       # ADC のシートの部品。今の基板 (モジュール) とは回路が違う
 
 # ADC の接続表 (tools/check_netlist.py の表の U601 の行の代わり)。IC のピン番号は ADS8688A のデータシート (SBAS680) の
@@ -173,10 +177,14 @@ def check_same_as_old(comps, pad_net, only=None):
             problems.append(f"{ref}: 値かフットプリントが違う {a['value']} {a['footprint']} / {b['value']} {b['footprint']}")
 
     def groups(pads):
+        alias = {}          # 足した直列抵抗の 2 番ピンのネット → 1 番ピンのネット (今の基板では 1 本の線)
+        for ref in PROTECT:
+            if (ref, "1") in pads and (ref, "2") in pads:
+                alias[pads[(ref, "2")]] = pads[(ref, "1")]
         nets = {}
         for (ref, pin), net in pads.items():
             if ref in refs:
-                nets.setdefault(net, set()).add((ref, pin))
+                nets.setdefault(alias.get(net, net), set()).add((ref, pin))
         return {frozenset(v) for v in nets.values()}
 
     if only:        # 一部だけのとき: 同じネットにいるパッドの組が、その部品の範囲で同じか
@@ -211,6 +219,8 @@ def check_spec():
                 comps[f"{ref}_{k}"] = comp
                 pad_net[(f"{ref}_{k}", "1")] = pad_net.pop((ref, str(k)))
                 pad_net[(f"{ref}_{k}", "2")] = pad_net.pop((ref, str(9 - k)))
+        for ref in PROTECT | {"R302", "R402"}:      # 保護の 1 kΩ も、道具には直列抵抗 (0 Ω) として見せる
+            comps[ref] = {**comps[ref], "value": "0"}
         return comps, pad_net
 
     check_netlist.read_netlist = read_split
@@ -244,7 +254,7 @@ def main():
     print(f"照合 2 (意図とネットリスト): {len(p2)} 件")
     for l in p2[:30]:
         print("   ", l)
-    partial = len(comps) < 210
+    partial = len(comps) < 215
     p3 = check_same_as_old(comps, pad_net, only=set(comps) if partial else None)
     print(f"照合 3 (今の回路図と同じか{'、できた分だけ' if partial else ''}): {len(p3)} 件")
     for l in p3[:30]:
