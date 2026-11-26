@@ -5,7 +5,7 @@ from sch import Sheet
 
 def schematic():
     s = Sheet("power_in", "電源入力: 12V → 保護 → 5V 降圧", 1, paper="A3")
-    s.text("12V 入力 → ヒューズ → TVS → 逆接保護 (LM74700 + N-ch FET) → フェライトビーズ → 降圧 LM61460 (5V、2.1 MHz)", G(20, 14), 2.5)
+    s.text("12V 入力 → ヒューズ → TVS → 逆接保護 (LM74700 + N-ch FET) → フェライトビーズ → 降圧 LM61460 (5V、400 kHz)", G(20, 14), 2.5)
     y = 60
     # 入力、ヒューズ、TVS
     f = s.two("Device:Fuse", "F101", "4A (0452004.MRL)", "Fuse:Fuse_Littelfuse-NANO2-451_453", G(30, y), "r", "VIN_12V", "VIN_FUSED")
