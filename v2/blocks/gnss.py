@@ -13,7 +13,7 @@ def schematic():
                {1: "GND", 3: "GND", 12: "GND", 14: "GND", 32: "GND", 37: "GND", 41: "GND", 48: "GND", 55: "GND",
                 33: "+3V3", 34: "+3V3", "V_BCKP": "VBCKP", "V_USB": "V_USB", "VCC_RF": None,
                 "USB_DM": "USB_DM", "USB_DP": "USB_DP", "TXD/SPI_MISO": "ZED_P42", "RXD/SPI_MOSI": "ZED_P43",
-                "TXD2": "UART2_TXD", "RXD2": "ZED_RXD2", "SDA/~{SPI_CS}": "ZED_CS", "SCL/SPI_CLK": "ZED_CLK",
+                "TXD2": "ZED_TXD2", "RXD2": "ZED_RXD2", "SDA/~{SPI_CS}": "ZED_CS", "SCL/SPI_CLK": "ZED_CLK",
                 "EXTINT": "GNSS_EXTINT", "~{SAFEBOOT}": "_safeboot", "~{RESET}": "GNSS_RESET", "D_SEL": "_dsel",
                 "RF_IN": "RF", "TIMEPULSE": "GNSS_PPS", "ANT_OFF": None, "ANT_DETECT": None, "~{ANT_SHORT}": None,
                 "RTK_STAT": None, "GEOFENCE_STAT": None, "TX_READY": None},
@@ -101,33 +101,36 @@ def schematic():
     s.label("ZED_P43", G(82, 128))
     # ホストの UART RX: 既定は ZED の TXD2 (UART2)。切り替えると TXD (UART1)
     jp = s.part("Jumper:SolderJumper_3_Bridged12", "JP502", "UART_RX", FP["JP3"], G(60, 142),
-                {1: "UART2_TXD", 2: "GNSS_UART_RX", 3: "ZED_P42"}, rot=270, fields=((-7, -3.4), (-7, -1.9)))
+                {1: "ZED_TXD2", 2: "GNSS_UART_RX", 3: "ZED_P42"}, rot=270, fields=((-7, -3.4), (-7, -1.9)))
     s.wire(G(30, 142), jp[2])
     s.port("GNSS_UART_RX", "output", G(30, 142), "l")
     s.wire(jp[1], G(60, 136), G(76, 136))
-    s.label("UART2_TXD", G(62, 136))
+    s.label("ZED_TXD2", G(62, 136))
     s.wire(jp[3], G(60, 148), G(76, 148))
     s.label("ZED_P42", G(62, 148))
-    # ホストの UART TX: 既定は 1 kΩ を通して ZED の RXD2。切り替えると RXD (UART1)
+    # ホストの UART TX: 既定は 10 kΩ を通して ZED の RXD2。切り替えると RXD (UART1)
     jp = s.part("Jumper:SolderJumper_3_Bridged12", "JP503", "UART_TX", FP["JP3"], G(60, 164),
                 {1: "_htx", 2: "GNSS_UART_TX", 3: "ZED_P43"}, rot=270, fields=((-7, -3.4), (-7, -1.9)))
     s.wire(G(30, 164), jp[2])
     s.port("GNSS_UART_TX", "input", G(30, 164), "l")
-    r = R(s, "R516", "1k", G(66, 158), "r", "_htx", "ZED_RXD2")
+    r = R(s, "R516", "10k", G(66, 158), "r", "_htx", "ZED_RXD2")
     s.wire(jp[1], G(60, 158), r[1])
     s.wire(r[2], G(86, 158))
     s.label("ZED_RXD2", G(74, 158))
     s.wire(jp[3], G(60, 170), G(76, 170))
     s.label("ZED_P43", G(62, 170))
-    # メインコネクタの UART2: RXD は 100 Ω (外部の機器を優先)、TXD は直結
-    r = R(s, "R515", "100", G(60, 180), "r", "UART2_RXD", "ZED_RXD2")
+    # メインコネクタの UART2: どちらも直列 1 kΩ (5 V の機器や 12 V に触れたときの電流を抑える。2026-11-27)。
+    # RXD はホスト側が 10 kΩ なので、外部の機器が勝つ (前は 100 Ω と 1 kΩ。比は同じ)
+    r = R(s, "R515", "1k", G(60, 180), "r", "UART2_RXD", "ZED_RXD2")
     s.wire(G(30, 180), r[1])
     s.port("UART2_RXD", "input", G(30, 180), "l")
     s.wire(r[2], G(80, 180))
     s.label("ZED_RXD2", G(68, 180))
-    s.wire(G(30, 188), G(48, 188))
+    r = R(s, "R519", "1k", G(60, 188), "r", "UART2_TXD", "ZED_TXD2")
+    s.wire(G(30, 188), r[1])
     s.port("UART2_TXD", "output", G(30, 188), "l")
-    s.label("UART2_TXD", G(34, 188))
+    s.wire(r[2], G(80, 188))
+    s.label("ZED_TXD2", G(68, 188))
     # SPI の CS / CLK、EXTINT、RESET
     r = R(s, "R512", "33", G(150, 132), "r", "GNSS_SPI_CS", "ZED_CS")
     s.wire(G(112, 132), r[1])
@@ -225,6 +228,8 @@ PLACE = {
     "R512": AP(19.8, 46.2, 90, "B"), "R513": AP(18.7, 46.2, 90, "B"), "R514": AP(21.35, 46.71, 0, "B"),
     # ---- 南の列 (UART2) と USB-C のまわり
     "R515": AP(21.45, 23.3, 90, "B"), "R516": AP(20.4, 23.3, 90, "B"),
+    # UART2 の TXD の保護の 1 kΩ (2026-11-27): 北東の角の裏面。JP502 のビア (ZED の側) のすぐ東。2 番 (ZED の側) が北
+    "R519": AP(25.3, 41.12, 270, "B"),
     "U503": AP(14.4, 21.2, 0, "B"), "R503": AP(12.2, 20.3, 90, "F"), "R504": AP(16.3, 13.4, 0, "F"),
     "D502": AP(20.6, 13.0, 180, "B"), # R517 と U502 は USB-C の外装のピン (GND、挿入) から 1.0 mm 離す (ピンのはんだ付けで VBUS・+3V3 と橋にならないように。2026-11-22)
     "R517": AP(21.0, 14.9, 180, "B"), "C503": AP(23.0, 14.9, 180, "B"),
@@ -347,7 +352,10 @@ ROUTES = (
         ("path", "ZED_P42", ["U501.42", A(22.0, 44.5), A(22.45, 44.95), A(25.75, 44.95), "JP502.3"], 0.2, "F"),
         ("path", "ZED_P42", [A(25.75, 44.95), A(25.3, 45.4), "R510.1"], 0.2, "F"),
         ("path", "_mosi", ["JP504.1", "R511.2"], 0.2, "F"),
-        ("via", "UART2_TXD", A(24.45, 41.6)), ("path", "UART2_TXD", ["JP502.1", A(24.45, 41.6)], 0.2, "F"),
+        ("via", "ZED_TXD2", A(24.45, 41.6)), ("path", "ZED_TXD2", ["JP502.1", A(24.45, 41.6)], 0.2, "F"),
+        # 同じビアから裏面で R519 へ。R519 の先は南のビアで内層 2 へ下りて、メインコネクタへ (trunks.py)
+        ("path", "ZED_TXD2", [A(24.45, 41.6), "R519.2"], 0.2, "B"),
+        ("via", "UART2_TXD", A(25.3, 39.75)), ("path", "UART2_TXD", ["R519.1", A(25.3, 39.75)], 0.2, "B"),
         ("path", "GNSS_UART_RX", ["JP502.2", A(26.95, 42.9)], 0.2, "F"),      # ヘッダからの線は部品面で来る (ビアは要らない)
         ("via", "_htx", A(23.85, 45.7)), ("path", "_htx", ["JP503.1", A(23.85, 45.7)], 0.2, "F"),
         ("via", "GNSS_UART_TX", A(22.2, 48.0)), ("path", "GNSS_UART_TX", ["JP503.2", A(22.2, 48.0)], 0.2, "F"),
@@ -368,7 +376,7 @@ ROUTES = (
     ])
 # +3V3 の入口は 5 か所 (内層 2 の電源の木につなぐ)。UART2_TXD と _htx (JP503 → 1 kΩ) は、南の列から北東の角まで
 # モジュールの下を通す幹線にする (裏面は USB の対と電池が占める)
-DEFER = {"+3V3", "UART2_TXD", "_htx",
+DEFER = {"+3V3", "UART2_TXD", "ZED_TXD2", "_htx",
          # ヘッダへ行くネット (段階 4)。ホストのブロックと一緒に載せたときに「ブロックの中の未接続」に数えない
          "GNSS_SPI_MISO", "GNSS_SPI_MOSI", "GNSS_SPI_CLK", "GNSS_SPI_CS", "GNSS_UART_RX", "GNSS_UART_TX",
          "GNSS_RESET", "GNSS_EXTINT"}
@@ -379,11 +387,11 @@ PORTS = {
     "GNSS_UART_RX": (A(26.95, 42.9), "F"), "GNSS_UART_TX": (A(22.2, 48.0), "B"),
     "GNSS_RESET": (("U501.49", 0.0, 1.6), "I"), "GNSS_EXTINT": (("U501.51", 0.0, 1.6), "I"),
     "GNSS_PPS": ("U501.53", "F"),
-    "UART2_TXD": (A(24.45, 41.6), "I"), "UART2_RXD": (("R515.1", 0.0, 1.14), "I"),
+    "UART2_TXD": (A(25.3, 39.75), "I"), "UART2_RXD": (("R515.1", 0.0, 1.14), "I"),
 }
 # 段階 4 でつなぐ端 (PORTS に 1 つしか書けない分): +3V3 の残りの入口と、ブロックの中の幹線の両端
 MORE_PORTS = {
     "+3V3": [(V33_ANT, "I"), (V33_BAT, "I"), (V33_EN, "I"), (V33_CS, "I"), (V33_RST, "I")],
-    "UART2_TXD": [(("U501.27", 0.0, -1.4), "I")],
+    "ZED_TXD2": [(("U501.27", 0.0, -1.4), "I"), (A(24.45, 41.6), "I")],
     "_htx": [(("R516.1", 0.0, 1.14), "I"), (A(23.85, 45.7), "I")],
 }

@@ -125,10 +125,15 @@ def check_intent(pro, comps, pad_net):
 NEW_REFS = {"J5", "RN1", "R1", "R2", "R3", "R4"}    # 今の基板と違う部品 (2026-11-26): LVDS の貫通ソケット J5、SPI の直列抵抗 R1〜R4 → アレイ RN1
 # 保護の直列抵抗 1 kΩ (2026-11-26)。今の基板では線が直結している所に足した R5〜R9 と、0 Ω から変えた CAN の RXD の R302・R402。
 # 照合 3 と仕様の照合では、両端を同じ信号とみなす
-PROTECT = {"R5", "R6", "R7", "R8", "R9"}
+PROTECT = {"R5", "R6", "R7", "R8", "R9", "R519"}     # R519: メインコネクタの UART2 の TXD (2026-11-27)
 NEW_REFS |= PROTECT | {"R518"}          # R518: ZED の RESET のプルアップ (2026-11-26)
+# 外部用 3.3V をトラッキング LDO にした (2026-11-27): U203 は別の品 (ピンの役目も違う)、C207 は +5V の側へ移り、
+# FAULT のプルアップ・ILIM の抵抗・テストパッドは無くなった。照合 3 では比べず、つながりは仕様の照合の行で確かめる
+REPLACED = {"U203", "C207"}
+REMOVED = {"R204", "R206", "TP202"}
+NEW_REFS |= REPLACED
 SERIES_ARRAYS = {"RN1"}   # SPI の直列抵抗のアレイ (4 素子)
-CHANGED_FP = {"C105", "C107", "R302", "R402"}    # 外形か値を変えた部品: C105 は 1206 → 0805 (貫通ソケットとのすき間)、R302・R402 は 0 Ω → 1 kΩ (2026-11-26)
+CHANGED_FP = {"C105", "C107", "R302", "R402", "R515", "R516", "C208"}    # 外形か値を変えた部品: C105 は 1206 → 0805 (貫通ソケットとのすき間)、R302・R402 は 0 Ω → 1 kΩ (2026-11-26)、R515 は 100 Ω → 1 kΩ、R516 は 1 kΩ → 10 kΩ、C208 は 25 V の品 (2026-11-27)
 ADC_REF = re.compile(r"^(U|C|R|RN|TP|FB)6\d\d$")       # ADC のシートの部品。今の基板 (モジュール) とは回路が違う
 
 # ADC の接続表 (tools/check_netlist.py の表の U601 の行の代わり)。IC のピン番号は ADS8688A のデータシート (SBAS680) の
@@ -168,7 +173,7 @@ def check_same_as_old(comps, pad_net, only=None):
     old_comps, old_pads = kicad_netlist(ROOT / "debix" / "debix-hat.kicad_sch")
     problems = []
     refs = set(only) if only else set(old_comps) | set(comps)
-    refs = {r for r in refs if not ADC_REF.match(r) and r not in NEW_REFS}
+    refs = {r for r in refs if not ADC_REF.match(r) and r not in NEW_REFS and r not in REMOVED}
     for ref in sorted(refs):
         a, b = old_comps.get(ref), comps.get(ref)
         if not a or not b:
@@ -204,8 +209,13 @@ def check_spec():
     table = []
     for label, pins in check_netlist.EXPECT["debix"][1]:
         pins = " ".join(p for p in pins.split() if not p.startswith("U601."))
+        # 外部用 3.3V のトラッキング LDO (2026-11-27): 出力は 4 番、入力 (3 番) は +5V。1 番 (ADJ) は前の IN と同じく +3V3
+        pins = {"U203.6 J901.6": "U203.4 C208.1 J901.6"}.get(pins, pins)
+        if label == "5V":
+            pins += " U203.3 C207.1"
         if pins:
             table.append((label, pins))
+    table.append(("GND", "U203.2 U203.5 C207.2 C208.2"))
     check_netlist.EXPECT["v2"] = (str(OUT / f"{NAME}.kicad_sch"), table + ADC_TABLE)
     # 直列抵抗のアレイ RN1 (k 番と 9 − k 番が 1 素子) は、照合の道具には 2 ピンの抵抗 4 個として見せる
     # (道具は「R で始まる 2 ピンの直列抵抗」しか知らないので、そのままだと 1 番と 2 番を同じ信号とみなす)
@@ -254,7 +264,7 @@ def main():
     print(f"照合 2 (意図とネットリスト): {len(p2)} 件")
     for l in p2[:30]:
         print("   ", l)
-    partial = len(comps) < 216
+    partial = len(comps) < 214
     p3 = check_same_as_old(comps, pad_net, only=set(comps) if partial else None)
     print(f"照合 3 (今の回路図と同じか{'、できた分だけ' if partial else ''}): {len(p3)} 件")
     for l in p3[:30]:

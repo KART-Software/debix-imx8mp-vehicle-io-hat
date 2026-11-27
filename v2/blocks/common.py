@@ -16,6 +16,7 @@ FP = {
     "JP3": "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm",
     "SOT23": "Package_TO_SOT_SMD:SOT-23",
     "SOT23-5": "Package_TO_SOT_SMD:SOT-23-5",
+    "SCT595": "hat:Infineon_PG-SCT595-5",       # TLE4250-2G。5 番だけ幅 1.2 mm の足なので SOT-23-5 のランドは使わない
     "SOT23-6": "Package_TO_SOT_SMD:SOT-23-6",
     "SOD123F": "Diode_SMD:D_SOD-123F",
 }

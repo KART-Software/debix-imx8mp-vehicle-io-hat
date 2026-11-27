@@ -12,6 +12,7 @@ PARTS を編集して再実行する:
   LM61460-Q1    TI SNVSB70F  表 7-1
   TPS7A8101     TI SBVS179B  DRB パッケージ
   TPS2553       TI のデータシート、DBV (SOT-23-6) の列
+  TLE4250-2G    Infineon TLE4250-2 データシート Rev. 1.0 の 3.2 節 (PG-SCT595-5)。v2 の基板で使う
   TCAN1044A-Q1  TI SLLSFJ3D  表 5-1 (5 番ピンが VIO の「V」付き品)
   TIC12400-Q1   TI SCPS260C  DCP (HTSSOP-38)
   ADS8688A      TI SBAS680  DBT (TSSOP-38) のピン表。KiCad 標準の Analog_ADC:ADS8688 と同じ番号 (35 番は A 付きの品では ALARM)。v2 の基板で使う
@@ -71,6 +72,17 @@ PARTS = [
         "left": [("1", "IN", "power_in"), None, ("3", "EN", "input"), None, None, ("5", "ILIM", "passive")],
         "right": [("4", "~{FAULT}", "open_collector"), None, None, ("6", "OUT", "power_out")],
         "bottom": [("2", "GND", "power_in")],
+    },
+    {
+        # ピン番号は Infineon のデータシート (Rev. 1.0、2007-07) の 3.2 節: 1 ADJ/EN、2・5 GND、3 I、4 Q。v2 の基板で使う
+        "name": "TLE4250-2G",
+        "value": "TLE4250-2G",
+        "footprint": "hat:Infineon_PG-SCT595-5",
+        "datasheet": "https://www.infineon.com/dgdl/Infineon-TLE4250-2-DS-v01_00-EN.pdf",
+        "description": "50 mA voltage tracking regulator, output short-circuit proof to ground and battery, PG-SCT595-5",
+        "left": [("3", "I", "power_in"), None, ("1", "ADJ/EN", "input")],
+        "right": [("4", "Q", "power_out")],
+        "bottom": [("2", "GND", "power_in"), ("5", "GND", "power_in")],
     },
     {
         "name": "TCAN1044AV",
