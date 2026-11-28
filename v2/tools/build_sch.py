@@ -130,6 +130,9 @@ NEW_REFS |= PROTECT | {"R518"}          # R518: ZED の RESET のプルアップ
 # 外部用 3.3V をトラッキング LDO にした (2026-11-27): U203 は別の品 (ピンの役目も違う)、C207 は +5V の側へ移り、
 # FAULT のプルアップ・ILIM の抵抗・テストパッドは無くなった。照合 3 では比べず、つながりは仕様の照合の行で確かめる
 REPLACED = {"U203", "C207"}
+# センサ用 5V の理想ダイオード (2026-11-27)。照合 3 では、FET のソースとドレインを同じ信号とみなす (今の基板では 1 本の線)
+NEW_REFS |= {"Q201", "U204", "C209", "C210"}
+SERIES_PADS = [(("Q201", "2"), ("Q201", "3"))]
 REMOVED = {"R204", "R206", "TP202"}
 NEW_REFS |= REPLACED
 SERIES_ARRAYS = {"RN1"}   # SPI の直列抵抗のアレイ (4 素子)
@@ -183,9 +186,9 @@ def check_same_as_old(comps, pad_net, only=None):
 
     def groups(pads):
         alias = {}          # 足した直列抵抗の 2 番ピンのネット → 1 番ピンのネット (今の基板では 1 本の線)
-        for ref in PROTECT:
-            if (ref, "1") in pads and (ref, "2") in pads:
-                alias[pads[(ref, "2")]] = pads[(ref, "1")]
+        for a, b in [((ref, "1"), (ref, "2")) for ref in PROTECT] + SERIES_PADS:
+            if a in pads and b in pads:
+                alias[pads[b]] = pads[a]
         nets = {}
         for (ref, pin), net in pads.items():
             if ref in refs:
@@ -210,12 +213,14 @@ def check_spec():
     for label, pins in check_netlist.EXPECT["debix"][1]:
         pins = " ".join(p for p in pins.split() if not p.startswith("U601."))
         # 外部用 3.3V のトラッキング LDO (2026-11-27): 出力は 4 番、入力 (3 番) は +5V。1 番 (ADJ) は前の IN と同じく +3V3
-        pins = {"U203.6 J901.6": "U203.4 C208.1 J901.6"}.get(pins, pins)
+        pins = {"U203.6 J901.6": "U203.4 C208.1 J901.6", "U202.6 J901.5": "Q201.3 U204.4 C210.1 J901.5"}.get(pins, pins)
         if label == "5V":
             pins += " U203.3 C207.1"
         if pins:
             table.append((label, pins))
-    table.append(("GND", "U203.2 U203.5 C207.2 C208.2"))
+    table.append(("GND", "U203.2 U203.5 C207.2 C208.2 U204.2 C210.2"))
+    table += [("センサ用 5V (スイッチの出力)", "U202.6 C206.1 Q201.2 U204.6 U204.3 C209.2"),
+              ("理想ダイオードのゲート", "U204.5 Q201.1"), ("理想ダイオードの VCAP", "U204.1 C209.1")]
     check_netlist.EXPECT["v2"] = (str(OUT / f"{NAME}.kicad_sch"), table + ADC_TABLE)
     # 直列抵抗のアレイ RN1 (k 番と 9 − k 番が 1 素子) は、照合の道具には 2 ピンの抵抗 4 個として見せる
     # (道具は「R で始まる 2 ピンの直列抵抗」しか知らないので、そのままだと 1 番と 2 番を同じ信号とみなす)
@@ -264,7 +269,7 @@ def main():
     print(f"照合 2 (意図とネットリスト): {len(p2)} 件")
     for l in p2[:30]:
         print("   ", l)
-    partial = len(comps) < 214
+    partial = len(comps) < 218
     p3 = check_same_as_old(comps, pad_net, only=set(comps) if partial else None)
     print(f"照合 3 (今の回路図と同じか{'、できた分だけ' if partial else ''}): {len(p3)} 件")
     for l in p3[:30]:
