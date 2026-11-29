@@ -1,5 +1,5 @@
 """CAN のトランシーバ 1 チャネル分 (TCAN1044AV)、終端、ESD 保護。2 回使う (部品番号 3xx と 4xx)。仕様は docs/spec.md 3.3 節。"""
-from common import C, FP, G, JP, R
+from common import C, FP, G, JP, Pt, R
 from sch import Sheet
 
 
@@ -9,14 +9,20 @@ def schematic():
     u = s.part("hat:TCAN1044AV", "U{n}01", "TCAN1044AVDDFRQ1", "Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm", G(110, 80),
                {"TXD": "_txd", "RXD": "_rxd", "STB": "_stb", "GND": "GND", "VCC": "+5V", "VIO": "+3V3", "CANH": "CANH", "CANL": "CANL"})
     # ホスト側: TXD は 0 Ω (ここで切り離せる)。RXD は 1 kΩ (SBC の IO の電源が落ちているあいだ、RXD の High が SBC へ流れ込む電流を抑える。2026-11-26)
+    # と、並列の 220 pF (2026-11-29)
     r = R(s, "R{n}01", "0", G(80, 76), "r", "TXD", "_txd")
     s.wire(G(66, 76), r[1])
     s.wire(r[2], u["TXD"])
     s.port("TXD", "input", G(66, 76), "l")
-    r = R(s, "R{n}02", "1k", G(80, 80), "r", "RXD", "_rxd", side="d")
+    r = R(s, "R{n}02", "1k", G(70, 80), "r", "RXD", "_rxd", side="d")
     s.wire(G(66, 80), r[1])
     s.wire(r[2], u["RXD"])
     s.port("RXD", "output", G(66, 80), "l")
+    # RXD の 1 kΩ に並列の 220 pF (2026-11-29): 波形の立ち上がり・立ち下がりを抵抗を通さずに伝える (CAN FD の 5 Mbps に余裕を持たせる)。
+    # 直流で流れ込む電流は 1 kΩ で決まるまま。SBC の側の容量が 40 pF あっても、振幅の 85 % がすぐに伝わる
+    c = C(s, "C{n}04", "220p", Pt(r[1].x, G(0, 86).y), "r", "RXD", "_rxd", side="d")
+    s.wire(r[1], c[1])
+    s.wire(r[2], c[2])
     # STB: ジャンパで GND (常時動作)。切ると IC 内のプルアップでスタンバイ
     j = JP(s, "JP{n}03", "STB", G(94, 86), "l", "_stb", "GND")
     s.wire(u["STB"], j[1])
@@ -65,6 +71,7 @@ PLACE = {
     "R{n}04": (-0.25, 5.8, 180, "B"), "C{n}03": (-0.25, 3.2, 180, "B"), "R{n}03": (-0.25, 0.6, 0, "B"),
     "U{n}01": (10.95, 5.0, 180, "B"),
     "C{n}01": (8.27, 5.0, 90, "B"), "R{n}01": (7.69, 3.5, 180, "B"), "R{n}02": (7.69, 6.5, 180, "B"),
+    "C{n}04": (7.69, 7.45, 180, "B"),           # RXD の 1 kΩ のすぐ北に並べる (その北 Y 8.0 を終端への CANL の枝が通る)
     "C{n}02": (11.77, 7.3, 0, "B"),
 }
 # TVS はメインコネクタの CAN のピンの真西 (裏面)。信号パッドが西 (トランシーバ側)、GND パッドが東で、対は GND パッドの南北を通る
@@ -89,6 +96,7 @@ ROUTES = [
     ("via", "RXD", (6.4, 6.5)), ("path", "RXD", [(6.4, 6.5), "R{n}02.1"], 0.2, "B"),
     ("link", "_txd", "R{n}01.2", "U{n}01.1", 0.2, "B"),
     ("link", "_rxd", "R{n}02.2", "U{n}01.4", 0.2, "B"),
+    ("path", "RXD", ["R{n}02.1", "C{n}04.1"], 0.2, "B"), ("path", "_rxd", ["R{n}02.2", "C{n}04.2"], 0.2, "B"),     # 並列の 220 pF
     # ---- 電源: 100 nF を足の真横に
     ("tap", "C{n}01.1", (-0.87, 0.0), 0.3),
     ("link", "+5V", "C{n}01.1", "U{n}01.3", 0.3, "B"),
