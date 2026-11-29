@@ -1,4 +1,4 @@
-"""メインコネクタ (JST PUD 40 ピン) と電源のコネクタ (JST XH 2 ピン)。ピン配置は docs/spec.md 3.8 節。
+"""メインコネクタ (JST PUD 40 ピン) と電源のコネクタ (JST XA 2 ピン)。ピン配置は docs/spec.md 3.8 節。
 
 2026-11-29: Harwin Gecko 50 ピンから替えた。12 V の入力は別の 2 ピンへ、GNSS の UART2 は基板のテストパッドだけにして、
 信号を 40 本にした。奇数番が東 (縁の側) の列、偶数番が西の列で、1・2 番が北の端 (Y 47)、39・40 番が南の端 (Y 9)。
@@ -46,10 +46,10 @@ def schematic():
     s.wire(G(130, ys[0]), G(130, ys[-1]), G(130, 116))
     s.power("GND", G(130, 116))
     # 電源のコネクタ: 12 V の入力と戻り (最大 3.3 A。docs/spec.md 3.1 節)
-    # XH にしたのは手に入りやすさ (2026-11-29)。ロックは無く、はめ合いの摩擦で留まる
-    s.text("電源: JST B2B-XH-A (2.5 mm ピッチ、2 ピン、3 A)。1 番が +12 V", G(160, 60), 2.0)
-    k = s.part("Connector_Generic:Conn_01x02", "J902", "B2B-XH-A",
-               "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical", G(206, 80), POWER)
+    # はじめは XH (手に入りやすさ) にしたが、同じ日に XA に替えた (2026-11-29)。XA はロックが付く。ピッチと定格 (3 A) は XH と同じ
+    s.text("電源: JST B02B-XASK-1 (XA、2.5 mm ピッチ、2 ピン、3 A、ロック付き)。1 番が +12 V", G(160, 60), 2.0)
+    k = s.part("Connector_Generic:Conn_01x02", "J902", "B02B-XASK-1",
+               "Connector_JST:JST_XA_B02B-XASK-1_1x02_P2.50mm_Vertical", G(206, 80), POWER)
     s.wire(k[1], G(190, k[1].y / 127))
     s.port("VIN_12V", "passive", G(190, k[1].y / 127), "l")
     s.wire(k[2], G(196, k[2].y / 127), G(196, 92))
