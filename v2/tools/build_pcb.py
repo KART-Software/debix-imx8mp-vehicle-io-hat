@@ -67,6 +67,7 @@ def build(only=None, stop_on_error=False):
         bad = trunks.apply(b, r, stop_on_error)
         if bad:
             failed["ブロックのあいだ"] = bad
+    r.glossed = r.gloss()       # 仕上げ: 直角の角の面取り (置けない角は残す)
     return b, r, used, failed
 
 
@@ -107,6 +108,8 @@ if __name__ == "__main__":
         g = finish.ground_vias(router)
         print(f"GND のビア: 信号のビアのそば {g['guard']} (1.0 / 1.5 / 2.0 mm 以内)、つなぎ {g['stitch']}。"
               f"2.0 mm 以内に置けなかった信号のビア {len(g['unguarded'])}: {g['unguarded']}")
+        print(f"面取り: {router.glossed[0]} か所。残した直角 {len(router.glossed[1])}: "
+              + "; ".join(f"{n} {l} {o} ({why})" for n, l, o, why in router.glossed[1]))
         hidden, bad = silk.apply(board, floorplan.SILK)
         print(f"シルク: 置けずに隠した部品番号 {len(hidden)} {' '.join(hidden)}、置けなかった説明の文字 {len(bad)} {bad}")
         finish.add_ground(board)

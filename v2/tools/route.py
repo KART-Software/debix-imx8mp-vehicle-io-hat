@@ -112,6 +112,7 @@ class Router:
         self.keepouts = []          # (長方形, 層の集合 or None, 対象 "all" / "via")
         self.net_clearance = {}     # {ネット: 間隔} (RF など)
         self.tracks, self.vias = [], []
+        self._objs = []             # tracks と同じ順の (PCB_TRACK, Shape)。gloss() が端を動かすのに使う
         for ref in board.placed:
             self._read_pads(ref)
 
@@ -220,7 +221,62 @@ class Router:
         t.SetNet(self.b.nets[net])
         self.b.board.Add(t)
         self.tracks.append((net, a, b, width, layer))
-        self._add(Shape("seg", (a, b, width / 2), layer, net, f"線 {net}"))
+        shape = Shape("seg", (a, b, width / 2), layer, net, f"線 {net}")
+        self._objs.append((t, shape))
+        self._add(shape)
+
+    # ---- 仕上げ
+
+    def gloss(self, size=0.3):
+        """直角の角を 45° で面取りする (仕上げ。全部の線を置いたあとで呼ぶ)。(面取りした数, 残した角 [(ネット, 層, 点, 理由)])
+
+        対象: 同じネット・同じ層・同じ幅の線がちょうど 2 本出会う点で、曲がりが 90° のもの。パッドとビアの中の角、
+        短い足 (0.3 mm 未満) の角はそのまま。面取りの足は max(size, 幅 × 0.6) で、短いほうの線の半分まで。
+        面取りの線がほかのネットに近すぎるときは、角を残す (表の経由点は変えない。線を消さずに、端を動かして 1 本足す)。"""
+        key = lambda p: (round(p[0], 3), round(p[1], 3))
+        ends = {}
+        for i, (net, a, b, _w, layer) in enumerate(self.tracks):
+            for p in (a, b):
+                ends.setdefault((net, layer, key(p)), []).append(i)
+        done, kept = 0, []
+        for (net, layer, o), idx in sorted(ends.items(), key=lambda kv: (kv[0][0] or "", kv[0][1], kv[0][2])):
+            if len(idx) != 2 or idx[0] == idx[1]:
+                continue
+            ti, tj = self.tracks[idx[0]], self.tracks[idx[1]]
+            if abs(ti[3] - tj[3]) > 1e-6:
+                continue
+            w = ti[3]
+            far = [t[2] if key(t[1]) == o else t[1] for t in (ti, tj)]
+            vec = [(f[0] - o[0], f[1] - o[1]) for f in far]
+            length = [math.hypot(*v) for v in vec]
+            if min(length) < 0.3:
+                continue
+            unit = [(v[0] / n, v[1] / n) for v, n in zip(vec, length)]
+            if abs(unit[0][0] * unit[1][0] + unit[0][1] * unit[1][1]) > 0.02:
+                continue
+            if any(s.net == net and s.kind != "seg" and layer in s.layers and s.contains(o)
+                   for s in self._near((o[0], o[1], o[0], o[1]), 0.1)):
+                continue
+            cut = min(max(size, 0.6 * w), length[0] / 2, length[1] / 2)
+            p = [(round(o[0] + cut * u[0], 4), round(o[1] + cut * u[1], 4)) for u in unit]
+            why = self.blocked(p[0], p[1], w / 2, layer, net)
+            if why:
+                kept.append((net, layer, o, why))
+                continue
+            for k, new in zip(idx, p):
+                n_, a, b, w_, l_ = self.tracks[k]
+                track, shape = self._objs[k]
+                if key(a) == o:
+                    a = new
+                    track.SetStart(pcb.to_kicad(*new))
+                else:
+                    b = new
+                    track.SetEnd(pcb.to_kicad(*new))
+                self.tracks[k] = (n_, a, b, w_, l_)
+                shape.geom = (a, b, w_ / 2)
+            self._track(net, p[0], p[1], w, layer)
+            done += 1
+        return done, kept
 
     def via(self, net, x, y, size=VIA):
         diameter, drill = size
