@@ -1,6 +1,6 @@
 """ホスト (DEBIX Infinity の J2) のヘッダと、そのそばの部品: SPI の直列抵抗、デバッグ UART、PPS の切り替え、
 LVDS 液晶のバックライト用ヘッダ。ピン配置は docs/pinmap-debix.md。"""
-from common import FP, G, JP, R
+from common import FP, G, JP, R, TP
 from sch import Sheet
 
 J2 = {
@@ -89,6 +89,10 @@ def schematic():
         if ref == "R9":
             s.port(a, "input", G(228, y), "l")
             s.label(b, G(258, y))
+        elif ref == "R8":   # 予備の GPIO はメインコネクタへ出さず、テストパッドまで (2026-11-29)
+            s.label(a, G(229, y))
+            s.label(b, G(258, y))
+            TP(s, "TP1", "IO20", G(268, y), "r", b)
         else:
             s.label(a, G(229, y))
             s.port(b, "bidirectional" if b in BIDIR else "input", G(268, y), "r")
@@ -161,8 +165,10 @@ PLACE = {
     "JP3": AP(8.4, 50.5, 180, "F"), "JP2": AP(11.9, 50.5, 0, "F"),
     # ---- 保護の直列抵抗 (2026-11-26)。1 番ピンがヘッダの側 (R9 は ZED の側)
     "R5": AP(41.0, 50.75, 270, "F"),                # UART RX: ヘッダの 13 番のすぐ南 (ヘッダと LVDS のプラグのあいだ)
-    "R6": AP(63.3, 39.2, 90, "B"), "R7": AP(63.9, 42.7, 90, "B"),      # ONOFF・SYS_nRST: メインコネクタの東の縁 (裏面)
-    "R8": AP(46.0, 34.75, 0, "F"),                  # GPIO3_IO20: ADC の北の帯の線の途中
+    # ONOFF・SYS_nRST: メインコネクタの 39・40 番 (南の端、Y 9) のすぐ東 (裏面)。2 番 (コネクタの側) が西
+    "R6": AP(62.75, 7.6, 0, "B"), "R7": AP(62.75, 9.0, 0, "B"),
+    # GPIO3_IO20: ADC の北の帯の線の途中。その東のテストパッド TP1 で終わる (2026-11-29)
+    "R8": AP(39.6, 35.05, 0, "F"), "TP1": AP(41.75, 35.6, 0, "F"),
     "R9": AP(11.05, 45.56, 90, "F"),                # PPS: ZED の 53 番のすぐ北
 }
 

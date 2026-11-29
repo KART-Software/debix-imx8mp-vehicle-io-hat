@@ -37,6 +37,14 @@ def body(ref):
             for q in (pcbnew.VECTOR2I(bb.GetLeft(), bb.GetTop()), pcbnew.VECTOR2I(bb.GetRight(), bb.GetBottom())):
                 x, y = pcb.to_board(q); xs.append(x); ys.append(y)
     return (min(xs), min(ys), max(xs), max(ys)) if xs else b.courtyard(ref)
+def pins(ref):
+    """挿入部品のパッドの外接長方形 (足が裏面へ出る範囲)。"""
+    xs, ys = [], []
+    for pad in b.fps[ref].Pads():
+        bb = pad.GetBoundingBox()
+        for q in (pcbnew.VECTOR2I(bb.GetLeft(), bb.GetTop()), pcbnew.VECTOR2I(bb.GetRight(), bb.GetBottom())):
+            x, y = pcb.to_board(q); xs.append(x); ys.append(y)
+    return (min(xs), min(ys), max(xs), max(ys))
 only = set(sys.argv[1].split(",")) if len(sys.argv) > 1 else None
 b, r, used, failed = build_pcb.build(only)
 limits = show.height_limits()
@@ -47,9 +55,11 @@ for ref in sorted(b.placed):
     if not (back or b.through(ref)): continue
     h = height(fp)
     if not back:        # 挿入部品: 足が裏へ出る
-        h = {"Harwin_Gecko": 1.4, "PinHeader": 1.0, "USB_C": 1.0}.get(next((k for k in ("Harwin_Gecko", "PinHeader", "USB_C") if k in fp), ""), None)
+        # 足が裏面から出る長さ: JST PUD は 3.1 mm の足 (カタログ) − 基板 1.6 mm、JST XH は 3.4 mm − 1.6 mm
+        tails = {"Harwin_Gecko": 1.4, "JST_PUD": 1.5, "JST_XH": 1.8, "PinHeader": 1.0, "USB_C": 1.0}
+        h = tails.get(next((k for k in tails if k in fp), ""), None)
         if h is None: continue
-    c = body(ref)
+    c = body(ref) if back else pins(ref)        # 挿入部品は、足のある範囲だけを見る (本体は部品面にある)
     for rect, limit, name in limits:
         if c[0] < rect[2] and c[2] > rect[0] and c[1] < rect[3] and c[3] > rect[1]:
             ok = h is not None and h <= limit

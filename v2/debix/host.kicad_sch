@@ -8,6 +8,129 @@
 		(title "ホストのヘッダ (DEBIX J2) とそのそばの部品")
 	)
 	(lib_symbols
+		(symbol "Connector:TestPoint"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "TP"
+				(at 0 6.858 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TestPoint"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "test point"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "test point tp"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Pin* Test*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TestPoint_0_1"
+				(circle
+					(center 0 3.302)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "TestPoint_1_1"
+				(pin passive line
+					(at 0 0 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector_Generic:Conn_01x02"
 			(pin_names
 				(offset 1.016)
@@ -4300,6 +4423,82 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 340.36 238.76 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "83f7e75a-549b-5509-a343-d3621719385a")
+		(property "Reference" "TP1"
+			(at 347.98 237.62 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "IO20"
+			(at 347.98 239.90 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
+			(at 340.36 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 340.36 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1fb54fd3-8e79-5d45-ab9a-816ef0486589")
+		)
+		(instances
+			(project "debix-hat-v2"
+				(path "/688543d8-62d0-5abe-ae3e-495677f711b1/2654c7f1-90e2-582d-a707-91dd92080805"
+					(reference "TP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 321.31 248.92 90)
 		(unit 1)
@@ -6708,6 +6907,16 @@
 		)
 		(uuid "88c1b313-8a9e-5784-9d1b-e6d1cc436e84")
 	)
+	(label "GPIO3_IO20"
+		(at 327.66 238.76 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "67de9e8e-5fdb-5149-a270-2e7a9e17f9cd")
+	)
 	(label "J2_PPS"
 		(at 340.36 248.92 180)
 		(effects
@@ -6716,7 +6925,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "67de9e8e-5fdb-5149-a270-2e7a9e17f9cd")
+		(uuid "9331bbf7-bf5c-5ac0-95dc-1b83a997cb9b")
 	)
 	(label "J2_UART4_TXD"
 		(at 48.26 119.38 0)
@@ -6726,7 +6935,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9331bbf7-bf5c-5ac0-95dc-1b83a997cb9b")
+		(uuid "5c9e4249-9ff4-5b46-b4b2-e09db095a960")
 	)
 	(label "M7_TXD"
 		(at 96.52 111.76 180)
@@ -6736,7 +6945,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "5c9e4249-9ff4-5b46-b4b2-e09db095a960")
+		(uuid "dd156471-5000-57e8-a825-29402653760a")
 	)
 	(label "J2_PPS"
 		(at 101.60 127.00 180)
@@ -6746,7 +6955,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "dd156471-5000-57e8-a825-29402653760a")
+		(uuid "8153bf8d-ffbd-5eb3-835b-911e2a9d0b68")
 	)
 	(label "J2_PPS"
 		(at 48.26 152.40 0)
@@ -6756,7 +6965,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "8153bf8d-ffbd-5eb3-835b-911e2a9d0b68")
+		(uuid "cb7d9f0c-a036-5e40-8a4d-9bffe4b5d44b")
 	)
 	(label "J2_PPS"
 		(at 48.26 165.10 0)
@@ -6766,7 +6975,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "cb7d9f0c-a036-5e40-8a4d-9bffe4b5d44b")
+		(uuid "f0c6f1a8-cebd-54f4-829d-22452acfb8d1")
 	)
 	(label "J2_36"
 		(at 83.82 152.40 0)
@@ -6776,7 +6985,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f0c6f1a8-cebd-54f4-829d-22452acfb8d1")
+		(uuid "b69064a9-4f01-505f-b5ba-63b6354d3659")
 	)
 	(label "J2_38"
 		(at 83.82 165.10 0)
@@ -6786,7 +6995,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b69064a9-4f01-505f-b5ba-63b6354d3659")
+		(uuid "8082b014-59a4-5e8b-bd88-9e1ec86cf8a3")
 	)
 	(label "LNX_RXD"
 		(at 189.23 127.00 0)
@@ -6796,7 +7005,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "8082b014-59a4-5e8b-bd88-9e1ec86cf8a3")
+		(uuid "365e4a4f-087d-5c26-8161-bf7a6ddad6bd")
 	)
 	(label "J2_ONOFF"
 		(at 220.98 127.00 180)
@@ -6806,7 +7015,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "365e4a4f-087d-5c26-8161-bf7a6ddad6bd")
+		(uuid "3161bc22-45eb-5451-a4d7-bbb6257b1181")
 	)
 	(label "LNX_TXD"
 		(at 189.23 129.54 0)
@@ -6816,7 +7025,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "3161bc22-45eb-5451-a4d7-bbb6257b1181")
+		(uuid "10f9ca0f-7ba1-5e5b-b534-cbae846941a5")
 	)
 	(label "J2_SYS_nRST"
 		(at 223.52 129.54 180)
@@ -6826,7 +7035,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "10f9ca0f-7ba1-5e5b-b534-cbae846941a5")
+		(uuid "f6440345-8fbd-59c0-a1ad-b316a23d6eeb")
 	)
 	(label "J2_GNSS_UART_RX"
 		(at 180.34 132.08 0)
@@ -6836,7 +7045,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f6440345-8fbd-59c0-a1ad-b316a23d6eeb")
+		(uuid "73a04658-afd1-53aa-b37c-4f9dbaf4a60b")
 	)
 	(label "J2_ADC_CS"
 		(at 222.25 132.08 180)
@@ -6846,7 +7055,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "73a04658-afd1-53aa-b37c-4f9dbaf4a60b")
+		(uuid "c0417ca9-284a-53ec-83b8-5db771baf229")
 	)
 	(label "J2_MSPI_MOSI"
 		(at 224.79 134.62 180)
@@ -6856,7 +7065,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "c0417ca9-284a-53ec-83b8-5db771baf229")
+		(uuid "716e4788-85a5-598b-a86f-adfae72fc531")
 	)
 	(label "M7_RXD"
 		(at 190.50 137.16 0)
@@ -6866,7 +7075,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "716e4788-85a5-598b-a86f-adfae72fc531")
+		(uuid "a2f0cca2-b7f7-5924-8948-fad80a112210")
 	)
 	(label "J2_UART4_TXD"
 		(at 184.15 139.70 0)
@@ -6876,7 +7085,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "a2f0cca2-b7f7-5924-8948-fad80a112210")
+		(uuid "dc1d134f-75a5-5fc8-a994-cd6448df1316")
 	)
 	(label "J2_MSPI_SCLK"
 		(at 224.79 139.70 180)
@@ -6886,7 +7095,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "dc1d134f-75a5-5fc8-a994-cd6448df1316")
+		(uuid "8db34b5e-56ad-5823-9f3c-1cbf4706d327")
 	)
 	(label "J2_SW_CS"
 		(at 220.98 142.24 180)
@@ -6896,7 +7105,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8db34b5e-56ad-5823-9f3c-1cbf4706d327")
+		(uuid "7a824a90-5d47-5f68-adf8-5a5155f11052")
 	)
 	(label "J2_GPIO3_IO20"
 		(at 182.88 149.86 0)
@@ -6906,7 +7115,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7a824a90-5d47-5f68-adf8-5a5155f11052")
+		(uuid "2992971f-3a7c-58b3-957a-47c831493c1e")
 	)
 	(label "J2_36"
 		(at 217.17 160.02 180)
@@ -6916,7 +7125,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "2992971f-3a7c-58b3-957a-47c831493c1e")
+		(uuid "e329268c-7494-502e-9c93-56c5da173102")
 	)
 	(label "J2_38"
 		(at 217.17 162.56 180)
@@ -6926,7 +7135,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e329268c-7494-502e-9c93-56c5da173102")
+		(uuid "aa69a70a-9aa2-5589-9ed2-2d8da5631b56")
 	)
 	(label "LNX_TXD"
 		(at 74.93 73.66 0)
@@ -6936,7 +7145,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "aa69a70a-9aa2-5589-9ed2-2d8da5631b56")
+		(uuid "65179bb7-bb02-556a-b969-4f700f2fe383")
 	)
 	(label "LNX_RXD"
 		(at 74.93 76.20 0)
@@ -6946,7 +7155,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "65179bb7-bb02-556a-b969-4f700f2fe383")
+		(uuid "26ab237a-4b31-525c-8ff8-2e3228d19741")
 	)
 	(label "M7_TXD"
 		(at 76.20 81.28 0)
@@ -6956,7 +7165,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "26ab237a-4b31-525c-8ff8-2e3228d19741")
+		(uuid "03d60458-9f02-59e0-b82e-0164400bb58c")
 	)
 	(label "M7_RXD"
 		(at 76.20 83.82 0)
@@ -6966,7 +7175,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "03d60458-9f02-59e0-b82e-0164400bb58c")
+		(uuid "7daf8f00-64d5-5639-b15b-64ca6e94ca97")
 	)
 	(hierarchical_label "GNSS_UART_TX"
 		(shape output)
@@ -7221,17 +7430,6 @@
 		)
 		(uuid "0bdff104-1e9d-5437-8d7f-775664c511e9")
 	)
-	(hierarchical_label "GPIO3_IO20"
-		(shape bidirectional)
-		(at 340.36 238.76 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "82b5546b-562c-5c05-ba4e-79a2a0500c9c")
-	)
 	(hierarchical_label "GNSS_PPS"
 		(shape input)
 		(at 289.56 248.92 180)
@@ -7241,7 +7439,7 @@
 			)
 			(justify right)
 		)
-		(uuid "dfd49b6e-646a-5d7d-a20a-eb3d7e937847")
+		(uuid "82b5546b-562c-5c05-ba4e-79a2a0500c9c")
 	)
 	(text "ホストのヘッダ: DEBIX Infinity の J2 (2 × 20、2.0 mm ピッチ)。1〜4 番は PoE なのでつながない"
 		(exclude_from_sim no)

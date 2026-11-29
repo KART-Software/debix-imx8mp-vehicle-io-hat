@@ -38,9 +38,10 @@ NET_CLASSES = [
      "patterns": ["+12V", "+5V", "+3V3", "*VIN_12V", "*VIN_FUSED", "*BUCK_VIN", "*BUCK_SW", "*+5V_SENS", "*+3V3_EXT", "*VBUS*"]},
     {"name": "RF", "clearance": 0.3, "track_width": 0.35, "via_diameter": 0.6, "via_drill": 0.3, "patterns": ["*/RF"]},
 ]
-# 挿入部品のパッドの (径, 穴)。メインコネクタは 1.25 mm ピッチの 2 列で、標準の 0.95 mm のパッドでは外側の列の線が
-# 内側の列のピンのあいだを抜けられない。穴は Harwin の推奨 0.55 ±0.05 mm の範囲 (docs/spec.md 4.4 節)
-PAD_OVERRIDES = {"J901": (0.84, 0.54)}
+# 挿入部品のパッドの (径, 穴) を、フットプリントの値から変えるときの表。今は空 (JST PUD は標準の 1.2 / 0.75 mm のまま)。
+# 2026-11-29 までは、メインコネクタ (Harwin Gecko、1.25 mm ピッチ) のパッドを 0.84 / 0.54 mm にしていた
+# (標準の 0.95 mm では、外側の列の線が内側の列のピンのあいだを抜けられなかった)
+PAD_OVERRIDES = {}
 DRU = """(version 1)
 # RF の線と同じ層の GND ベタを離す (近いとコプレーナ線路になってインピーダンスが下がる)
 (rule rf_pour
