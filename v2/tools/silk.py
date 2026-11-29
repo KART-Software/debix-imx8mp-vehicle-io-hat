@@ -88,6 +88,9 @@ class Silk:
         return False
 
     def label(self, text, x, y, angle, side):
+        # 面に "!" を付けた行 ("F!") は、空きの判定をせずにその位置へ置く。判定は文字の行の箱 (高さ 1.7 mm) で見るので、
+        # 字そのもの (高さ 1.0 mm) なら入る狭い所で使う。重なりは DRC のシルクの警告で確かめる
+        force, side = side.endswith("!"), side[0]
         t = pcbnew.PCB_TEXT(self.board.board)
         t.SetText(text)
         t.SetLayer(pcbnew.F_SilkS if side == "F" else pcbnew.B_SilkS)
@@ -95,7 +98,7 @@ class Silk:
         t.SetMirrored(side == "B")
         t.SetTextAngleDegrees(angle)
         t.SetPosition(pcb.to_kicad(x, y))
-        if not self.free(side, _box(t, SILK_GAP)):
+        if not force and not self.free(side, _box(t, SILK_GAP)):
             return False
         self.taken[side].append(_box(t, SILK_GAP))
         self.board.board.Add(t)
