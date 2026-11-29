@@ -181,9 +181,10 @@ def _spi_in():
             ("path", "J2_" + net, [f"J1.{pin}", A(px, row + 0.3), A(px - 0.3, row), A(gx + 0.3, row), A(gx, row - 0.3), A(gx, y0),
                                    A(x, y1), A(x, RN_N[net])], 0.15, "I"),
             ("via", "J2_" + net, A(x, RN_N[net])), ("path", "J2_" + net, [A(x, RN_N[net]), f"RN1.{RN_PIN[net]}"], 0.2, "B"),
-            ("via", net, A(*RN_SV[net])),
-            ("path", net, [f"RN1.{9 - RN_PIN[net]}"] + [A(*q) for q in RN_STUB[net]] + [A(*RN_SV[net])], 0.15, "B"),
         ]
+        if net != "ADC_CS":         # ADC_CS は南のビアを打たず、裏面のまま ADC へ行く (trunks.py。2026-11-30)
+            rows += [("via", net, A(*RN_SV[net])),
+                     ("path", net, [f"RN1.{9 - RN_PIN[net]}"] + [A(*q) for q in RN_STUB[net]] + [A(*RN_SV[net])], 0.15, "B")]
     # アレイのビアのそばに置ける GND のビアは、東のこの 1 か所だけ (西は内層 2 の幹線、北と東は電源入力の部品)
     rows.append(("via", "GND", A(35.3, 36.5)))
     return rows
