@@ -108,13 +108,14 @@ class Silk:
 def apply(board, labels=()):
     """(置けずに隠した部品番号, 置けなかった labels の行)"""
     s = Silk(board)
-    failed = [row for row in labels if not s.label(*row)]       # 説明の文字が先 (場所を決めてあるので)
+    failed = [row for row in labels if not s.label(*row[:5])]       # 説明の文字が先 (場所を決めてあるので)
+    named = {row[5] for row in labels if len(row) > 5 and row not in failed}     # 6 番目に部品番号を書いた行は、その部品の番号の代わり
     hidden = []
     kind = lambda r: re.match(r"[A-Z]+", r).group()
     order = lambda r: (KEEP.index(kind(r)) if kind(r) in KEEP else 99, int(re.search(r"\d+", r).group()))
     for ref in sorted(board.placed, key=order):         # 手で触る部品から先に場所を取る
         field = board.fps[ref].Reference()
-        if kind(ref) not in KEEP:
+        if kind(ref) not in KEEP or ref in named:
             field.SetVisible(False)
         elif not s.place_ref(ref):
             field.SetVisible(False)
