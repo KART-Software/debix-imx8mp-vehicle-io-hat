@@ -108,21 +108,23 @@ def schematic():
     s.label("ZED_TXD2", G(62, 136))
     s.wire(jp[3], G(60, 148), G(76, 148))
     s.label("ZED_P42", G(62, 148))
-    # ホストの UART TX: 既定は 10 kΩ を通して ZED の RXD2。切り替えると RXD (UART1)
+    # ホストの UART TX: 既定は 1 kΩ を通して ZED の RXD2。切り替えると RXD (UART1)
+    # RXD2 は内部のプルアップが 8〜40 kΩ、Low の上限が 0.63 V (データシート表 16)。ホスト側 1 kΩ で、ホストだけのときの Low は
+    # 最悪 0.37 V (3.3 V × 1 / 9)。10 kΩ にしていた 2026-11-27〜11-30 は 0.65〜1.82 V で Low にならなかった (2026-11-30 に戻した)
     jp = s.part("Jumper:SolderJumper_3_Bridged12", "JP503", "UART_TX", FP["JP3"], G(60, 164),
                 {1: "_htx", 2: "GNSS_UART_TX", 3: "ZED_P43"}, rot=270, fields=((-7, -3.4), (-7, -1.9)))
     s.wire(G(30, 164), jp[2])
     s.port("GNSS_UART_TX", "input", G(30, 164), "l")
-    r = R(s, "R516", "10k", G(66, 158), "r", "_htx", "ZED_RXD2")
+    r = R(s, "R516", "1k", G(66, 158), "r", "_htx", "ZED_RXD2")
     s.wire(jp[1], G(60, 158), r[1])
     s.wire(r[2], G(86, 158))
     s.label("ZED_RXD2", G(74, 158))
     s.wire(jp[3], G(60, 170), G(76, 170))
     s.label("ZED_P43", G(62, 170))
     # 外へ出す UART2: 2026-11-29 からメインコネクタには出さず、基板のテストパッド (TP502 = TXD2、TP503 = RXD2。ZED のピンの名前) だけ。
-    # どちらも直列 1 kΩ (5 V の機器や 12 V に触れたときの電流を抑える。2026-11-27)。
-    # RXD はホスト側が 10 kΩ なので、外部の機器が勝つ (前は 100 Ω と 1 kΩ。比は同じ)
-    r = R(s, "R515", "1k", G(60, 180), "r", "UART2_RXD", "ZED_RXD2")
+    # TXD は直列 1 kΩ (R519)。RXD は 100 Ω (R515): ホスト側が 1 kΩ なので、パッドにつないだ機器が勝つ
+    # (機器が Low・ホストが High で 0.33 V、逆で 3.0 V)。RXD の 1 kΩ は、内部のプルアップが強くて成り立たないのでやめた (2026-11-30)
+    r = R(s, "R515", "100", G(60, 180), "r", "UART2_RXD", "ZED_RXD2")
     s.wire(G(40, 180), r[1])
     s.label("UART2_RXD", G(44, 180))
     TP(s, "TP503", "RXD2", G(40, 180), "l", "UART2_RXD")
