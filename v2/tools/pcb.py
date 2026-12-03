@@ -42,6 +42,30 @@ NET_CLASSES = [
 # 2026-11-29 までは、メインコネクタ (Harwin Gecko、1.25 mm ピッチ) のパッドを 0.84 / 0.54 mm にしていた
 # (標準の 0.95 mm では、外側の列の線が内側の列のピンのあいだを抜けられなかった)
 PAD_OVERRIDES = {}
+
+# 3D データの差し替え (フットプリント名 → (ファイル, ずらす量 [mm]))。KiCad の標準ライブラリに 3D データが無い部品が対象。
+# lib/3d/*.wrl は外形だけ合わせた簡易形状 (gen_models.py が作る)。ほかは標準ライブラリにある同じ外形のパッケージで代用している。
+# メーカーの STEP を入れたら、ここの行をそのファイルに替える。図と高さの見当のためのもので、基板の製造データには関係しない
+KICAD_3D = "${KICAD10_3DMODEL_DIR}"
+LIB_3D = "${KIPRJMOD}/../lib/3d"       # save() が基板の場所からの相対パスに直す
+MODELS = {
+    "RF_GPS:ublox_ZED": (f"{LIB_3D}/ublox_ZED.wrl", (0, 0, 0)),
+    "hat:Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm": (f"{LIB_3D}/Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm.wrl", (0, 0, 0)),
+    "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm": (f"{LIB_3D}/DFN-14_3x4.5mm.wrl", (0, 0, 0)),
+    "Fuse:Fuse_Littelfuse-NANO2-451_453": (f"{LIB_3D}/Fuse_Littelfuse_NANO2.wrl", (0, 0, 0)),
+    "Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm": (f"{LIB_3D}/MicroCrystal_C7.wrl", (0, 0, 0)),
+    "hat:USB_C_Receptacle_GCT_USB4145-03-xxxx-C_16P_TopMnt_Vertical": (f"{LIB_3D}/USB_C_GCT_USB4145_Vertical.wrl", (0, 0, 0)),
+    "hat:JST_PUD_B40B-PUDSS_2x20_P2.00mm_Vertical_Tight": (f"{LIB_3D}/JST_PUD_B40B-PUDSS.wrl", (0, 0, 0)),
+    "Connector_JST:JST_XA_B02B-XASK-1_1x02_P2.50mm_Vertical": (f"{LIB_3D}/JST_XA_B02B-XASK-1.wrl", (0, 0, 0)),
+    # 標準ライブラリの同じ外形のパッケージ
+    "Package_DFN_QFN:Texas_DRB0008A": (f"{KICAD_3D}/Package_DFN_QFN.3dshapes/DFN-8-1EP_3x3mm_P0.65mm_EP1.5x2.25mm.step", (0, 0, 0)),
+    "Package_SO:HTSSOP-38-1EP_4.4x9.7mm_P0.5mm_EP2.74x4.75mm_ThermalVias":
+        (f"{KICAD_3D}/Package_SO.3dshapes/TSSOP-38_4.4x9.7mm_P0.5mm.step", (0, 0, 0)),
+    "Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm": (f"{KICAD_3D}/Package_TO_SOT_SMD.3dshapes/TSOT-23-8.step", (0, 0, 0)),
+    "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm": (f"{KICAD_3D}/Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.step", (0, 0, 0)),
+    # 電池: 標準ライブラリの MS621F (同じ直径 6.8 mm、タブ付き)。フットプリントの原点が違うので 3.75 mm ずらす
+    "hat:Battery_Seiko_MS621T-FL11E_HandSolder": (f"{KICAD_3D}/Battery.3dshapes/BatteryHolder_Seiko_MS621F.step", (3.75, 0, 0)),
+}
 DRU = """(version 1)
 # RF の線と同じ層の GND ベタを離す (近いとコプレーナ線路になってインピーダンスが下がる)
 (rule rf_pour
@@ -271,10 +295,24 @@ class Board:
         for d in self.board.GetDrawings():
             set_id(d, "draw", d.GetClass(), d.GetLayer(), xy(d.GetPosition()))
 
+    def set_models(self):
+        """MODELS の表にあるフットプリントの 3D データを差し替える。"""
+        for fp in self.board.GetFootprints():
+            entry = MODELS.get(fp.GetFPIDAsString())
+            if not entry:
+                continue
+            path, (dx, dy, dz) = entry
+            fp.Models().clear()
+            model = pcbnew.FP_3DMODEL()
+            model.m_Filename = path
+            model.m_Offset = pcbnew.VECTOR3D(dx, dy, dz)
+            fp.Add3DModel(model)
+
     def save(self, path=None):
         path = Path(path or OUT / f"{NAME}.kicad_pcb")
         self.park()
         self.stable_ids()
+        self.set_models()
         pcbnew.SaveBoard(str(path), self.board)
         text = path.read_text()
         if "(stackup" not in text:          # 層構成は Python の API から書けないので、保存したファイルに書き足す
