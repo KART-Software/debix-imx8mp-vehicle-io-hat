@@ -58,6 +58,8 @@ MODELS = {
     "hat:JST_PUD_B40B-PUDSS_2x20_P2.00mm_Vertical_Tight": (f"{LIB_3D}/JST_PUD_B40B-PUDSS.wrl", (0, 0, 0)),
     "Connector_JST:JST_XA_B02B-XASK-1_1x02_P2.50mm_Vertical": (f"{LIB_3D}/JST_XA_B02B-XASK-1.wrl", (0, 0, 0)),
     # 標準ライブラリの同じ外形のパッケージ
+    "Package_DFN_QFN:WCH_QFN-16-1EP_3x3mm_P0.5mm_EP1.8x1.8mm":
+        (f"{KICAD_3D}/Package_DFN_QFN.3dshapes/QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm.step", (0, 0, 0)),      # CH334P
     "Package_DFN_QFN:Texas_DRB0008A": (f"{KICAD_3D}/Package_DFN_QFN.3dshapes/DFN-8-1EP_3x3mm_P0.65mm_EP1.5x2.25mm.step", (0, 0, 0)),
     "Package_SO:HTSSOP-38-1EP_4.4x9.7mm_P0.5mm_EP2.74x4.75mm_ThermalVias":
         (f"{KICAD_3D}/Package_SO.3dshapes/TSSOP-38_4.4x9.7mm_P0.5mm.step", (0, 0, 0)),

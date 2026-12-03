@@ -13,6 +13,8 @@ PARTS を編集して再実行する:
   TPS7A8101     TI SBVS179B  DRB パッケージ
   TPS2553       TI のデータシート、DBV (SOT-23-6) の列
   TLE4250-2G    Infineon TLE4250-2 データシート Rev. 1.0 の 3.2 節 (PG-SCT595-5)。v2 の基板で使う
+  CH334P        WCH CH334/CH335 データシート V2.91 の図 1-1 (QFN16_3x3)。17 番は底のパッド (GND)。v2 の基板で使う
+  CH342F        WCH CH342 データシート 1E の 4 章 (QFN24_4X4)。25 番は底のパッド (GND)。v2 の基板で使う
   TCAN1044A-Q1  TI SLLSFJ3D  表 5-1 (5 番ピンが VIO の「V」付き品)
   TIC12400-Q1   TI SCPS260C  DCP (HTSSOP-38)
   ADS8688A      TI SBAS680  DBT (TSSOP-38) のピン表。KiCad 標準の Analog_ADC:ADS8688 と同じ番号 (35 番は A 付きの品では ALARM)。v2 の基板で使う
@@ -83,6 +85,39 @@ PARTS = [
         "left": [("3", "I", "power_in"), None, ("1", "ADJ/EN", "input")],
         "right": [("4", "Q", "power_out")],
         "bottom": [("2", "GND", "power_in"), ("5", "GND", "power_in")],
+    },
+    {
+        # ピン番号は WCH のデータシート V2.91 の図 1-1 (CH334P)。v2 の基板で使う
+        "name": "CH334P",
+        "value": "CH334P",
+        "footprint": "Package_DFN_QFN:WCH_QFN-16-1EP_3x3mm_P0.5mm_EP1.8x1.8mm",
+        "datasheet": "https://www.wch.cn/downloads/CH334DS1_PDF.html",
+        "description": "USB 2.0 high-speed 4-port hub controller (MTT), internal 3.3 V regulator, QFN-16 3x3 mm",
+        "left": [("12", "DPU", "bidirectional"), ("11", "DMU", "bidirectional"), None, None,
+                 ("2", "XI", "input"), None, ("1", "XO", "output"), None, None,
+                 ("13", "~{RESET}/CDP", "input"), ("14", "PGANG", "bidirectional")],
+        "right": [("10", "DP1", "bidirectional"), ("9", "DM1", "bidirectional"), None,
+                  ("8", "DP2", "bidirectional"), ("7", "DM2", "bidirectional"), None,
+                  ("6", "DP3", "bidirectional"), ("5", "DM3", "bidirectional"), None,
+                  ("4", "DP4", "bidirectional"), ("3", "DM4", "bidirectional")],
+        "top": [("15", "V5", "power_in"), None, None, ("16", "VDD33", "power_out")],
+        "bottom": [("17", "GND", "power_in")],
+    },
+    {
+        # ピン番号は WCH のデータシート 1E の 4 章 (QFN24 の列)。v2 の基板で使う
+        "name": "CH342F",
+        "value": "CH342F",
+        "footprint": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm",
+        "datasheet": "https://www.wch.cn/downloads/CH342DS1_PDF.html",
+        "description": "USB 2.0 full-speed to dual UART bridge, separate I/O supply (VIO 1.8-5 V), no crystal, QFN-24 4x4 mm",
+        "left": [("3", "UD+", "bidirectional"), ("4", "UD-", "bidirectional"), None, None,
+                 ("8", "VBUS", "input"), None, None, ("9", "~{RST}", "input")],
+        "right": [("21", "TXD0", "output"), ("20", "RXD0", "input"), ("19", "~{RTS0}", "output"), ("18", "~{CTS0}", "input"),
+                  ("23", "~{DTR0}", "output"), ("22", "~{DSR0}", "input"), ("24", "~{DCD0}", "input"), ("1", "~{RI0}", "input"), None,
+                  ("13", "TXD1", "output"), ("12", "RXD1", "input"), ("11", "~{RTS1}", "output"), ("10", "~{CTS1}", "input"),
+                  ("15", "~{DTR1}", "output"), ("14", "~{DSR1}", "input"), ("16", "~{DCD1}", "input"), ("17", "~{RI1}", "input")],
+        "top": [("7", "VDD5", "power_in"), None, ("6", "V3", "power_out"), None, ("5", "VIO", "power_in")],
+        "bottom": [("2", "GND", "power_in"), ("25", "GND", "passive")],
     },
     {
         "name": "TCAN1044AV",

@@ -66,6 +66,11 @@ v2 の ADC (モジュールをやめて直接載せた分。2026-11-23)。在庫
 |---|---|---|---|---|
 | メイン | Harwin G125-MV15005L1P | `Connector_Generic:Conn_02x25_Top_Bottom` | `Connector_Harwin:Harwin_Gecko-G125-MVX5005L1X_2x25_P1.25mm_Vertical` | 済 |
 | GNSS USB | GCT USB4145-03-0230-C | `Connector:USB_C_Receptacle_USB2.0_16P` | `hat:USB_C_Receptacle_GCT_USB4145-03-xxxx-C_16P_TopMnt_Vertical` | 済 (GCT 図面 rev A2 の寸法から作成) |
+| USB (v2。2026-12-03) | GCT USB4105-GF-A (横向き。JLC C3020560、2,013 個) | 同上 | `hat:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal_Tight` (標準ライブラリの写し。GND のパッド 4 つを 0.1 mm 短くした) | 済 |
+| USB ハブ (v2) | WCH CH334P (JLC C5373042、46,801 個) | `hat:CH334P` (データシート V2.91 の図 1-1) | `Package_DFN_QFN:WCH_QFN-16-1EP_3x3mm_P0.5mm_EP1.8x1.8mm` | 済 (外形は 5.1 節: 3.0 mm 角、底のパッド 1.75 mm) |
+| ハブの水晶 (v2) | 12 MHz、負荷容量 12 pF、3225 (YXC XL2EL89COI-111YLC-12M、JLC C5280578、36,025 個) | `Device:Crystal_GND24` | `Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm` | 未 (品のデータシートは読んでいない) |
+| USB → UART 2 本 (v2) | WCH CH342F (JLC C2841530、1,785 個) | `hat:CH342F` (データシート 1E の 4 章) | `Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm` | 未 (データシートに外形図が無い。KiCad が同じ WCH の CH9102F に割り当てているものを使った) |
+| ハブ・UART 変換の電源の抵抗 R520 (v2) | 2.2 Ω、0402 (JLC C2906903 など) | `Device:R` | `Resistor_SMD:R_0402_1005Metric` | - |
 | GNSS アンテナ (基板端) | Samtec SMA-J-P-H-ST-EM1 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount` | 済 |
 | GNSS アンテナ (垂直) | Würth 60312002114503 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Wurth_60312002114503_Vertical` | 済 |
 | DEBIX の J2 の相手 | 2×20、2.0 mm ピッチのソケット | `Connector_Generic:Conn_02x20_Odd_Even` | `Connector_PinSocket_2.00mm:PinSocket_2x20_P2.00mm_Vertical` | 未 |
