@@ -39,6 +39,7 @@ def schematic():
     s = Sheet("adc", "ADC (ADS8688A)", 6)
     s.text("ADC: ADS8688A (8 ch、16 bit、基準電圧は内蔵)。入力ごとに 1 kΩ + 1 kΩ + 10 nF (C0G)。"
            "GND の側の 1 kΩ は、信号の側と抵抗をそろえるため (データシート 8.3.2 節)", G(20, 14), 2.0)
+    s.text("R605・R606: APPS (2 系統クロス出力) 用。断線で 0 % 側へ寄せる。ch0 = 踏むと電圧が上がる系統、ch1 = 下がる系統", G(20, 18), 2.0)
     net = lambda key: f"_a{key}"
     u = s.part("hat:ADS8688A", "U601", "ADS8688AIDBTR", "Package_SO:TSSOP-38_4.4x9.7mm_P0.5mm", G(124, 86),
                {**{n: net(k) for k, n in PIN.items()}, 10: "GND", 11: "GND",
@@ -74,8 +75,17 @@ def schematic():
                 s.wire(pin, pin.l(2))
                 s.power("GND", pin.l(2), "l")
             else:
-                s.wire(pin, Pt(G(78, 0).x, pin.y))
-                s.port(f"AIN_{key[0]}P", "input", Pt(G(78, 0).x, pin.y), "l")
+                x = G({"0p": 54, "1p": 70}.get(key, 78), 0).x       # ch0・ch1 は、プルダウンとプルアップの場所をあけるために長く引く
+                s.wire(pin, Pt(x, pin.y))
+                s.port(f"AIN_{key[0]}P", "input", Pt(x, pin.y), "l")
+                # APPS (2 系統クロス出力) 用のプルダウンとプルアップ (2026-12-16)。どちらも断線で「踏んでいない」側の端へ寄せる
+                if key == "0p":
+                    r = R(s, "R605", "22k", Pt(G(58, 0).x, pin.y), "d", "AIN_0P", "GND")
+                    s.power("GND", r[2])
+                elif key == "1p":
+                    r = R(s, "R606", "22k", Pt(G(74, 0).x, pin.y), "d", "AIN_1P", "+5V_SENS")
+                    s.wire(r[2], Pt(G(70, 0).x, r[2].y))
+                    s.port("+5V_SENS", "passive", Pt(G(70, 0).x, r[2].y), "l")
     # ---- 使わない補助入力は GND へ
     s.wire(u[10], u[10].l(4))
     s.wire(u[11], u[11].l(4), u[10].l(4))
@@ -173,6 +183,8 @@ PLACE = {
     "C605": AP(44.23, 33.79, 0), "C604": AP(46.5, 33.79, 0), "R601": AP(42.38, 33.79, 180),
     # 西: IC の真下から西の端へ出た線の先。RST のプルアップ (AVDD の線をまたぐ)、AVDD の 10 µF とフェライトビーズ、SDO の 22 Ω
     "R602": AP(40.92, 28.215, 270), "C601": AP(39.5, 28.215, 180), "FB601": AP(39.98, 26.8, 90), "R604": AP(38.5, 25.3, 270),
+    # APPS 用のプルダウン (ch0) とプルアップ (ch1): 裏面、メインコネクタの 6・5 番のすぐ東 (2026-12-16)
+    "R605": ("abs", 62.85, 44.0, 180, "B"), "R606": ("abs", 62.85, 43.0, 180, "B"),
 }
 
 # ---- IC の真下の GND・電源
@@ -370,6 +382,12 @@ EAST = (
     + _lanes()
 )
 
-ROUTES = SPI + UNDER + CAPS + _fan() + WEST + EAST
-DEFER = {"+5V", "+3V3", "GND"}
+# ---- APPS 用のプルダウンとプルアップ (裏面)。ch0 はコネクタの 3 番と 5 番のあいだを東へ。プルアップの先は、センサ用 5 V の 11 番へ南に下りる
+PULLS = [
+    ("path", "AIN_0P", ["J901.6", A(60.1, 44.0), "R605.1"], 0.15, "B"), ("tap", "R605.2", (0.64, 0.0), 0.3),
+    ("path", "AIN_1P", ["J901.5", "R606.1"], 0.15, "B"),
+    ("path", "+5V_SENS", ["R606.2", A(63.36, 37.6), A(62.76, 37.0), "J901.11"], 0.25, "B"),
+]
+ROUTES = SPI + UNDER + CAPS + _fan() + WEST + EAST + PULLS
+DEFER = {"+5V", "+3V3", "+5V_SENS", "GND"}
 PORTS = {**{net: (A(*p), "B" if net == "ADC_CS" else "I") for net, p in SPI_VIA.items()}, "+5V": (A(41.35, 26.4), "I")}

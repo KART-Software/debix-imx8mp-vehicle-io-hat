@@ -45,6 +45,8 @@
 | フェライトビーズ | BLM15HB121SH1 | `Inductor_SMD:L_0402_1005Metric` | 未 |
 | スイッチ入力の ESD 用コンデンサ | 15 nF 50 V X7R、0402 (型番は未選定。例: GRM155R71H153KA12) | `Capacitor_SMD:C_0402_1005Metric` | 未 |
 
+v2 の APPS 用の抵抗 (2026-12-16): R605・R606 は 22 kΩ 1 % 0402 (品番は未定)。
+
 v2 の ADC (モジュールをやめて直接載せた分。2026-11-23)。在庫は JLC の実装用の数で、JLCPCB の部品の一覧 (2026-11-22 付け。KiCad の MCP サーバーの
 `download_jlcpcb_database` で取り込んだもの) から読んだ。同じ日に jlcsearch の検索で見た数は LCSC (通販) の在庫に近く、実装用の数とは合わなかった
 (ADS8688IDBTR 7444 と 2760、YC124-FR-071KL 8015 と 8)。

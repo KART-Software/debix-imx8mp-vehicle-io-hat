@@ -205,6 +205,7 @@ ADC_TABLE = [
     ("ADC CS", "U601.38 R601.2"), ("ADC RST", "U601.2 R602.2"), ("GND", "U601.3"),
     ("ADC REFIO", "U601.5 C607.1"), ("ADC REFCAP", "U601.7 C608.1 C609.1"),
     ("GND", "C601.2 C603.2 C604.2 C605.2 C607.2 C608.2 C609.2"),
+    ("AIN_0P", "R605.1"), ("GND", "R605.2"), ("AIN_1P", "R606.1"),       # APPS 用: ch0 はプルダウン、ch1 はセンサ用 5 V へプルアップ
 ]
 for _k in range(8):
     _cp, _cg = (2, 1) if 2 <= _k <= 5 else (1, 2)         # 10 nF は 1 番が上の足の側 (ch2〜5 は GND が上)
@@ -256,7 +257,7 @@ def check_spec():
     for label, pins in check_netlist.EXPECT["debix"][1]:
         pins = " ".join(p for p in pins.split() if not p.startswith(("U601.", "J3.")))
         # 外部用 3.3V のトラッキング LDO (2026-11-27): 出力は 4 番、入力 (3 番) は +5V。1 番 (ADJ) は前の IN と同じく +3V3
-        pins = {"U203.6 J901.6": "U203.4 C208.1 J901.6", "U202.6 J901.5": "Q201.3 U204.4 C210.1 J901.5"}.get(pins, pins)
+        pins = {"U203.6 J901.6": "U203.4 C208.1 J901.6", "U202.6 J901.5": "Q201.3 U204.4 C210.1 R606.2 J901.5"}.get(pins, pins)
         if label == "5V":
             pins += " U203.3 C207.1"
         # USB ハブ (2026-12-03): コネクタの D+・D- はハブの上流まで。VBUS には 2.2 Ω (R520) がつながる
