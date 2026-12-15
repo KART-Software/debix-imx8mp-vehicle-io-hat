@@ -50,8 +50,10 @@ def project():
         pro.box(sheets[module], name, n, at, nets)
     pro.top.text("DEBIX Infinity HAT (v2)。シート 1 枚 = 基板のブロック 1 つ。ブロックのあいだの信号はラベルの名前でつながる", G(20, 20), 2.5)
     for i in range(4):
-        pro.top.part("Mechanical:MountingHole", f"H{i + 1}", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5", G(214 + 10 * i, 190), {},
-                     fields=((0, -3.2), (0, 3.2)))
+        # 取付穴は GND (2026-12-16): DEBIX の穴が GND に導通しているので、高ナットで 2 枚の GND を四隅でもつなぐ。両面に φ5.4 mm のパッドを出す
+        h = pro.top.part("Mechanical:MountingHole_Pad", f"H{i + 1}", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", G(214 + 10 * i, 190), {1: "GND"},
+                         fields=((0, -5.2), (0, -3.2)))
+        pro.top.power("GND", h[1], "d")
     return pro
 
 
@@ -143,6 +145,7 @@ NEW_REFS |= {"C304", "C404"}             # CAN の RXD の 1 kΩ に並列の 22
 # USB ハブと、コンソールの UART 変換 (2026-12-03): USB-C を南の辺の横向き (USB4105) に替え、その先にハブ CH334P (U504)。
 # 下流 4 番が ZED、下流 2 番が UART 変換 CH342F (U505)。照合 3 では、ハブの上流と下流 4 番を同じ信号とみなす (今の基板では 1 本の線)。
 # R521・R522 は UART 変換の TXD の保護の 1 kΩ。つながりは仕様の照合の行 (USB_TABLE) で確かめる
+NEW_REFS |= {"H1", "H2", "H3", "H4"}      # 取付穴: GND につながるパッド付きにした (2026-12-16)
 REMOVED |= {"J3"}            # デバッグ UART のピンヘッダ。コンソールは UART 変換だけになった
 NEW_REFS |= {"R523", "R524"}        # コンソールの RX の線のプルアップ 100 kΩ
 NEW_REFS |= {"R525", "R526"}        # SBC の TX → UART 変換の RXD の直列 4.7 kΩ
