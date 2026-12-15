@@ -80,10 +80,10 @@ def schematic():
                 s.port(f"AIN_{key[0]}P", "input", Pt(x, pin.y), "l")
                 # APPS (2 系統クロス出力) 用のプルダウンとプルアップ (2026-12-16)。どちらも断線で「踏んでいない」側の端へ寄せる
                 if key == "0p":
-                    r = R(s, "R605", "22k", Pt(G(58, 0).x, pin.y), "d", "AIN_0P", "GND")
+                    r = R(s, "R605", "47k", Pt(G(58, 0).x, pin.y), "d", "AIN_0P", "GND")
                     s.power("GND", r[2])
                 elif key == "1p":
-                    r = R(s, "R606", "22k", Pt(G(74, 0).x, pin.y), "d", "AIN_1P", "+5V_SENS")
+                    r = R(s, "R606", "47k", Pt(G(74, 0).x, pin.y), "d", "AIN_1P", "+5V_SENS")
                     s.wire(r[2], Pt(G(70, 0).x, r[2].y))
                     s.port("+5V_SENS", "passive", Pt(G(70, 0).x, r[2].y), "l")
     # ---- 使わない補助入力は GND へ
