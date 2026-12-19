@@ -1334,6 +1334,16 @@
 			(uuid "e5215423-e7c9-5079-9dbe-2c618a3b7e2e")
 		)
 		(fp_line
+			(start -1.813241 -2.11)
+			(end -1.635 -2.11)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "551704d6-f14a-55fb-84b6-c603e7c83e85")
+		)
+		(fp_line
 			(start -2.11 2.11)
 			(end -2.11 1.635)
 			(stroke
@@ -1345,7 +1355,7 @@
 		)
 		(fp_line
 			(start -2.11 -1.635)
-			(end -2.11 -2.11)
+			(end -2.11 -1.87)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -1353,19 +1363,9 @@
 			(layer "F.SilkS")
 			(uuid "4db31a64-74e0-5253-bf3d-56b7a9af7ec1")
 		)
-		(fp_line
-			(start -2.11 -2.11)
-			(end -1.635 -2.11)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "132dc4f1-587e-5b5e-801d-18a574be8dad")
-		)
 		(fp_poly
 			(pts
-				(xy -2.61 -1.25) (xy -2.94 -1.01) (xy -2.94 -1.49)
+				(xy -2.11 -2.11) (xy -2.35 -2.44) (xy -1.87 -2.44)
 			)
 			(stroke
 				(width 0.12)
@@ -1373,7 +1373,7 @@
 			)
 			(fill yes)
 			(layer "F.SilkS")
-			(uuid "eb534771-879f-5f98-a27a-5915228f8af2")
+			(uuid "132dc4f1-587e-5b5e-801d-18a574be8dad")
 		)
 		(fp_line
 			(start 2.6 1.63)
@@ -9339,7 +9339,7 @@
 		)
 		(fp_line
 			(start -1.61 -1.16)
-			(end -1.61 -1.61)
+			(end -1.61 -1.37)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -9348,14 +9348,14 @@
 			(uuid "02a58c8b-3667-5bae-8a13-75a3b552d013")
 		)
 		(fp_line
-			(start -1.61 -1.61)
+			(start -1.313241 -1.61)
 			(end -1.16 -1.61)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "1c84df25-b295-5e3a-840d-d342967a88a6")
+			(uuid "0431164d-bf82-5791-8ba7-c7fbed137c5c")
 		)
 		(fp_line
 			(start 1.16 -1.61)
@@ -9379,7 +9379,7 @@
 		)
 		(fp_poly
 			(pts
-				(xy -2.14 -0.75) (xy -2.47 -0.51) (xy -2.47 -0.99)
+				(xy -1.61 -1.61) (xy -1.85 -1.94) (xy -1.37 -1.94)
 			)
 			(stroke
 				(width 0.12)
@@ -9387,7 +9387,7 @@
 			)
 			(fill yes)
 			(layer "F.SilkS")
-			(uuid "16010109-c9ce-5367-ad88-0c78cea486bd")
+			(uuid "1c84df25-b295-5e3a-840d-d342967a88a6")
 		)
 		(fp_line
 			(start -1.15 2.13)
@@ -15744,7 +15744,7 @@
 		(path "/2654c7f1-90e2-582d-a707-91dd92080805/daa1cdc2-8e5a-540d-aa44-1335f036c852")
 		(sheetname "/HOST")
 		(sheetfile "host.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.11 3.11)

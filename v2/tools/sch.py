@@ -33,6 +33,9 @@ CHAR = 105          # 文字 1 つの幅のめやす [1/100 mm] (高さ 1.27 mm 
 DIRS = {"r": (1, 0), "l": (-1, 0), "u": (0, -1), "d": (0, 1)}
 
 
+# 実装しない部品 (穴だけ残す)。J4: LVDS 液晶のバックライト用の 2 ピン。使うときだけ手で付ける (2026-12-20)
+DNP = {"J4"}
+
 class SchError(Exception):
     pass
 
@@ -492,7 +495,7 @@ class Sheet:
             if mirror:
                 node.append(["mirror", mirror])
             node += [["unit", "1"], ["body_style", "1"], ["exclude_from_sim", "no"], ["in_bom", flags.get("bom", "yes")],
-                     ["on_board", "yes"], ["in_pos_files", flags.get("pos", "yes")], ["dnp", "no"], ["uuid", Q(uid(self.file, key))]]
+                     ["on_board", "yes"], ["in_pos_files", flags.get("pos", "yes")], ["dnp", flags.get("dnp", "no")], ["uuid", Q(uid(self.file, key))]]
             node += fields
             node += [prop("Footprint", footprint, at, hide=True), prop("Datasheet", sym.props.get("Datasheet", ""), at, hide=True),
                      prop("Description", sym.props.get("Description", ""), at, hide=True)]
@@ -513,6 +516,8 @@ class Sheet:
                 flags = {"bom": "no", "pos": "no"}
             elif name == "Device:Battery_Cell":
                 flags = {"pos": "no"}       # リフロー不可の電池。実装後に手はんだする
+            if part.ref in DNP:
+                flags = {"bom": "no", "pos": "no", "dnp": "yes"}
             out.append(placed(part.sym, f"part/{part.ref}", part.at, part.rot, part.mirror, ref0, part.value,
                               part.footprint, fields, flags, paths(part.ref)))
         serial = 0
