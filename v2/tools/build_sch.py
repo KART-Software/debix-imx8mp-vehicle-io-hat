@@ -180,6 +180,7 @@ def _j901(token):
     n = int(token[5:])
     return J901_MOVED[n] if n in J901_MOVED else f"J901.{J901_MAP[n]}"
 CHANGED_FP = {"C105", "C107", "R302", "R402", "R515", "R516", "C208", "J501"}    # 外形か値を変えた部品: C105 は 1206 → 0805 (貫通ソケットとのすき間)、R302・R402 は 0 Ω → 1 kΩ (2026-11-26)、R515 は 100 Ω → 1 kΩ、R516 は 1 kΩ → 10 kΩ、C208 は 25 V の品 (2026-11-27)
+CHANGED_FP |= {"Q101", "L101"}      # JLC に在庫のある品に型番を替えた (2026-12-20): NVTFS5C670NLTAG、XAL6060-472MEC。外形は同じ
 ADC_REF = re.compile(r"^(U|C|R|RN|TP|FB)6\d\d$")       # ADC のシートの部品。今の基板 (モジュール) とは回路が違う
 
 # ADC の接続表 (tools/check_netlist.py の表の U601 の行の代わり)。IC のピン番号は ADS8688A のデータシート (SBAS680) の

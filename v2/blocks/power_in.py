@@ -14,7 +14,7 @@ def schematic():
     s.two("Device:D_TVS", "D101", "SMBJ24CA", "Diode_SMD:D_SMB", G(42, y), "d", "VIN_FUSED", "GND")
     C(s, "C101", "22n 50V", G(52, y), "d", "VIN_FUSED", "GND", fp="C0603")
     # 逆接保護: FET のソースが入力側、ドレインが +12V 側。制御 IC は FET の下
-    q = s.part("Transistor_FET:DMT6008LFG", "Q101", "DMT6007LFG-7", "Package_SON:Diodes_PowerDI3333-8", G(80, y + 2),
+    q = s.part("Transistor_FET:DMT6008LFG", "Q101", "NVTFS5C670NLTAG", "Package_SON:Diodes_PowerDI3333-8", G(80, y + 2),
                {1: "VIN_FUSED", 2: "VIN_FUSED", 3: "VIN_FUSED", 4: "_gate", 5: "+12V"}, rot=90, mirror="y",
                fields=((0, -6.8), (0, -5.3)))
     u = s.part("Power_Management:LM74700", "U101", "LM74700QDBVRQ1", FP["SOT23-6"], G(80, 78),
@@ -60,7 +60,7 @@ def schematic():
     s.wire(b["PGND1"], G(200, 96))
     s.power("GND", G(200, 96))
     # スイッチノード、ブートストラップ
-    l = s.two("Device:L", "L101", "4.7u", "Inductor_SMD:L_Wuerth_XHMI-6060", G(226, y), "r", "BUCK_SW", "+5V")
+    l = s.two("Device:L", "L101", "4.7u XAL6060-472MEC", "Inductor_SMD:L_Wuerth_XHMI-6060", G(226, y), "r", "BUCK_SW", "+5V")
     s.wire(b["SW"], l[1])
     s.label("BUCK_SW", G(211, y))
     c = C(s, "C110", "100n", G(220, 66), "u", "_cboot", "BUCK_SW")

@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 降圧 | LM61460AASQRJRRQ1 | `hat:LM61460` | `hat:Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm` | 済 (TI 図面 4223976/H の輪郭と一致) |
 | 理想ダイオード制御 | LM74700QDBVRQ1 | `Power_Management:LM74700` | `Package_TO_SOT_SMD:SOT-23-6` | 未 |
-| 逆接保護 MOSFET | DMT6007LFG-7 (JLC に在庫が無いので NVTFS5C670NLTAG に替える。DMT6008LFG はゲート耐圧 ±12 V で不可) | `Transistor_FET:DMT6008LFG` (S = 1〜3、G = 4、D = 5) | `Package_SON:Diodes_PowerDI3333-8` | 済 |
+| 逆接保護 MOSFET | v2: onsemi NVTFS5C670NLTAG (C900529。2026-12-20 に回路図の型番を替えた)。旧版 `debix/` は DMT6007LFG-7 のまま (JLC に在庫が無い)。DMT6008LFG はゲート耐圧 ±12 V で不可) | `Transistor_FET:DMT6008LFG` (S = 1〜3、G = 4、D = 5) | `Package_SON:Diodes_PowerDI3333-8` | 済 |
 | 3.3V LDO | TPS7A8101DRB | `hat:TPS7A8101DRB` | `Package_DFN_QFN:Texas_DRB0008A` | 済 |
 | 電流制限スイッチ | TPS2553DBVR | `hat:TPS2553DBV` | `Package_TO_SOT_SMD:SOT-23-6` | 未 |
 | CAN トランシーバ | TCAN1044AVDDFRQ1 | `hat:TCAN1044AV` | `Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm` | 済 (TI 図面 4222047/E と同一) |
@@ -38,7 +38,7 @@
 | 5V → 降圧入力のショットキー | PMEG4010EH (40 V、1 A) | `Diode_SMD:D_SOD-123F` | 未 |
 | 入力の電解コンデンサ | 47 µF 50 V、6.3×7.7 mm (型番は未選定) | `Capacitor_SMD:CP_Elec_6.3x7.7` | 未 |
 | アンテナ給電のトランジスタ | BC857B ×2 | `Package_TO_SOT_SMD:SOT-23` | 未 |
-| インダクタ 4.7 µH | 74439346047 (JLC に在庫が無いので XAL6060-472MEC、次点 SRP6050CA-4R7M に替える) | `Inductor_SMD:L_Wuerth_XHMI-6060` | 済 |
+| インダクタ 4.7 µH | v2: Coilcraft XAL6060-472MEC (C7421717。2026-12-20 に回路図の型番を替えた)。次点 Bourns SRP6050CA-4R7M (C2047081)。旧版 `debix/` は Würth 74439346047 のまま (JLC に在庫が無い) | `Inductor_SMD:L_Wuerth_XHMI-6060` | 済 |
 | バックアップ電池 | MS621T-FL11E | `hat:Battery_Seiko_MS621T-FL11E_HandSolder` (1 = +、2 = −) | 済 (カタログの端子図から作成。推奨ランドは非公開) |
 | 充電用ショットキー | BAS70H | `Diode_SMD:D_SOD-123F` | 未 |
 | アンテナのバイアス用インダクタ | LQG15HS47NJ02 | `Inductor_SMD:L_0402_1005Metric` | 未 |
@@ -111,4 +111,4 @@ Gecko の圧着には専用工具が必要 (圧着 Z125-900、ポジショナ Z1
 - **TPS7A8101**: 標準の `VSON-8-1EP_3x3mm...EP1.65x2.4mm` は別の品種向けで、放熱パッドが合わない。`Texas_DRB0008A` を使う。
 - **MS621T**: リフロー不可。フットプリントにペースト層は無く、部品配置ファイルからも除外してある。− 側のタブは電池の下を通るので、その下に露出した銅箔やビアを置かない。
 - **Gecko のラッチ用スロット**: 標準フットプリントではめっき無し。ラッチの爪は位置決めだけで、はんだ固定にはならない。
-- **DMT6007LFG**: フットプリントのドレインはパッド 5 の 1 個だけ (6〜8 番は無い)。
+- **DMT6007LFG / NVTFS5C670NL**: フットプリントのドレインはパッド 5 の 1 個だけ (6〜8 番は無い)。
