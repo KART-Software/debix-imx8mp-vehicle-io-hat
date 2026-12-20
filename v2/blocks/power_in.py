@@ -16,7 +16,8 @@ def schematic():
     # 逆接保護: FET のソースが入力側、ドレインが +12V 側。制御 IC は FET の下
     q = s.part("Transistor_FET:DMT6008LFG", "Q101", "NVTFS5C670NLTAG", "hat:onsemi_WDFN-8_3.3x3.3mm_P0.65mm_CASE511AB", G(80, y + 2),
                {1: "VIN_FUSED", 2: "VIN_FUSED", 3: "VIN_FUSED", 4: "_gate", 5: "+12V"}, rot=90, mirror="y",
-               fields=((0, -6.8), (0, -5.3)))
+               fields=((0, -6.8), (0, -5.3)),
+               datasheet="https://www.onsemi.com/download/data-sheet/pdf/nvtfs5c670nl-d.pdf")
     u = s.part("Power_Management:LM74700", "U101", "LM74700QDBVRQ1", FP["SOT23-6"], G(80, 78),
                {"ANODE": "VIN_FUSED", "CATHODE": "+12V", "GATE": "_gate", "VCAP": "_vcap", "EN": "VIN_FUSED", "GND": "GND"})
     s.wire(f[2], q[1])

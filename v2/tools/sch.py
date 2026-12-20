@@ -497,7 +497,7 @@ class Sheet:
             node += [["unit", "1"], ["body_style", "1"], ["exclude_from_sim", "no"], ["in_bom", flags.get("bom", "yes")],
                      ["on_board", "yes"], ["in_pos_files", flags.get("pos", "yes")], ["dnp", flags.get("dnp", "no")], ["uuid", Q(uid(self.file, key))]]
             node += fields
-            node += [prop("Footprint", footprint, at, hide=True), prop("Datasheet", sym.props.get("Datasheet", ""), at, hide=True),
+            node += [prop("Footprint", footprint, at, hide=True), prop("Datasheet", flags.get("datasheet", sym.props.get("Datasheet", "")), at, hide=True),
                      prop("Description", sym.props.get("Description", ""), at, hide=True)]
             node += [["pin", Q(p["num"]), ["uuid", Q(uid(self.file, key, "pin", p["num"]))]] for p in sym.pins]
             node.append(inst)
@@ -518,6 +518,8 @@ class Sheet:
                 flags = {"pos": "no"}       # リフロー不可の電池。実装後に手はんだする
             if part.ref in DNP:
                 flags = {"bom": "no", "pos": "no", "dnp": "yes"}
+            if "datasheet" in part.opts:       # 記号を借りた別の品番の部品: データシートの欄を実際の品に
+                flags = dict(flags, datasheet=part.opts["datasheet"])
             out.append(placed(part.sym, f"part/{part.ref}", part.at, part.rot, part.mirror, ref0, part.value,
                               part.footprint, fields, flags, paths(part.ref)))
         serial = 0

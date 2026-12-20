@@ -48,7 +48,8 @@ def schematic():
     # 理想ダイオード (2026-11-27): FET のソースがスイッチ側、ドレインがコネクタ側 (入力の Q101・U101 と同じ形)。FET は VGS ±20 V の品
     # (LM74700 のゲートは ANODE より最大 13.9 V 高くなる。データシートは VGS 定格 15 V 以上を求める)
     q = s.part("Transistor_FET:AO3400A", "Q201", "AO3404A", FP["SOT23"], G(x + 58, 118), {1: "_gate5", 2: "_sens5", 3: "+5V_SENS"},
-               rot=90, mirror="y", fields=((0, -6.8), (0, -5.3)))
+               rot=90, mirror="y", fields=((0, -6.8), (0, -5.3)),
+               datasheet="https://www.aosmd.com/sites/default/files/res/datasheets/AO3404A.pdf")
     u = s.part("Power_Management:LM74700", "U204", "LM74700QDBVRQ1", FP["SOT23-6"], G(x + 58, 134),
                {"ANODE": "_sens5", "CATHODE": "+5V_SENS", "GATE": "_gate5", "VCAP": "_vcap5", "EN": "_sens5", "GND": "GND"})
     s.wire(k["OUT"], q[2])

@@ -18,7 +18,8 @@ def schematic():
                 "EXTINT": "GNSS_EXTINT", "~{SAFEBOOT}": "_safeboot", "~{RESET}": "GNSS_RESET", "D_SEL": "_dsel",
                 "RF_IN": "RF", "TIMEPULSE": "GNSS_PPS", "ANT_OFF": None, "ANT_DETECT": None, "~{ANT_SHORT}": None,
                 "RTK_STAT": None, "GEOFENCE_STAT": None, "TX_READY": None},
-               fields=((-10, -21.2), (9, 21.2)))
+               fields=((-10, -21.2), (9, 21.2)),
+               datasheet="https://content.u-blox.com/sites/default/files/documents/ZED-X20P-00B_DataSheet_UBXDOC-963802114-12690.pdf")
 
     # ---- USB-C (左上)。南の辺に横向き (2026-12-03。前は ZED の南に上向きの USB4145)。
     # VBUS は ZED の V_USB 検出用の LDO と、ハブ・UART 変換の電源 (VBUS_H) に使う
