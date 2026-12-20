@@ -12,12 +12,12 @@ PARTS を編集して再実行する:
   LM61460-Q1    TI SNVSB70F  表 7-1
   TPS7A8101     TI SBVS179B  DRB パッケージ
   TPS2553       TI のデータシート、DBV (SOT-23-6) の列
-  TLE4250-2G    Infineon TLE4250-2 データシート Rev. 1.0 の 3.2 節 (PG-SCT595-5)。v2 の基板で使う
-  CH334P        WCH CH334/CH335 データシート V2.91 の図 1-1 (QFN16_3x3)。17 番は底のパッド (GND)。v2 の基板で使う
-  CH342F        WCH CH342 データシート 1E の 4 章 (QFN24_4X4)。25 番は底のパッド (GND)。v2 の基板で使う
+  TLE4250-2G    Infineon TLE4250-2 データシート Rev. 1.0 の 3.2 節 (PG-SCT595-5)
+  CH334P        WCH CH334/CH335 データシート V2.91 の図 1-1 (QFN16_3x3)。17 番は底のパッド (GND)
+  CH342F        WCH CH342 データシート 1E の 4 章 (QFN24_4X4)。25 番は底のパッド (GND)
   TCAN1044A-Q1  TI SLLSFJ3D  表 5-1 (5 番ピンが VIO の「V」付き品)
   TIC12400-Q1   TI SCPS260C  DCP (HTSSOP-38)
-  ADS8688A      TI SBAS680  DBT (TSSOP-38) のピン表。KiCad 標準の Analog_ADC:ADS8688 と同じ番号 (35 番は A 付きの品では ALARM)。v2 の基板で使う
+  ADS8688A      TI SBAS680  DBT (TSSOP-38) のピン表。KiCad 標準の Analog_ADC:ADS8688 と同じ番号 (35 番は A 付きの品では ALARM)
   MCP2518FD     Microchip DS20006027、VDFN-14 (KiCad 標準シンボルと同じピン番号)
   ADS8688A モジュール  github.com/ORyomei/ads8688a-module の PcbLib のパッド番号と、
                        モジュール基板 (PcbDoc) で各パッドの下にある信号
@@ -76,7 +76,7 @@ PARTS = [
         "bottom": [("2", "GND", "power_in")],
     },
     {
-        # ピン番号は Infineon のデータシート (Rev. 1.0、2007-07) の 3.2 節: 1 ADJ/EN、2・5 GND、3 I、4 Q。v2 の基板で使う
+        # ピン番号は Infineon のデータシート (Rev. 1.0、2007-07) の 3.2 節: 1 ADJ/EN、2・5 GND、3 I、4 Q
         "name": "TLE4250-2G",
         "value": "TLE4250-2G",
         "footprint": "hat:Infineon_PG-SCT595-5",
@@ -87,7 +87,7 @@ PARTS = [
         "bottom": [("2", "GND", "power_in"), ("5", "GND", "power_in")],
     },
     {
-        # ピン番号は WCH のデータシート V2.91 の図 1-1 (CH334P)。v2 の基板で使う
+        # ピン番号は WCH のデータシート V2.91 の図 1-1 (CH334P)
         "name": "CH334P",
         "value": "CH334P",
         "footprint": "Package_DFN_QFN:WCH_QFN-16-1EP_3x3mm_P0.5mm_EP1.8x1.8mm",
@@ -104,7 +104,7 @@ PARTS = [
         "bottom": [("17", "GND", "power_in")],
     },
     {
-        # ピン番号は WCH のデータシート 1E の 4 章 (QFN24 の列)。v2 の基板で使う
+        # ピン番号は WCH のデータシート 1E の 4 章 (QFN24 の列)
         "name": "CH342F",
         "value": "CH342F",
         "footprint": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm",

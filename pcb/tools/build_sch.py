@@ -38,13 +38,13 @@ BLOCKS = [
 
 
 def project():
-    pro = Project(OUT, NAME, "DEBIX Infinity HAT (v2: ブロックごとの設計)")
+    pro = Project(OUT, NAME, "DEBIX Infinity HAT v1")
     sheets = {}
     for module, name, n, at, nets in BLOCKS:
         if module not in sheets:
             sheets[module] = importlib.import_module(module).schematic()
         pro.box(sheets[module], name, n, at, nets)
-    pro.top.text("DEBIX Infinity HAT (v2)。シート 1 枚 = 基板のブロック 1 つ。ブロックのあいだの信号はラベルの名前でつながる", G(20, 20), 2.5)
+    pro.top.text("DEBIX Infinity HAT v1。シート 1 枚 = 基板のブロック 1 つ。ブロックのあいだの信号はラベルの名前でつながる", G(20, 20), 2.5)
     for i in range(4):
         # 取付穴は GND (2026-12-16): DEBIX の穴が GND に導通しているので、高ナットで 2 枚の GND を四隅でもつなぐ。両面に φ5.4 mm のパッドを出す
         h = pro.top.part("Mechanical:MountingHole_Pad", f"H{i + 1}", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", G(214 + 10 * i, 190), {1: "GND"},

@@ -10,18 +10,18 @@ FSAE 車両用の、DEBIX Infinity (i.MX8MP) に載せる HAT。CAN ×2、GNSS (
 
 | 場所 | 中身 |
 |---|---|
-| `pcb/v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`board/` (生成した回路図と基板 `debix-hat.kicad_*`)、`README.md` (設計の記録) |
+| `pcb/v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`board/` (生成した回路図と基板 `debix-hat.kicad_*`) |
 | `pcb/tools/` | 生成・検証・図の道具 (版をまたいで共通。場所の決まりは `paths.py`) |
 | `pcb/lib/` | `hat.kicad_sym` (生成物)、`hat.pretty/` (自作フットプリント)、`3d/` |
-| `pcb/docs/` | `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-debix.md`、`mechanical.md` |
+| `docs/` | 文書: `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-debix.md`、`mechanical.md`、`design-v1.md` (この設計の記録) |
 | `pcb/mech/` | DEBIX と Pi 5 の 3D データから取った座標 |
 | `out/` | 生成した図や DRC の結果 (git に入れない) |
 | `local/` | 外部のレビューの結果 (git に入れない) |
 
 - 新しい版を作るときは `pcb/v2/` を足し、道具には環境変数 `HAT_DESIGN=v2` で渡す。
-- **名前の経緯:** 今の `pcb/v1/` は、2026-11-20 から 12-21 まで `v2/` と呼んでいた設計 (10 月の最初の基板を作り直した物)。10 月の基板 (`debix/`、`rpi5/`、`common/`、古い `tools/`) は 2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残っている。`pcb/v1/README.md` と `pcb/docs/` の文中の「v2」は今の `pcb/v1/` のこと、「旧版」「今の基板 (`debix/`)」は消した 10 月の基板のこと。
+- 2026-10 に作った最初の基板 (`debix/`、`rpi5/`、`common/` と古い `tools/`) は 2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残っている。今の設計は、2026-11-20 からそれをブロックごとの進め方で作り直した物 (経緯は `docs/design-v1.md`)。
 - Pi 5 版は別のリポジトリ `~/Projects/kart/rpi5-vehicle-io-hat` (同じ作りの道具の写しを持つ)。両方に関わる変更では、Pi 5 版をどうするかを報告に書く。
-- 要件の出どころ (ほかのリポジトリ) は `pcb/docs/spec.md` の 7 章。
+- 要件の出どころ (ほかのリポジトリ) は `docs/spec.md` の 7 章。
 
 ## 生成の流れ
 
@@ -43,7 +43,7 @@ python3 pcb/tools/build_pcb.py --block can1         # ブロック単体の基�
 - 基板: `build_pcb.py` の最後の行で DRC エラー 0、回路図との食い違い 0、未接続 0。`python3 pcb/tools/check.py` で DRC だけやり直せる。
 - 作り直して同じ結果か: `build_pcb.py` を 2 回流して `cmp`。
 - 高さ: `python3 pcb/tools/heights.py` (SBC の部品との干渉)。
-- 製造先の下限: `python3 pcb/tools/dfm_drc.py pcb/v1/board/debix-hat.kicad_pcb` (JLCPCB・PCBGOGO の値をルールにした DRC。`dfm_via_ring_gogo` と `dfm_track_4mil` が出るのは既知。理由は `pcb/docs/spec.md` 4.5 節)。
+- 製造先の下限: `python3 pcb/tools/dfm_drc.py pcb/v1/board/debix-hat.kicad_pcb` (JLCPCB・PCBGOGO の値をルールにした DRC。`dfm_via_ring_gogo` と `dfm_track_4mil` が出るのは既知。理由は `docs/spec.md` 4.5 節)。
 - 数字の比較: `python3 pcb/tools/board_metrics.py out/old.kicad_pcb pcb/v1/board/debix-hat.kicad_pcb` (ビア、長さ、折れ返し、モジュール下、内層 2 と裏面の重なり、GND のビアが近くに無い信号ビア)。修正前は `git show HEAD~1:pcb/v1/board/debix-hat.kicad_pcb > out/old.kicad_pcb`。
 
 ## 図
@@ -63,9 +63,9 @@ python3 pcb/tools/build_pcb.py --block can1         # ブロック単体の基�
 - 部品番号はシートごとに百の位 (電源 1xx … RTC 8xx、メインコネクタ 9xx)。既存の番号は変えない。
 - 座標は基板座標 (部品面から見て左下が原点、mm)。KiCad 上の座標とは `x_kicad = x + 100`、`y_kicad = 106 − y`。
 - ビアは 0.5 / 0.25 mm、間隔 0.15 mm、信号 0.15 mm。信号のビアの 1 mm 以内に GND のビア。
-- 部品・仕様を変えたら `pcb/docs/spec.md` (決めた理由も) と `pcb/docs/parts.md`、`pcb/v1/README.md` を直す。日付を書く。
+- 部品・仕様を変えたら `docs/spec.md` (決めた理由も) と `docs/parts.md`、`docs/design-v1.md` を直す。日付を書く。
 
 ## コミット
 
 - 区切りのいい所でコミットしてよい (都度聞かない)。push は聞いてから。
-- `lvds-adapter/`、`local/`、`rpi5/` (消した旧版の、git に入れていなかったファイルが残っている) はコミットに入れない (`git add -A` を使わない)。
+- `lvds-adapter/`、`local/`、`rpi5/` (消した最初の基板の、git に入れていなかったファイルが残っている) はコミットに入れない (`git add -A` を使わない)。

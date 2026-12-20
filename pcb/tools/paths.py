@@ -3,9 +3,9 @@
     pcb/tools/   道具 (版をまたいで共通)
     pcb/lib/     記号・フットプリント・3D (共通)
     pcb/mech/    SBC の 3D データから取った座標
-    pcb/docs/    仕様書・部品表・ピン表
     pcb/<版>/    設計: blocks/ (ブロックごとの回路・配置・配線の表)、floorplan.py、trunks.py、spec_table.py、board/ (生成した回路図と基板)
     out/<版>/    生成した図や DRC の結果 (git に入れない)
+    docs/        文書 (リポジトリの最上位。仕様書・部品表・ピン表・設計の記録)
 
 版は既定で v1。別の版を作ったら、環境変数 HAT_DESIGN=v2 のように渡す。
 """

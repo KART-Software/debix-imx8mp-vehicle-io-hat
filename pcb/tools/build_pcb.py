@@ -1,7 +1,7 @@
 """基板を白紙から組み立てる。
 
     python3 pcb/tools/build_pcb.py                  # 全部: pcb/v1/board/debix-hat.kicad_pcb
-    python3 pcb/tools/build_pcb.py --block power_in # そのブロックだけを載せた基板を out/pcb/v1/blocks/ に作り、DRC をかける
+    python3 pcb/tools/build_pcb.py --block power_in # そのブロックだけを載せた基板を out/v1/blocks/ に作り、DRC をかける
                                                    # (名前はシート名の小文字。複数なら , で区切る)
 
 手順: 位置の決まっている部品 → 各ブロックの配置 (PLACE) → 各ブロックの配線 (ROUTES) → ブロックのあいだ (pcb/v1/trunks.py) → GND のベタ → 保存。
