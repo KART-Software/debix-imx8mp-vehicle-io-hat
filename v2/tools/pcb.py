@@ -53,7 +53,7 @@ MODELS = {
     "hat:Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm": (f"{LIB_3D}/Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm.wrl", (0, 0, 0)),
     "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm": (f"{LIB_3D}/DFN-14_3x4.5mm.wrl", (0, 0, 0)),
     "Fuse:Fuse_Littelfuse-NANO2-451_453": (f"{LIB_3D}/Fuse_Littelfuse_NANO2.wrl", (0, 0, 0)),
-    "Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm": (f"{LIB_3D}/MicroCrystal_C7.wrl", (0, 0, 0)),
+    "hat:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm_Recommended": (f"{LIB_3D}/MicroCrystal_C7.wrl", (0, 0, 0)),
     "hat:USB_C_Receptacle_GCT_USB4145-03-xxxx-C_16P_TopMnt_Vertical": (f"{LIB_3D}/USB_C_GCT_USB4145_Vertical.wrl", (0, 0, 0)),
     "hat:JST_PUD_B40B-PUDSS_2x20_P2.00mm_Vertical_Tight": (f"{LIB_3D}/JST_PUD_B40B-PUDSS.wrl", (0, 0, 0)),
     "Connector_JST:JST_XA_B02B-XASK-1_1x02_P2.50mm_Vertical": (f"{LIB_3D}/JST_XA_B02B-XASK-1.wrl", (0, 0, 0)),

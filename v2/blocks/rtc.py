@@ -6,7 +6,7 @@ from sch import Sheet
 def schematic():
     s = Sheet("rtc", "RTC: RV-3032-C7 と充電式のバックアップ電池", 8)
     s.text("RTC: RV-3032-C7。電池への切り替えと充電は RTC の中 (EEPROM C0h = 0x55 を書く。docs/spec.md 3.7 節)", G(20, 14), 2.2)
-    u = s.part("hat:RV-3032-C7", "U801", "RV-3032-C7", "Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm", G(110, 84),
+    u = s.part("hat:RV-3032-C7", "U801", "RV-3032-C7", "hat:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm_Recommended", G(110, 84),
                {"VDD": "+3V3", "VSS": "GND", "SCL": "I2C_SCL", "SDA": "I2C_SDA", "~{INT}": "RTC_INT",
                 "VBACKUP": "RTC_VBAT", "CLKOUT": "_clkout", "EVI": "_evi"})
     # I2C とプルアップ

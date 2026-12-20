@@ -21,7 +21,7 @@
 | GNSS | ZED-X20P | `RF_GPS:ZED-F9P` (ピン互換) | `hat:ublox_ZED-X20P` (自作。2026-12-21。KiCad 標準の `RF_GPS:ublox_ZED` をもとに、u-blox の手引き UBXDOC-963802114-12901 R05 の表 71・72 に合わせた: 長い辺の列の銅の中心を 7.50 → 7.45 mm、ペーストの開口は別に置いて、まわりのピン 1.55 × 0.75 mm (短い辺の列は中心を 0.05 mm 外)、中央の GND 1.05 mm 角。`v2/tools/gen_footprints.py` で作る) | 済 (表 71・72 と寸法を照合) |
 | V_USB 用 LDO | TPS7A2033PDBVR | `Regulator_Linear:TPS7A20xxxDBV` | `Package_TO_SOT_SMD:SOT-23-5` | 未 |
 | USB の ESD 保護 | TPD2E2U06DRLR | `Power_Protection:TPD2E2U06DRL` | `Package_TO_SOT_SMD:SOT-553` | 未 |
-| RTC (DEBIX 版) | RV-3032-C7-32.768kHz-2.5ppm-TA-QA (RV-3028-C7 の在庫が無いので替えた。2026-11-19) | `hat:RV-3032-C7` (`gen_symbols.py` が KiCad の RV-3028-C7 の記号を写し、ピン番号だけ付け替える) | `Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm` | 未 (ピン番号はデータシートのブロック図と照合済み。ランドは未照合) |
+| RTC (DEBIX 版) | RV-3032-C7-32.768kHz-2.5ppm-TA-QA (RV-3028-C7 の在庫が無いので替えた。2026-11-19) | `hat:RV-3032-C7` (`gen_symbols.py` が KiCad の RV-3028-C7 の記号を写し、ピン番号だけ付け替える) | `hat:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm_Recommended` (自作。2026-12-21。メーカーの推奨のパッド 0.8 × 0.5 mm、列の中心間 1.2 mm。標準の `Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm` は 0.95 × 0.65 mm、1.3 mm で、隣との間隔が 0.25 mm だった。`v2/tools/gen_footprints.py`) | 未 (ピン番号はデータシートのブロック図と照合済み。ランドは未照合) |
 | CAN コントローラ (Pi 5 版) | MCP2518FDT-E/QBB | `hat:MCP2518FD_QBB` (ピン番号は標準の `Interface_CAN_LIN:MCP2518FD-xQBB` と同じ。配線しやすいピン並びにしたもの) | `Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm` | 未 |
 | 40 MHz 発振器 (Pi 5 版) | SiT8924BA-22-33E-40.000000 | `Oscillator:SiT8008xx-2x-xxE` | `Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm` | 済 |
 | ID EEPROM (Pi 5 版) | CAT24C32YI-GT3 | `Memory_EEPROM:CAT24C256` (ピン互換) | `Package_SO:TSSOP-8_4.4x3mm_P0.65mm` | 未 |
@@ -68,7 +68,7 @@ v2 の ADC (モジュールをやめて直接載せた分。2026-11-23)。在庫
 |---|---|---|---|---|
 | メイン | Harwin G125-MV15005L1P | `Connector_Generic:Conn_02x25_Top_Bottom` | `Connector_Harwin:Harwin_Gecko-G125-MVX5005L1X_2x25_P1.25mm_Vertical` | 済 |
 | GNSS USB | GCT USB4145-03-0230-C | `Connector:USB_C_Receptacle_USB2.0_16P` | `hat:USB_C_Receptacle_GCT_USB4145-03-xxxx-C_16P_TopMnt_Vertical` | 済 (GCT 図面 rev A2 の寸法から作成) |
-| USB (v2。2026-12-03) | GCT USB4105-GF-A (横向き。JLC C3020560、2,013 個) | 同上 | `hat:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal_Tight` (標準ライブラリの写し。GND のパッド 4 つを 0.1 mm 短くした) | 済 |
+| USB (v2。2026-12-03) | GCT USB4105-GF-A-120 (横向き。JLC C5184243。2026-12-21 に USB4105-GF-A (C3020560、外装の脚 0.95 mm) から替えた: JLC に在庫が無く、脚の長さだけ違う -120 (脚 1.20 mm、同じランド。GCT の図面の品番の表) は jlcsearch で 5,366 個。-060 (脚 0.60 mm、C3025063) は 3,005 個) | 同上 | `hat:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal_Tight` (標準ライブラリの写し。GND のパッド 4 つを 0.1 mm 短くした) | 済 |
 | USB ハブ (v2) | WCH CH334P (JLC C5373042、46,801 個) | `hat:CH334P` (データシート V2.91 の図 1-1) | `Package_DFN_QFN:WCH_QFN-16-1EP_3x3mm_P0.5mm_EP1.8x1.8mm` | 済 (外形は 5.1 節: 3.0 mm 角、底のパッド 1.75 mm) |
 | ハブの水晶 (v2) | 12 MHz、負荷容量 12 pF、3225 (YXC XL2EL89COI-111YLC-12M、JLC C5280578、36,025 個) | `Device:Crystal_GND24` | `Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm` | 未 (品のデータシートは読んでいない) |
 | USB → UART 2 本 (v2) | WCH CH342F (JLC C2841530、1,785 個) | `hat:CH342F` (データシート 1E の 4 章) | `Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm` | 未 (データシートに外形図が無い。KiCad が同じ WCH の CH9102F に割り当てているものを使った) |

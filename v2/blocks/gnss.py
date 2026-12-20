@@ -24,7 +24,7 @@ def schematic():
     # ---- USB-C (左上)。南の辺に横向き (2026-12-03。前は ZED の南に上向きの USB4145)。
     # VBUS は ZED の V_USB 検出用の LDO と、ハブ・UART 変換の電源 (VBUS_H) に使う
     s.text("USB-C (南の辺、横向き): VBUS は V_USB 用の 3.3 V LDO と、ハブ・UART 変換の電源 (VBUS_H) になる", G(20, 32), 1.8)
-    j = s.part("Connector:USB_C_Receptacle_USB2.0_16P", "J501", "USB4105-GF-A",
+    j = s.part("Connector:USB_C_Receptacle_USB2.0_16P", "J501", "USB4105-GF-A-120",
                "hat:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal_Tight", G(40, 70),
                {"A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "SH": "GND",
                 "A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS", "A5": "_cc1", "B5": "_cc2",

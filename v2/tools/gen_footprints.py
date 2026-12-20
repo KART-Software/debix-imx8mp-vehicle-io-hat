@@ -87,3 +87,16 @@ out = re.sub(r'(\(fp_line\s+\(start [-\d.]+ )(-?)1\.77(\)\s+\(end [-\d.]+ )(-?)1
 out = re.sub(r'(\((?:start|end) -?1\.77 )(-?)1\.77\)', r'\g<1>\g<2>1.95)', out)
 out = re.sub(r'(\((?:start|end) -?2\.1 )(-?)1\.9\)', r'\g<1>\g<2>2)', out)
 open(sys.argv[1] + f"/{NAME}.kicad_mod", "w").write(out)
+
+# ---------------- Micro Crystal C7 (RV-3032-C7、RV-3028-C7): アプリケーションマニュアル Rev. 1.3 の 9.1 節 "Recommended solder pad layout"
+# パッド 0.8 (列をまたぐ向き) × 0.5 (ピッチの向き)、ピッチ 0.9、2 列のあいだ 0.4 (列の中心間 1.2)。標準の物は 0.95 × 0.65、列の中心間 1.3
+src = open("/usr/share/kicad/footprints/Package_SON.pretty/MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm.kicad_mod").read()
+body, pos = strip_pads(src)
+new = []
+for i, (x, y) in enumerate([(-0.6, -1.35), (-0.6, -0.45), (-0.6, 0.45), (-0.6, 1.35), (0.6, 1.35), (0.6, 0.45), (0.6, -0.45), (0.6, -1.35)]):
+    new.append(pad(str(i + 1), "roundrect", x, y, 0.8, 0.5, ["F.Cu", "F.Mask", "F.Paste"], ("c7", i), RR))
+out = body[:pos] + "".join(new) + body[pos:]
+NAME = "MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm_Recommended"
+out = out.replace('(footprint "MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm"', f'(footprint "{NAME}"', 1).replace('"Value" "MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm"', f'"Value" "{NAME}"', 1)
+out = re.sub(r'\(descr "[^"]*"\)', '(descr "Micro Crystal C7 SON-8 1.5x3.2 mm, recommended solder pad layout from the RV-3032-C7 application manual Rev. 1.3 section 9.1 (pads 0.8x0.5, pitch 0.9, rows 1.2 apart). Pad numbering as KiCad MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm")', out, 1)
+open(sys.argv[1] + f"/{NAME}.kicad_mod", "w").write(out)
