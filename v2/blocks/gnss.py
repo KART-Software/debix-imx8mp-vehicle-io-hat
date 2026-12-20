@@ -10,7 +10,7 @@ SAME_LINE_ABOVE = ((-1.8, -1.5), (2.2, -1.5))
 def schematic():
     s = Sheet("gnss", "GNSS: ZED-X20P と USB", 5, paper="A3")
     s.text("GNSS: u-blox ZED-X20P (記号は ZED-F9P。ピン互換)", G(20, 14), 2.5)
-    z = s.part("RF_GPS:ZED-F9P", "U501", "ZED-X20P", "RF_GPS:ublox_ZED", G(200, 130),
+    z = s.part("RF_GPS:ZED-F9P", "U501", "ZED-X20P", "hat:ublox_ZED-X20P", G(200, 130),
                {1: "GND", 3: "GND", 12: "GND", 14: "GND", 32: "GND", 37: "GND", 41: "GND", 48: "GND", 55: "GND",
                 33: "+3V3", 34: "+3V3", "V_BCKP": "VBCKP", "V_USB": "V_USB", "VCC_RF": None,
                 "USB_DM": "USB_DM", "USB_DP": "USB_DP", "TXD/SPI_MISO": "ZED_P42", "RXD/SPI_MOSI": "ZED_P43",

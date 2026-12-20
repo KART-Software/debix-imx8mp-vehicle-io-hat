@@ -49,7 +49,7 @@ PAD_OVERRIDES = {}
 KICAD_3D = "${KICAD10_3DMODEL_DIR}"
 LIB_3D = "${KIPRJMOD}/../lib/3d"       # save() が基板の場所からの相対パスに直す
 MODELS = {
-    "RF_GPS:ublox_ZED": (f"{LIB_3D}/ublox_ZED.wrl", (0, 0, 0)),
+    "hat:ublox_ZED-X20P": (f"{LIB_3D}/ublox_ZED.wrl", (0, 0, 0)),
     "hat:Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm": (f"{LIB_3D}/Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm.wrl", (0, 0, 0)),
     "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm": (f"{LIB_3D}/DFN-14_3x4.5mm.wrl", (0, 0, 0)),
     "Fuse:Fuse_Littelfuse-NANO2-451_453": (f"{LIB_3D}/Fuse_Littelfuse_NANO2.wrl", (0, 0, 0)),
