@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""できあがった基板 (lvds-dsub.kicad_pcb) だけを見て、物理的な向きと対応を確かめる。
+"""できあがった基板 (header-to-dsub.kicad_pcb) だけを見て、物理的な向きと対応を確かめる。
 
 gen_pcb.py の計算を信じずに、パッドの実際の座標とネットから次を確かめる:
 - J1 (ボックスヘッダ) は裏、J2 (DE-15) は表に付いている
@@ -28,7 +28,7 @@ FLANGE = (30.80, 12.50)          # J2 のつば (NorComp 180-MYY-21YRYYY の C �
 
 
 def main():
-    b = pcbnew.LoadBoard(str(HERE / "lvds-dsub.kicad_pcb"))
+    b = pcbnew.LoadBoard(str(HERE / "header-to-dsub.kicad_pcb"))
     errs = []
     mm = pcbnew.ToMM
 

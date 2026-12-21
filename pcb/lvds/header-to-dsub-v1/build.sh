@@ -29,13 +29,13 @@ if [ "${1:-}" != "--check" ]; then
     python3 gen_sch.py
 fi
 echo "==> ERC"
-kicad-cli sch erc --severity-all --exit-code-violations -o "$OUT/erc.rpt" lvds-dsub.kicad_sch
+kicad-cli sch erc --severity-all --exit-code-violations -o "$OUT/erc.rpt" header-to-dsub.kicad_sch
 if [ "${1:-}" != "--check" ]; then
     echo "==> 基板 (配置・配線・ベタ)"
     py gen_pcb.py
 fi
 echo "==> DRC (回路図との突き合わせを含む)"
-kicad-cli pcb drc --severity-all --schematic-parity --exit-code-violations -o "$OUT/drc.rpt" lvds-dsub.kicad_pcb
+kicad-cli pcb drc --severity-all --schematic-parity --exit-code-violations -o "$OUT/drc.rpt" header-to-dsub.kicad_pcb
 echo "==> 向きとピンの対応 (基板のパッドの座標から)"
 py check_board.py
 
@@ -43,19 +43,19 @@ echo "==> 書き出し: $OUT"
 rm -f "$OUT"/gerber/*
 kicad-cli pcb export gerbers -o "$OUT/gerber/" \
     --layers F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts \
-    --subtract-soldermask lvds-dsub.kicad_pcb >/dev/null
+    --subtract-soldermask header-to-dsub.kicad_pcb >/dev/null
 kicad-cli pcb export drill -o "$OUT/gerber/" --format excellon --excellon-separate-th \
-    --generate-map lvds-dsub.kicad_pcb >/dev/null
-(cd "$OUT/gerber" && rm -f ../lvds-dsub-gerber.zip && zip -q ../lvds-dsub-gerber.zip ./*)
-kicad-cli sch export bom -o "$OUT/lvds-dsub-bom.csv" \
+    --generate-map header-to-dsub.kicad_pcb >/dev/null
+(cd "$OUT/gerber" && rm -f ../header-to-dsub-gerber.zip && zip -q ../header-to-dsub-gerber.zip ./*)
+kicad-cli sch export bom -o "$OUT/header-to-dsub-bom.csv" \
     --fields 'Reference,Value,Footprint,MPN,Note,${QUANTITY}' --labels 'Refs,Value,Footprint,MPN,Note,Qty' \
-    --group-by 'Value,Footprint,MPN' --exclude-dnp lvds-dsub.kicad_sch >/dev/null
-kicad-cli sch export pdf -o "$OUT/lvds-dsub-schematic.pdf" lvds-dsub.kicad_sch >/dev/null
+    --group-by 'Value,Footprint,MPN' --exclude-dnp header-to-dsub.kicad_sch >/dev/null
+kicad-cli sch export pdf -o "$OUT/header-to-dsub-schematic.pdf" header-to-dsub.kicad_sch >/dev/null
 # 手はんだ用の配置図 (表面のシルクと部品の外形)
-kicad-cli pcb export pdf --layers F.Fab,F.SilkS,Edge.Cuts --mode-single --crossout-DNP-footprints-on-fab-layers -o "$OUT/lvds-dsub-assembly.pdf" \
-    lvds-dsub.kicad_pcb >/dev/null 2>&1
-kicad-cli pcb export pdf --layers F.Cu,F.SilkS,Edge.Cuts --mode-single -o "$OUT/lvds-dsub-top.pdf" \
-    lvds-dsub.kicad_pcb >/dev/null 2>&1
-kicad-cli pcb export pdf --layers B.Cu,Edge.Cuts --mode-single --mirror -o "$OUT/lvds-dsub-bottom.pdf" \
-    lvds-dsub.kicad_pcb >/dev/null 2>&1
+kicad-cli pcb export pdf --layers F.Fab,F.SilkS,Edge.Cuts --mode-single --crossout-DNP-footprints-on-fab-layers -o "$OUT/header-to-dsub-assembly.pdf" \
+    header-to-dsub.kicad_pcb >/dev/null 2>&1
+kicad-cli pcb export pdf --layers F.Cu,F.SilkS,Edge.Cuts --mode-single -o "$OUT/header-to-dsub-top.pdf" \
+    header-to-dsub.kicad_pcb >/dev/null 2>&1
+kicad-cli pcb export pdf --layers B.Cu,Edge.Cuts --mode-single --mirror -o "$OUT/header-to-dsub-bottom.pdf" \
+    header-to-dsub.kicad_pcb >/dev/null 2>&1
 ls -1 "$OUT" | sed 's/^/    /'

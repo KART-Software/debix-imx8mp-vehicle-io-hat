@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""design.py から回路図 (lvds-adapter.kicad_sch) と自作シンボル (lib/) を作る。
+"""design.py から回路図 (dsub-to-lcd.kicad_sch) と自作シンボル (lib/) を作る。
 
 - シンボルは KiCad 10 の標準ライブラリ (/usr/share/kicad/symbols) から取り、回路図に埋め込む。
   派生シンボル (extends) は親の図形を取り込んで展開する
@@ -17,7 +17,7 @@ import sexp
 from sexp import Str
 
 HERE = Path(__file__).resolve().parent
-NAME = "lvds-adapter"
+NAME = "dsub-to-lcd"
 KICAD_SYM = Path("/usr/share/kicad/symbols")
 NS = uuid.UUID("6f1d2a1e-1c4b-4c9e-9a51-7d0e3b2f8a10")
 ROOT_UUID = str(uuid.uuid5(NS, "root"))
@@ -544,10 +544,10 @@ def build():
     lib = ["kicad_symbol_lib", ["version", 20251024], ["generator", Str("gen_sch.py")],
            ["generator_version", Str("10.0")]] + list(customs.values())
     (HERE / "lib").mkdir(exist_ok=True)
-    (HERE / "lib" / "lvds-adapter.kicad_sym").write_text(sexp.dump(lib) + "\n")
+    (HERE / "lib" / "dsub-to-lcd.kicad_sym").write_text(sexp.dump(lib) + "\n")
     (HERE / "sym-lib-table").write_text(
         '(sym_lib_table\n\t(version 7)\n\t(lib (name "lvds_adapter")(type "KiCad")'
-        '(uri "${KIPRJMOD}/lib/lvds-adapter.kicad_sym")(options "")(descr "LVDS adapter"))\n)\n')
+        '(uri "${KIPRJMOD}/lib/dsub-to-lcd.kicad_sym")(options "")(descr "LVDS adapter"))\n)\n')
     pro = HERE / f"{NAME}.kicad_pro"
     if not pro.exists():
         pro.write_text(json.dumps({"meta": {"filename": f"{NAME}.kicad_pro", "version": 3}}, indent=2) + "\n")

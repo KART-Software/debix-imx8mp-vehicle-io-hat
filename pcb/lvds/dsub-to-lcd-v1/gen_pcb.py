@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""design.py から基板 (lvds-adapter.kicad_pcb) を作る。
+"""design.py から基板 (dsub-to-lcd.kicad_pcb) を作る。
 
   python3 gen_pcb.py            配置・LVDS の配線・自動配線・ベタまで
   python3 gen_pcb.py --no-route 配置と LVDS の配線まで (自動配線とベタを省く)
@@ -959,7 +959,7 @@ def main():
         for i, band in enumerate(([(0, 0), (W, 0), (W, e), (0, e)], [(0, H - e), (W, H - e), (W, H), (0, H)],
                                   [(0, 0), (e, 0), (e, H), (0, H)], [(W - e, 0), (W, 0), (W, H), (W - e, H)])):
             keepout(board, band, f"edge {i}", [pcbnew.F_Cu, pcbnew.B_Cu], vias=True)
-        work = Path(os.environ.get("LVDS_WORK", "/tmp")) / "lvds-adapter-route"
+        work = Path(os.environ.get("LVDS_WORK", "/tmp")) / "dsub-to-lcd-route"
         work.mkdir(parents=True, exist_ok=True)
         full = [(0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)]
         add_zone(board, nets["GND"], pcbnew.B_Cu, full, "GND bottom")

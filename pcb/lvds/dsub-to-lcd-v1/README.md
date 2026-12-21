@@ -27,7 +27,7 @@ DEBIX の J10 とは配線 1 系統だけでつなぎ (途中に防水コネク�
 - LED− (VLED_N) は J2 では LED+ の左にあり、右の昇圧の側へ曲げると LED+ の下を通る。なので行き先 (C13・R3)
   は C11・C12 の下に置き、J2 からは J1 のピンと右の取り付けの穴の間を下りて穴の下を回る (U2 の FB からは縦に下ろす)
 
-KiCad のファイル (`lvds-adapter.kicad_sch` / `.kicad_pcb` / `.kicad_pro`、`lib/`) は `design.py` から生成する。
+KiCad のファイル (`dsub-to-lcd.kicad_sch` / `.kicad_pcb` / `.kicad_pro`、`lib/`) は `design.py` から生成する。
 回路図は、近い部品どうしを線で直接つなぎ、電源は電源シンボルで結ぶ。J1・J2 のシンボルはピンを機能ごとに
 まとめてあり (ピン番号はコネクタのまま)、LVDS の 10 本は J1 から J2 へまっすぐ引いてある。
 直接編集せず、`design.py` (部品と接続) か `gen_sch.py` / `gen_pcb.py` (図の配置・基板の配置と配線) を直して作り直す。
@@ -152,8 +152,8 @@ cd pcb/lvds/dsub-to-lcd-v1
 - 必要なもの: KiCad 10 (`kicad-cli` と Python の `pcbnew`)、Freerouting 2.5.0
   (`FREEROUTING` でパスを指定。既定は `~/.kicad-mcp/freerouting-2.5.0/...`)。Freerouting の利用統計の送信は
   設定ファイルで止める
-- 出力はリポジトリの `out/lvds/dsub-to-lcd-v1/`: ガーバーとドリル (`lvds-adapter-gerber.zip`)、
-  部品表 (`lvds-adapter-bom.csv`)、回路図と配置図の PDF、3D の画像
+- 出力はリポジトリの `out/lvds/dsub-to-lcd-v1/`: ガーバーとドリル (`dsub-to-lcd-gerber.zip`)、
+  部品表 (`dsub-to-lcd-bom.csv`)、回路図と配置図の PDF、3D の画像
 - `check_board.py` は、できあがった基板のパッドの座標だけを見て、J2 の左端がパネルの 1 番であること・
   各パッドのネットがパネルのピン表どおりであること・J1 が表に付いていて 1〜5 番の段が J2 の側にあり、各ピンの
   ネットが配線の表どおりであること・J1 の取り付けの穴が GND であること・LVDS が表の層だけでビアが無いことを確かめる

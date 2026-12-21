@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""design.py から基板 (lvds-dsub.kicad_pcb) を作る。配置・配線・ベタまで、全部このスクリプトが引く (自動配線なし)。
+"""design.py から基板 (header-to-dsub.kicad_pcb) を作る。配置・配線・ベタまで、全部このスクリプトが引く (自動配線なし)。
 
 - 2 層 1.6 mm。裏面は全面 GND のベタ (LVDS の戻り道)。表は LVDS・5 V と、残りを GND のベタ
 - J2 (DE-15 メス、NorComp 180-M15-213R911) は表に立てる。180° 回して、LVDS の + の段 (1〜5 番) を J1 の側、

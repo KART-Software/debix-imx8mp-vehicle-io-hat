@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""できあがった基板 (lvds-adapter.kicad_pcb) だけを見て、物理的な向きと対応を確かめる。
+"""できあがった基板 (dsub-to-lcd.kicad_pcb) だけを見て、物理的な向きと対応を確かめる。
 
 gen_pcb.py の計算を信じずに、パッドの実際の座標から次を確かめる:
 - J2 (FPC): 差し込み口 (固定用の大きいパッド MP) が基板の上端側にある。表から見て左端の
@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def main():
-    b = pcbnew.LoadBoard(str(HERE / "lvds-adapter.kicad_pcb"))
+    b = pcbnew.LoadBoard(str(HERE / "dsub-to-lcd.kicad_pcb"))
     errs = []
     mm = pcbnew.ToMM
 

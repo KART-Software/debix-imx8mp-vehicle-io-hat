@@ -14,7 +14,7 @@ J1 (DE-15 オス) と同じで、DE-15 の延長ケーブル (オス・メス) �
 - 裏のシルクに基板の名前・版・日付 (`LVDS D-sub v1  2026-11`)、つなぐ先、`github.com/ORyomei/debix-hat`、
   J1 の 1 番、J2 のための注意 (`DO NOT CONNECT TO VGA`。J2 は DE-15 だが VGA のピン配置ではなく、5 V と LVDS が出ている)
 
-KiCad のファイル (`lvds-dsub.kicad_sch` / `.kicad_pcb` / `.kicad_pro`、`lib/`) は `design.py` から生成する。
+KiCad のファイル (`header-to-dsub.kicad_sch` / `.kicad_pcb` / `.kicad_pro`、`lib/`) は `design.py` から生成する。
 直接編集せず、`design.py` (部品と接続) か `gen_sch.py` / `gen_pcb.py` (図の配置・基板の配置と配線) を直して作り直す。
 J10 の表と DE-15 の割り当ては `../dsub-to-lcd-v1/design.py` から読むので、2 枚の基板の割り当ては食い違わない。
 
