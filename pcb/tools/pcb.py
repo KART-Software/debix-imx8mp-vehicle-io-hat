@@ -53,7 +53,6 @@ LIB_3D = "${KIPRJMOD}/../lib/3d"       # save() が基板の場所からの相�
 MODELS = {
     "hat:ublox_ZED-X20P": (f"{LIB_3D}/ublox_ZED.wrl", (0, 0, 0)),
     "hat:Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm": (f"{LIB_3D}/Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm.wrl", (0, 0, 0)),
-    "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm": (f"{LIB_3D}/DFN-14_3x4.5mm.wrl", (0, 0, 0)),
     "Fuse:Fuse_Littelfuse-NANO2-451_453": (f"{LIB_3D}/Fuse_Littelfuse_NANO2.wrl", (0, 0, 0)),
     "hat:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm_Recommended": (f"{LIB_3D}/MicroCrystal_C7.wrl", (0, 0, 0)),
     "hat:JST_PUD_B40B-PUDSS_2x20_P2.00mm_Vertical_Tight": (f"{LIB_3D}/JST_PUD_B40B-PUDSS.wrl", (0, 0, 0)),
@@ -66,7 +65,6 @@ MODELS = {
     "Package_SO:HTSSOP-38-1EP_4.4x9.7mm_P0.5mm_EP2.74x4.75mm_ThermalVias":
         (f"{KICAD_3D}/Package_SO.3dshapes/TSSOP-38_4.4x9.7mm_P0.5mm.step", (0, 0, 0)),
     "Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm": (f"{KICAD_3D}/Package_TO_SOT_SMD.3dshapes/TSOT-23-8.step", (0, 0, 0)),
-    "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm": (f"{KICAD_3D}/Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.step", (0, 0, 0)),
     # 電池: 標準ライブラリの MS621F (同じ直径 6.8 mm、タブ付き)。フットプリントの原点が違うので 3.75 mm ずらす
     "hat:Battery_Seiko_MS621T-FL11E_HandSolder": (f"{KICAD_3D}/Battery.3dshapes/BatteryHolder_Seiko_MS621F.step", (3.75, 0, 0)),
 }
@@ -351,7 +349,7 @@ def stackup_text():
 def write_project(path):
     """設計ルールとネットクラスを .kicad_pro に書く (ほかの項目は KiCad の既定)。"""
     data = json.loads(path.read_text()) if path.exists() else {}
-    data.setdefault("meta", {"filename": path.name, "version": 3})
+    data.setdefault("meta", {"version": 3})["filename"] = path.name
     data.setdefault("board", {}).setdefault("design_settings", {})["rules"] = RULES
     classes, patterns = [], []
     for i, nc in enumerate(NET_CLASSES):

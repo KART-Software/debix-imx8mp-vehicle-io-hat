@@ -14,13 +14,12 @@ FSAE 車両用の、DEBIX Infinity (i.MX8MP) に載せる HAT。CAN ×2、GNSS (
 | `pcb/tools/` | 生成・検証・図の道具 (版をまたいで共通。場所の決まりは `paths.py`) |
 | `pcb/lib/` | `hat.kicad_sym` (生成物)、`hat.pretty/` (自作フットプリント)、`3d/` |
 | `docs/` | 文書: `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-debix.md`、`mechanical.md`、`design-v1.md` (この設計の記録) |
-| `pcb/mech/` | DEBIX と Pi 5 の 3D データから取った座標 |
+| `pcb/mech/` | DEBIX の 3D データから取った座標 |
 | `out/` | 生成した図や DRC の結果 (git に入れない) |
 | `local/` | 外部のレビューの結果 (git に入れない) |
 
 - 新しい版を作るときは `pcb/v2/` を足し、道具には環境変数 `HAT_DESIGN=v2` で渡す。
-- 2026-10 に作った最初の基板 (`debix/`、`rpi5/`、`common/` と古い `tools/`) は 2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残っている。今の設計は、2026-11-20 からそれをブロックごとの進め方で作り直した物 (経緯は `docs/design-v1.md`)。
-- Pi 5 版は別のリポジトリ `~/Projects/kart/rpi5-vehicle-io-hat` (同じ作りの道具の写しを持つ)。両方に関わる変更では、Pi 5 版をどうするかを報告に書く。
+- 2026-10 に作った最初の基板と古い道具は 2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残っている。今の設計は、2026-11-20 からそれをブロックごとの進め方で作り直した物 (経緯は `docs/design-v1.md`)。
 - 要件の出どころ (ほかのリポジトリ) は `docs/spec.md` の 7 章。
 
 ## 生成の流れ
@@ -68,4 +67,4 @@ python3 pcb/tools/build_pcb.py --block can1         # ブロック単体の基�
 ## コミット
 
 - 区切りのいい所でコミットしてよい (都度聞かない)。push は聞いてから。
-- `lvds-adapter/`、`local/`、`rpi5/` (消した最初の基板の、git に入れていなかったファイルが残っている) はコミットに入れない (`git add -A` を使わない)。
+- `lvds-adapter/` と `local/` はコミットに入れない (`git add -A` を使わない)。

@@ -11,7 +11,6 @@ FP = {
     "L0402": "Inductor_SMD:L_0402_1005Metric",
     "L1206": "Inductor_SMD:L_1206_3216Metric",
     "TP": "TestPoint:TestPoint_Pad_D1.0mm",
-    "TP_TIGHT": "hat:TestPoint_Pad_D1.0mm_Tight",
     "JP2": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
     "JP3": "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm",
     "SOT23": "Package_TO_SOT_SMD:SOT-23",

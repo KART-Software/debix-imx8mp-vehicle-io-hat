@@ -18,9 +18,6 @@ PARTS を編集して再実行する:
   TCAN1044A-Q1  TI SLLSFJ3D  表 5-1 (5 番ピンが VIO の「V」付き品)
   TIC12400-Q1   TI SCPS260C  DCP (HTSSOP-38)
   ADS8688A      TI SBAS680  DBT (TSSOP-38) のピン表。KiCad 標準の Analog_ADC:ADS8688 と同じ番号 (35 番は A 付きの品では ALARM)
-  MCP2518FD     Microchip DS20006027、VDFN-14 (KiCad 標準シンボルと同じピン番号)
-  ADS8688A モジュール  github.com/ORyomei/ads8688a-module の PcbLib のパッド番号と、
-                       モジュール基板 (PcbDoc) で各パッドの下にある信号
   RV-3032-C7    Micro Crystal RV-3032-C7 データシートのブロック図 (KiCad の RV-3028-C7 の記号を写し、
                 ピンの番号だけ付け替える。外形とピンの位置は同じなので、回路図の線はそのまま)
 """
@@ -172,20 +169,6 @@ PARTS = [
         "top": [("37", "VS", "power_in"), ("38", "VS", "passive"), None, None, ("19", "VDD", "power_in")],
         "bottom": [("9", "AGND", "power_in"), ("28", "DGND", "power_in"), ("39", "EP", "passive"),
                    ("21", "RESET", "input")],
-    },
-    {
-        "name": "MCP2518FD_QBB",
-        "value": "MCP2518FDT-E/QBB",
-        "footprint": "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm",
-        "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/External-CAN-FD-Controller-with-SPI-Interface-DS20006027B.pdf",
-        "description": "External CAN FD controller with SPI interface, VDFN-14",
-        "left": [("13", "~{CS}", "input"), None, ("10", "SCK", "input"), ("11", "SDI", "input"), None,
-                 ("12", "SDO", "tri_state"), None, None, ("6", "OSC1", "input"), ("5", "OSC2", "output")],
-        "right": [("4", "~{INT}", "output"), None, ("1", "TXCAN", "output"), ("2", "RXCAN", "input"), None,
-                  ("3", "CLKO/SOF", "output"), ("9", "GPIO0/XSTBY", "bidirectional"),
-                  ("8", "GPIO1", "bidirectional")],
-        "top": [("14", "VDD", "power_in")],
-        "bottom": [("7", "VSS", "power_in"), ("15", "EP", "passive")],
     },
 ]
 

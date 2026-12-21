@@ -44,14 +44,6 @@ def disc(cx, cy, r, z0, z1, color, n=32):
     return prism([(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)], z0, z1, color)
 
 
-def stadium(w, h, n=16):
-    """両端が半円の長円 (幅 w、高さ h) の点の列。"""
-    r, a = h / 2, w / 2 - h / 2
-    right = [(a + r * math.cos(t), r * math.sin(t)) for t in (-math.pi / 2 + math.pi * i / n for i in range(n + 1))]
-    left = [(-a + r * math.cos(t), r * math.sin(t)) for t in (math.pi / 2 + math.pi * i / n for i in range(n + 1))]
-    return right + left
-
-
 def write(name, shapes):
     rows = ["#VRML V2.0 utf8", f"# {name}: 簡易形状。pcb/tools/gen_models.py が作る。手で直さない"]
     for coords, faces, (diffuse, specular, shininess) in shapes:
@@ -96,8 +88,6 @@ def main():
     write("ublox_ZED", [box(-8.5, -11.0, 8.5, 11.0, 0.02, 0.6, SUBSTRATE), box(-7.9, -10.4, 7.9, 10.4, 0.6, 2.4, SILVER)])
     # TI LM61460 (RJR0014A): 4.0 × 3.5 × 1.0 mm。1 番ピンは左上
     chip("Texas_RJR0014A_VQFN-HR-14_4.0x3.5mm", 4.0, 3.5, 1.0, (-1.5, 1.25))
-    # MCP2518FD (DFN-14): 3.0 × 4.5 × 0.9 mm
-    chip("DFN-14_3x4.5mm", 3.0, 4.5, 0.9, (-1.0, 1.75))
     # Littelfuse NANO2 452: 6.10 × 2.69 × 2.69 mm。セラミックの筒と両端の金属の帽子
     write("Fuse_Littelfuse_NANO2", [box(-1.85, -1.30, 1.85, 1.30, 0.05, 2.64, CERAMIC),
                                     box(-3.05, -1.345, -1.85, 1.345, 0, 2.69, SILVER), box(1.85, -1.345, 3.05, 1.345, 0, 2.69, SILVER)])

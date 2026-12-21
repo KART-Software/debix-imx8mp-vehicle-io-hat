@@ -1,6 +1,6 @@
 """JLCPCB と PCBGOGO の 4 層の下限を KiCad のルールにして、基板のコピーで DRC をかける。
 
-    python3 tools/dfm_drc.py debix/debix-hat.kicad_pcb
+    python3 pcb/tools/dfm_drc.py pcb/v1/board/debix-hat.kicad_pcb
 
 規則ごとに違反の数と、代表の数か所 (基板座標) を出す。元の基板には触れない (out/dfm/ にコピーして調べる)。
 下限は 2026-11 に各社の能力表から写したもの。発注前に能力表を見直すこと。

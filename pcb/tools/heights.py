@@ -19,7 +19,7 @@ import show  # noqa: E402
 H = [("R_0402", 0.4), ("C_0402", 0.55), ("L_0402", 0.55), ("C_0603", 0.9), ("C_0805", 1.45), ("C_1206", 1.8), ("C_1210", 2.7),
      ("L_1206", 1.8), ("SOT-23-5", 1.45), ("SCT595", 1.1), ("SOT-23-6", 1.45), ("SOT-23-8", 1.1), ("SOT-23", 1.12), ("SOT-553", 0.6), ("SOD-123F", 1.1),
      ("HTSSOP", 1.2), ("SOIC", 1.75), ("TestPoint", 0.0), ("SolderJumper", 0.0), ("Battery_Seiko_MS621T", 2.6),
-     ("RV-3032", 0.8), ("PinSocket_2x20", 0.0), ("PinSocket_2x09", 0.0), ("PinHeader", 2.5), ("Harwin_Gecko", 1.4), ("USB_C", 1.0), ("SMA", 4.0),
+     ("RV-3032", 0.8), ("PinSocket_2x20", 0.0), ("PinSocket_2x09", 0.0), ("PinHeader", 2.5), ("USB_C", 1.0), ("SMA", 4.0),
      ("DFN", 1.0), ("SON", 1.0), ("CP_Elec", 7.7), ("D_SMA", 2.4), ("D_SMB", 2.4), ("SOT-223", 1.8), ("TO-252", 2.4), ("L_", 3.0),
      ("Fuse", 1.2), ("D_SOD", 1.2)]
 def height(fp):
@@ -56,7 +56,7 @@ for ref in sorted(b.placed):
     h = height(fp)
     if not back:        # 挿入部品: 足が裏へ出る
         # 足が裏面から出る長さ: JST PUD は 3.1 mm の足 (カタログ) − 基板 1.6 mm、JST XA は 3.4 mm − 1.6 mm
-        tails = {"Harwin_Gecko": 1.4, "JST_PUD": 1.5, "JST_XA": 1.8, "PinHeader": 1.0, "USB_C": 1.0}
+        tails = {"JST_PUD": 1.5, "JST_XA": 1.8, "PinHeader": 1.0, "USB_C": 1.0}
         h = tails.get(next((k for k in tails if k in fp), ""), None)
         if h is None: continue
     c = body(ref) if back else pins(ref)        # 挿入部品は、足のある範囲だけを見る (本体は部品面にある)

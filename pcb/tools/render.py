@@ -1,10 +1,10 @@
 """基板の銅箔層を (ベタ抜きで) 層ごとに PNG にする。目盛り付き。部品の輪郭 (Fab 層、文字は除く) を重ねる。
 
-    python3 tools/render.py <pcb> <outdir> [x0 y0 x1 y1] [--scale N] [--no-outline]
+    python3 pcb/tools/render.py <pcb> <outdir> [x0 y0 x1 y1] [--scale N] [--no-outline]
                             [--highlight NET[=札],...] [--label-size MM] [--no-labels]
                             [--label-nets 正規表現] [--label-refs 正規表現]
 
-    例: python3 tools/render.py debix/debix-hat.kicad_pcb out/rtc 26 1.5 40 14 --scale 70 \
+    例: python3 pcb/tools/render.py pcb/v1/board/debix-hat.kicad_pcb out/rtc 26 1.5 40 14 --scale 70 \
             --highlight '/I2C_SDA=SDA,/I2C_SCL=SCL' --label-refs '^U801$' --label-size 0.42
 
 基板座標 (部品面から見て左下が原点、mm) で範囲を指定する。範囲は 4 つの別々の引数で渡す (zsh では
