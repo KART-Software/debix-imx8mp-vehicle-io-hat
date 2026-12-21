@@ -71,7 +71,7 @@ def sharp_bends(board, min_arm=0.3):
         bx, by = u1[0] / n1 + u2[0] / n2, u1[1] / n1 + u2[1] / n2
         depth = max(w1, w2) / 2 / max(math.sin(math.acos(min(1.0, cos)) / 2), 1e-6)
         ax, ay = p[0] + bx / math.hypot(bx, by) * depth, p[1] + by / math.hypot(bx, by) * depth
-        apex = pcbnew.VECTOR2I(pcbnew.FromMM(ax + 100.0), pcbnew.FromMM(106.0 - ay))
+        apex = pcbnew.VECTOR2I(int(pcbnew.FromMM(ax + 100.0)), int(pcbnew.FromMM(106.0 - ay)))
         if any(math.hypot(ax - c[0], ay - c[1]) < r for c, r in vias[net]) \
                 or any(pad.IsOnLayer(layer) and pad.HitTest(apex, 0) for pad in pads[net]):
             continue
