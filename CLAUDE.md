@@ -11,7 +11,7 @@ FSAE 車両用の、DEBIX Infinity (i.MX8MP) に載せる HAT。CAN ×2、GNSS (
 | 場所 | 中身 |
 |---|---|
 | `pcb/hat-v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品、設計の名前 `NAME`・`TITLE`)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`board/` (生成した回路図と基板 `hat.kicad_*`) |
-| `pcb/lvds/` | LVDS の液晶をつなぐ 2 枚の基板。`adapter-v1/` (パネルの側: DE-15 オス → Riverdi の液晶の FPC。3.3 V とバックライトの電源。58 × 21 mm、2 層) と `dsub-v1/` (DEBIX の側: J10 のフラットケーブル → DE-15 メス。47.7 × 19.6 mm、2 層)。HAT とは別の基板で、それぞれ自分の生成スクリプトを持つ (`design.py`・`gen_sch.py`・`gen_pcb.py`、`./build.sh`、確認だけなら `./build.sh --check`)。`pcb/tools/` は使わない。説明はそれぞれの `README.md`。`dsub-v1` はピンの割り当てを `adapter-v1/design.py` から読む |
+| `pcb/lvds/` | LVDS の液晶をつなぐ 2 枚の基板。`dsub-to-fpc-v1/` (パネルの側: DE-15 オス → Riverdi の液晶の FPC。3.3 V とバックライトの電源。58 × 21 mm、2 層) と `header-to-dsub-v1/` (DEBIX の側: J10 のフラットケーブル → DE-15 メス。47.7 × 19.6 mm、2 層)。HAT とは別の基板で、それぞれ自分の生成スクリプトを持つ (`design.py`・`gen_sch.py`・`gen_pcb.py`、`./build.sh`、確認だけなら `./build.sh --check`)。`pcb/tools/` は使わない。説明はそれぞれの `README.md`。`header-to-dsub-v1` はピンの割り当てを `dsub-to-fpc-v1/design.py` から読む |
 | `pcb/tools/` | 生成・検証・図の道具 (設計をまたいで共通。場所の決まりは `paths.py`) |
 | `pcb/lib/` | `hat.kicad_sym` (生成物)、`hat.pretty/` (自作フットプリント)、`3d/` |
 | `docs/` | 文書: `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-debix.md`、`mechanical.md`、`design-hat-v1.md` (この設計の記録) |

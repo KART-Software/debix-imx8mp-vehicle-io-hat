@@ -39,7 +39,7 @@ DEBIX J10 (2×15、2.0 mm) ── (防水コネクタなどを通る配線) ─�
 パネルの FPC (40 ピン) ──── J2 (表示面を上にして、ねじらずにまっすぐ差す)
 ```
 
-DEBIX の側で、J10 からのフラットケーブルを受けて DE-15 のメスに出す基板は [../dsub-v1](../dsub-v1)
+DEBIX の側で、J10 からのフラットケーブルを受けて DE-15 のメスに出す基板は [../header-to-dsub-v1](../header-to-dsub-v1)
 (ピンの割り当てはこの基板の J1 と同じ。15 本がそれぞれ独立に通る延長ケーブルでつなぐ)。
 
 - **J1** は Amphenol (FCI) 10090928-P154XLF (DE-15 オス、縦向き、LCSC C3013505)。JLCPCB の実装には入れず、
@@ -144,7 +144,7 @@ J2 は差し込み口を基板の上端に向けるため 180° 回して置い�
 ## 作り方と確認
 
 ```bash
-cd pcb/lvds/adapter-v1
+cd pcb/lvds/dsub-to-fpc-v1
 ./build.sh            # design.py の照合 → 回路図 → ERC → 基板 (Freerouting で自動配線) → DRC → 向きの確認 → 書き出し
 ./build.sh --check    # 作り直さずに確認だけ
 ```
@@ -152,7 +152,7 @@ cd pcb/lvds/adapter-v1
 - 必要なもの: KiCad 10 (`kicad-cli` と Python の `pcbnew`)、Freerouting 2.5.0
   (`FREEROUTING` でパスを指定。既定は `~/.kicad-mcp/freerouting-2.5.0/...`)。Freerouting の利用統計の送信は
   設定ファイルで止める
-- 出力はリポジトリの `out/lvds/adapter-v1/`: ガーバーとドリル (`lvds-adapter-gerber.zip`)、
+- 出力はリポジトリの `out/lvds/dsub-to-fpc-v1/`: ガーバーとドリル (`lvds-adapter-gerber.zip`)、
   部品表 (`lvds-adapter-bom.csv`)、回路図と配置図の PDF、3D の画像
 - `check_board.py` は、できあがった基板のパッドの座標だけを見て、J2 の左端がパネルの 1 番であること・
   各パッドのネットがパネルのピン表どおりであること・J1 が表に付いていて 1〜5 番の段が J2 の側にあり、各ピンの
