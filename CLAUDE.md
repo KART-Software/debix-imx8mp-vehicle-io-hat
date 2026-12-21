@@ -10,15 +10,15 @@ FSAE 車両用の、DEBIX Infinity (i.MX8MP) に載せる HAT。CAN ×2、GNSS (
 
 | 場所 | 中身 |
 |---|---|
-| `pcb/hat-v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`board/` (生成した回路図と基板 `debix-hat.kicad_*`) |
+| `pcb/hat-v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品、設計の名前 `NAME`・`TITLE`)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`board/` (生成した回路図と基板 `debix-hat.kicad_*`) |
 | `pcb/tools/` | 生成・検証・図の道具 (設計をまたいで共通。場所の決まりは `paths.py`) |
 | `pcb/lib/` | `hat.kicad_sym` (生成物)、`hat.pretty/` (自作フットプリント)、`3d/` |
 | `docs/` | 文書: `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-debix.md`、`mechanical.md`、`design-hat-v1.md` (この設計の記録) |
-| `pcb/mech/` | DEBIX の 3D データから取った座標 |
+| `pcb/hat-v1/mech/` | DEBIX の 3D データから取った座標 |
 | `out/` | 生成した図や DRC の結果 (git に入れない) |
 | `local/` | 外部のレビューの結果 (git に入れない) |
 
-- `pcb/` の下は設計ごとのディレクトリ (`<基板>-v<番号>`)。新しい版は `pcb/hat-v2/`、ほかの基板はその名前で足す。道具には環境変数 `HAT_DESIGN=hat-v2` のように渡す (既定は `hat-v1`)。
+- `pcb/` の下は設計ごとのディレクトリ (`<基板>-v<番号>`)。新しい版は `pcb/hat-v2/`、ほかの基板はその名前で足す。道具には環境変数 `PCB_DESIGN=hat-v2` のように渡す (既定は `hat-v1`)。
 - 2026-10 に作った最初の基板と古い道具は 2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残っている。今の設計は、2026-11-20 からそれをブロックごとの進め方で作り直した物 (経緯は `docs/design-hat-v1.md`)。
 - 要件の出どころ (ほかのリポジトリ) は `docs/spec.md` の 7 章。
 

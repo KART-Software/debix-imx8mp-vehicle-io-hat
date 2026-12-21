@@ -2,7 +2,7 @@
 
     python3 pcb/tools/heights.py [ブロック,...]      # 省くと全ブロック
 
-高さは外形ごとの代表値 (下の表)。本体の範囲は Fab 層の図形から取る。制限の範囲は mech/debix-infinity.json から (show.height_limits)。
+高さは外形ごとの代表値 (下の表)。本体の範囲は Fab 層の図形から取る。制限の範囲は floorplan.MECH の mech/*.json から (show.height_limits)。
 """
 import sys
 from pathlib import Path

@@ -90,9 +90,9 @@ def rgba(color, alpha):
 
 
 def height_limits():
-    """裏面の高さが制限される範囲: [(長方形, 置ける高さ, DEBIX の部品名)]。"""
-    mech = json.loads((paths.MECH / "debix-infinity.json").read_text())
-    names = {"COMPOUND": "HDMI", "2X20PIN": "J2", "2X15PIN": "LVDS ヘッダ", "SHELL": "オーディオ", "24PIN-FPC-PAIZUO": "FPC"}
+    """裏面の高さが制限される範囲: [(長方形, 置ける高さ, 相手の基板の部品名)]。"""
+    file, names = floorplan.MECH
+    mech = json.loads((paths.MECH / file).read_text())
     out = []
     for part in mech["parts"]:
         limit = floorplan.STACK - part["top"] - floorplan.MARGIN

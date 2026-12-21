@@ -2,7 +2,7 @@
 
 更新: 2026-10-06 (2026-12-21: コネクタの表を今の設計 `pcb/hat-v1/` に合わせた)
 
-DEBIX Infinity の公式 3D データ (`debix-tech/debix-infinity` の `Design_Files/DEBIX_Infinity_3D.stp`、2025-05-14) から読み取った値。HAT の設計に使う分は `pcb/mech/debix-infinity.json` に保存してある。座標は DEBIX の部品面から見て、USB-C 電源コネクタ側の角を原点、X が RJ45・USB の方向、Y が J2 の方向。高さは DEBIX の部品面からの値。
+DEBIX Infinity の公式 3D データ (`debix-tech/debix-infinity` の `Design_Files/DEBIX_Infinity_3D.stp`、2025-05-14) から読み取った値。HAT の設計に使う分は `pcb/hat-v1/mech/debix-infinity.json` に保存してある。座標は DEBIX の部品面から見て、USB-C 電源コネクタ側の角を原点、X が RJ45・USB の方向、Y が J2 の方向。高さは DEBIX の部品面からの値。
 
 ## DEBIX 本体
 

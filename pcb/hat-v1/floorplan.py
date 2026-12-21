@@ -4,6 +4,10 @@
 ブロックの中の配置と配線は pcb/hat-v1/blocks/ の各ファイルに、ブロックの原点 (ORIGIN) からの相対座標で書く。
 """
 
+# ---- この設計の名前。道具 (pcb/tools/paths.py) が読む
+NAME = "debix-hat"                  # KiCad のプロジェクト名 (board/<NAME>.kicad_pro)
+TITLE = "DEBIX Infinity HAT v1"       # 回路図の題
+
 # ---- 機械の条件で位置が決まっている部品 (docs/mechanical.md)。名前が「J901.1」の形なら、そのパッドを置く位置
 # (ADC は 2026-11-23 にモジュールをやめたので、ここには無い。IC の位置は blocks/adc.py)
 FIXED = {
@@ -113,6 +117,7 @@ SHEET_BLOCK = {"HOST": "host", "POWER_IN": "power_in", "POWER_3V3": "power_3v3",
 
 # ---- 裏面に置ける部品の高さ。DEBIX の部品面から HAT の裏面まで 8.35 mm、余裕 1.0 mm (docs/mechanical.md)
 STACK, MARGIN, BOTTOM_MAX = 8.35, 1.0, 4.2
+MECH = ("debix-infinity.json", {"COMPOUND": "HDMI", "2X20PIN": "J2", "2X15PIN": "LVDS ヘッダ", "SHELL": "オーディオ", "24PIN-FPC-PAIZUO": "FPC"})
 
 # ---- ブロックのあいだの通り道。実際の線は pcb/hat-v1/trunks.py (段階 4)。ここは「どの層の、どこを、何が通るか」の覚え書き
 LANES = [
