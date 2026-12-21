@@ -70,7 +70,7 @@ ADC のまわりの部品 (モジュールをやめて直接載せた分。2026-
 | USB → UART 2 本 | WCH CH342F (JLC C2841530、1,785 個) | `hat:CH342F` (データシート 1E の 4 章) | `Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm` | 未 (データシートに外形図が無い。KiCad が同じ WCH の CH9102F に割り当てているものを使った) |
 | ハブ・UART 変換の電源の抵抗 R520 | 2.2 Ω、0402 (JLC C2906903 など) | `Device:R` | `Resistor_SMD:R_0402_1005Metric` | - |
 | GNSS アンテナ (基板端) | Samtec SMA-J-P-H-ST-EM1 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount` | 済 |
-| DEBIX の J2 の相手 | 2×20、2.0 mm ピッチのソケット | `Connector_Generic:Conn_02x20_Odd_Even` | `Connector_PinSocket_2.00mm:PinSocket_2x20_P2.00mm_Vertical` | 未 |
+| DEBIX の J2 の相手 (J1) | Samtec SQT-120-01-L-D (2×20、2.0 mm ピッチのソケット、樹脂の高さ 6.35 mm。2026-12-22 に決めた。理由は `docs/mechanical.md`)。手はんだ | `Connector_Generic:Conn_02x20_Odd_Even` | `Connector_PinSocket_2.00mm:PinSocket_2x20_P2.00mm_Vertical` | 未 |
 
 2026-11-26 から足した部品 (LVDS の貫通ソケットまわり、保護、コネクタの入れ替え)。在庫と型番は未確認のものを含む。
 
