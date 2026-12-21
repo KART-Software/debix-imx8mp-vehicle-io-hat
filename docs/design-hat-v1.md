@@ -25,7 +25,7 @@ DEBIX Infinity 用の HAT の、今の設計 (`pcb/hat-v1/`) の記録。仕様�
 | `pcb/tools/sch.py` | 回路図を直接書く (KiCad MCP サーバーは使わない)。線から求めたつながりを、書いた意図と突き合わせる |
 | `pcb/tools/build_sch.py` | 回路図を作り、ERC と照合をかける |
 | `pcb/hat-v1/spec_table.py` | 仕様から書いた接続表 (`pcb/tools/check_netlist.py` が回路図と照合する) |
-| `pcb/hat-v1/board/` | 生成物 (`vehicle-io-hat.kicad_sch` とシートごとのファイル、基板 `vehicle-io-hat.kicad_pcb`) |
+| `pcb/hat-v1/board/` | 生成物 (`hat.kicad_sch` とシートごとのファイル、基板 `hat.kicad_pcb`) |
 
 ## 回路図
 
@@ -111,7 +111,7 @@ python3 pcb/tools/render.py <基板> <出力先> x0 y0 x1 y1 --scale 34 --label-
 | ブロック単体 | `build_pcb.py --block <名前>` | DRC エラー 0、ブロックの中の未接続 0 |
 | 裏面の高さ | `heights.py` | 制限を超える部品 0 |
 | 作り直して同じか | `build_pcb.py` を 2 回流して `sha256sum` | 同じ |
-| 製造先の下限 | `python3 pcb/tools/dfm_drc.py pcb/hat-v1/board/vehicle-io-hat.kicad_pcb` | `dfm_via_ring_gogo` (0.5 / 0.25 mm のビア) と `dfm_track_4mil` (0.1 mm の線 27 本)。最初の基板と同じ種類 (`docs/spec.md` 4.5 節) |
+| 製造先の下限 | `python3 pcb/tools/dfm_drc.py pcb/hat-v1/board/hat.kicad_pcb` | `dfm_via_ring_gogo` (0.5 / 0.25 mm のビア) と `dfm_track_4mil` (0.1 mm の線 27 本)。最初の基板と同じ種類 (`docs/spec.md` 4.5 節) |
 
 ### ブロックの中 (段階 3)
 
@@ -929,10 +929,10 @@ Codex の全体レビュー (`local/debix-hat-fullreview-2026-12-21.md`。対象
 
 基板の形と回路は変えていない。場所と名前だけを変えた。
 
-- この設計を `pcb/hat-v1/` に移し、唯一の設計にした。2026-11-20 からこの日までは、最初の基板と区別するために「v2」と呼んで `v2/` というディレクトリに置いていた (タグ `before-reorg-2026-12-21` の中では、この文書は `v2/README.md`)。今の名前は v1 で、文書の中の呼び方も直した。生成物は `pcb/hat-v1/board/` (`vehicle-io-hat.kicad_sch`、`vehicle-io-hat.kicad_pcb`)、道具は `pcb/tools/`、ライブラリは `pcb/lib/`、SBC の座標は `pcb/hat-v1/mech/`。場所の決まりは `pcb/tools/paths.py`。
+- この設計を `pcb/hat-v1/` に移し、唯一の設計にした。2026-11-20 からこの日までは、最初の基板と区別するために「v2」と呼んで `v2/` というディレクトリに置いていた (タグ `before-reorg-2026-12-21` の中では、この文書は `v2/README.md`)。今の名前は v1 で、文書の中の呼び方も直した。生成物は `pcb/hat-v1/board/` (`hat.kicad_sch`、`hat.kicad_pcb`)、道具は `pcb/tools/`、ライブラリは `pcb/lib/`、SBC の座標は `pcb/hat-v1/mech/`。場所の決まりは `pcb/tools/paths.py`。
 - 設計のディレクトリの名前は `hat-v1` (基板の名前と版)。同じ `pcb/` の下に、周辺のほかの基板の設計を並べられるようにするため。
 - 相手の基板の座標データ (`mech/`) と、KiCad のプロジェクト名・回路図の題 (`floorplan.py` の `NAME`・`TITLE`) は、道具の側ではなく設計のディレクトリに持つ。設計を選ぶ環境変数は `PCB_DESIGN`。道具は設計のディレクトリから読むだけにした。
-- KiCad のファイルの名前を `vehicle-io-hat` にした (`pcb/hat-v1/board/vehicle-io-hat.kicad_*`)。名前から決まる UUID が変わっただけで、配置と配線は同じ。 プロジェクトの名前は `debix-imx8mp-vehicle-io-hat` (理由は `docs/pinmap-debix.md`)。
+- KiCad のファイルの名前を `hat` にした (プロジェクトの名前に書いてあるので、ファイルには付けない) (`pcb/hat-v1/board/hat.kicad_*`)。名前から決まる UUID が変わっただけで、配置と配線は同じ。 プロジェクトの名前は `debix-imx8mp-vehicle-io-hat` (理由は `docs/pinmap-debix.md`)。
 - 文書を `docs/` (リポジトリの最上位) に集めた。このファイルは、それまで設計のディレクトリの README だったもの。
 - 2026-10 の最初の基板 (回路図・基板・配置と配線の道具) を消した。git のタグ `before-reorg-2026-12-21` に残る。
 - 最初の基板の回路図との照合をやめ、仕様の接続表を今の端子の番号で書き直して `pcb/hat-v1/spec_table.py` にした (「回路図」の節)。

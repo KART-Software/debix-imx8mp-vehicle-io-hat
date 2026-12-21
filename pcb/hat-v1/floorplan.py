@@ -5,7 +5,7 @@
 """
 
 # ---- この設計の名前。道具 (pcb/tools/paths.py) が読む
-NAME = "vehicle-io-hat"       # KiCad のプロジェクト名 (board/<NAME>.kicad_pro)
+NAME = "hat"                  # KiCad のプロジェクト名 (board/<NAME>.kicad_pro)
 TITLE = "DEBIX Infinity HAT v1"       # 回路図の題
 
 # ---- 機械の条件で位置が決まっている部品 (docs/mechanical.md)。名前が「J901.1」の形なら、そのパッドを置く位置

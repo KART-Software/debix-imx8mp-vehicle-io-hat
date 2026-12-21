@@ -4,7 +4,7 @@
                             [--highlight NET[=札],...] [--label-size MM] [--no-labels]
                             [--label-nets 正規表現] [--label-refs 正規表現]
 
-    例: python3 pcb/tools/render.py pcb/hat-v1/board/vehicle-io-hat.kicad_pcb out/rtc 26 1.5 40 14 --scale 70 \
+    例: python3 pcb/tools/render.py pcb/hat-v1/board/hat.kicad_pcb out/rtc 26 1.5 40 14 --scale 70 \
             --highlight '/I2C_SDA=SDA,/I2C_SCL=SCL' --label-refs '^U801$' --label-size 0.42
 
 基板座標 (部品面から見て左下が原点、mm) で範囲を指定する。範囲は 4 つの別々の引数で渡す (zsh では
