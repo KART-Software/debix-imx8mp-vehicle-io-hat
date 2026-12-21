@@ -1,7 +1,7 @@
 # LVDS D-sub 基板 (DEBIX Infinity J10 → DE-15)
 
 DEBIX Infinity の LVDS 出力 (J10、2×15、2.0 mm) を、30 芯のフラットケーブルで伸ばして受け、DE-15 のメスに
-出す基板。DE-15 のピンの割り当ては、パネルの側の LVDS 変換基板 ([../dsub-to-fpc-v1](../dsub-to-fpc-v1)) の
+出す基板。DE-15 のピンの割り当ては、パネルの側の LVDS 変換基板 ([../dsub-to-lcd-v1](../dsub-to-lcd-v1)) の
 J1 (DE-15 オス) と同じで、DE-15 の延長ケーブル (オス・メス) で 2 枚をつなぐ。部品はコネクタ 2 つだけで、
 信号は加工せずにそのまま通す (LVDS0 の 5 対・5 V・GND。2 つ目の LVDS は J1 で終わる)。
 
@@ -16,7 +16,7 @@ J1 (DE-15 オス) と同じで、DE-15 の延長ケーブル (オス・メス) �
 
 KiCad のファイル (`lvds-dsub.kicad_sch` / `.kicad_pcb` / `.kicad_pro`、`lib/`) は `design.py` から生成する。
 直接編集せず、`design.py` (部品と接続) か `gen_sch.py` / `gen_pcb.py` (図の配置・基板の配置と配線) を直して作り直す。
-J10 の表と DE-15 の割り当ては `../dsub-to-fpc-v1/design.py` から読むので、2 枚の基板の割り当ては食い違わない。
+J10 の表と DE-15 の割り当ては `../dsub-to-lcd-v1/design.py` から読むので、2 枚の基板の割り当ては食い違わない。
 
 ## つなぎ方
 

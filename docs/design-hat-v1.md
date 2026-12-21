@@ -933,7 +933,7 @@ Codex の全体レビュー (`local/debix-hat-fullreview-2026-12-21.md`。対象
 - 設計のディレクトリの名前は `hat-v1` (基板の名前と版)。同じ `pcb/` の下に、周辺のほかの基板の設計を並べられるようにするため。
 - 相手の基板の座標データ (`mech/`) と、KiCad のプロジェクト名・回路図の題 (`floorplan.py` の `NAME`・`TITLE`) は、道具の側ではなく設計のディレクトリに持つ。設計を選ぶ環境変数は `PCB_DESIGN`。道具は設計のディレクトリから読むだけにした。
 - KiCad のファイルの名前を `hat` にした (プロジェクトの名前に書いてあるので、ファイルには付けない) (`pcb/hat-v1/board/hat.kicad_*`)。名前から決まる UUID が変わっただけで、配置と配線は同じ。 プロジェクトの名前は `debix-imx8mp-vehicle-io-hat` (理由は `docs/pinmap-debix.md`)。
-- LVDS の液晶をつなぐ 2 枚の基板を `pcb/lvds/` に入れた: `dsub-to-fpc-v1/` (ブランチ `feat/lvds-adapter` にあった LVDS 変換基板) と `header-to-dsub-v1/` (同じ作業ツリーにあった、J10 から DE-15 に出す基板)。中身は変えていない (出力先 `out/lvds/…` と、互いを指すパスだけ)。
+- LVDS の液晶をつなぐ 2 枚の基板を `pcb/lvds/` に入れた: `dsub-to-lcd-v1/` (ブランチ `feat/lvds-adapter` にあった LVDS 変換基板) と `header-to-dsub-v1/` (同じ作業ツリーにあった、J10 から DE-15 に出す基板)。中身は変えていない (出力先 `out/lvds/…` と、互いを指すパスだけ)。
 - 文書を `docs/` (リポジトリの最上位) に集めた。このファイルは、それまで設計のディレクトリの README だったもの。
 - 2026-10 の最初の基板 (回路図・基板・配置と配線の道具) を消した。git のタグ `before-reorg-2026-12-21` に残る。
 - 最初の基板の回路図との照合をやめ、仕様の接続表を今の端子の番号で書き直して `pcb/hat-v1/spec_table.py` にした (「回路図」の節)。

@@ -4,12 +4,12 @@
 #   ./build.sh            全部 (自動配線を含む。数十秒)
 #   ./build.sh --check    作り直さずに、今の回路図と基板の確認だけ
 #
-# 出力はリポジトリの out/lvds/dsub-to-fpc-v1/ (Git に入れない)。
+# 出力はリポジトリの out/lvds/dsub-to-lcd-v1/ (Git に入れない)。
 # 途中の確認 (照合・ERC・DRC・向き) が 1 つでも通らなければ、そこで止まる。
 set -eu
 cd "$(dirname "$0")"
 ROOT=$(cd ../../.. && pwd)
-OUT="$ROOT/out/lvds/dsub-to-fpc-v1"
+OUT="$ROOT/out/lvds/dsub-to-lcd-v1"
 mkdir -p "$OUT/work" "$OUT/gerber"
 export LVDS_WORK="$OUT/work"
 

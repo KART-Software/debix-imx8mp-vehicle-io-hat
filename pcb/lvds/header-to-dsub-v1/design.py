@@ -2,15 +2,15 @@
 
 DEBIX の J10 (2×15、2.0 mm) から 30 芯のフラットケーブル (両端 IDC、まっすぐ) で伸ばし、同じ 2×15 の
 2.0 mm のボックスヘッダ (J1、裏) で受けて、DE-15 のメス (J2、表) に出す。DE-15 のピンの割り当ては、パネルの
-側の LVDS 変換基板 (../dsub-to-fpc-v1) の J1 (DE-15 オス) と同じで、DE-15 の延長ケーブル (オス・メス) で
+側の LVDS 変換基板 (../dsub-to-lcd-v1) の J1 (DE-15 オス) と同じで、DE-15 の延長ケーブル (オス・メス) で
 つなぐ。部品はコネクタ 2 つだけで、信号はそのまま通す。
 
 gen_sch.py (回路図) と gen_pcb.py (基板) はどちらもここを読む。直接 KiCad のファイルを編集しない。
 `python3 design.py` で照合する。
 
 出典:
-- DEBIX Infinity User Manual v1.11 §2.3.4.2 表 5 (J10、2×15、2.0 mm) — ../dsub-to-fpc-v1/design.py の J10
-- DE-15 のピンの割り当て — ../dsub-to-fpc-v1/design.py の J1_DSUB
+- DEBIX Infinity User Manual v1.11 §2.3.4.2 表 5 (J10、2×15、2.0 mm) — ../dsub-to-lcd-v1/design.py の J10
+- DE-15 のピンの割り当て — ../dsub-to-lcd-v1/design.py の J1_DSUB
 - NorComp 180-M15-213R911 (DE-15 メス、縦向き、切削の接点。つばの下に 4-40 のスペーサとボードロック、
   つばの上に 4-40 のメスのスクリューロック (外せる))。図面 180-MYY-21YRYYY rev 30: つばの下から基板まで
   5.69 mm (REF)、つばの上 4.80 mm (REF)、接点の脚は本体の下から 6.50 mm、推奨の穴はピン Ø1.09・取り付け Ø3.2 以上
@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 
 def _adapter():
     """パネルの側の変換基板の design.py (J10 の表と DE-15 の割り当ての元) を別名で読む"""
-    spec = importlib.util.spec_from_file_location("adapter_design", HERE.parent / "dsub-to-fpc-v1" / "design.py")
+    spec = importlib.util.spec_from_file_location("adapter_design", HERE.parent / "dsub-to-lcd-v1" / "design.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
