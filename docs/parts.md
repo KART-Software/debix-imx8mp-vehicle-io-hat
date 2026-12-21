@@ -36,7 +36,7 @@ Raspberry Pi 5 版だけの部品 (CAN コントローラ MCP2518FD、40 MHz の
 | 5V → 降圧入力のショットキー | PMEG4010EH (40 V、1 A) | `Diode_SMD:D_SOD-123F` | 未 |
 | 入力の電解コンデンサ | 47 µF 50 V、6.3×7.7 mm (型番は未選定) | `Capacitor_SMD:CP_Elec_6.3x7.7` | 未 |
 | アンテナ給電のトランジスタ | BC857B ×2 | `Package_TO_SOT_SMD:SOT-23` | 未 |
-| インダクタ 4.7 µH | Coilcraft XAL6060-472MEC (C7421717。2026-12-20 に回路図の型番を替えた。それまでの Würth 74439346047 は JLC に在庫が無い)。次点 Bourns SRP6050CA-4R7M (C2047081) | `Inductor_SMD:L_Wuerth_XHMI-6060` | 済 |
+| インダクタ 4.7 µH | Coilcraft XAL6060-472MEC (C7421717。2026-12-20 に回路図の型番を替えた。それまでの Würth 74439346047 は JLC に在庫が無い)。次点 Bourns SRP6050CA-4R7M (C2047081) | `Inductor_SMD:L_Wuerth_XHMI-6060` (Würth 用の標準フットプリントのまま。XAL6060 も同じパッドに載る) | 済 |
 | バックアップ電池 | MS621T-FL11E | `hat:Battery_Seiko_MS621T-FL11E_HandSolder` (1 = +、2 = −) | 済 (カタログの端子図から作成。推奨ランドは非公開) |
 | 充電用ショットキー | BAS70H | `Diode_SMD:D_SOD-123F` | 未 |
 | アンテナのバイアス用インダクタ | LQG15HS47NJ02 | `Inductor_SMD:L_0402_1005Metric` | 未 |
@@ -70,7 +70,6 @@ ADC のまわりの部品 (モジュールをやめて直接載せた分。2026-
 | USB → UART 2 本 | WCH CH342F (JLC C2841530、1,785 個) | `hat:CH342F` (データシート 1E の 4 章) | `Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm` | 未 (データシートに外形図が無い。KiCad が同じ WCH の CH9102F に割り当てているものを使った) |
 | ハブ・UART 変換の電源の抵抗 R520 | 2.2 Ω、0402 (JLC C2906903 など) | `Device:R` | `Resistor_SMD:R_0402_1005Metric` | - |
 | GNSS アンテナ (基板端) | Samtec SMA-J-P-H-ST-EM1 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount` | 済 |
-| GNSS アンテナ (垂直) | Würth 60312002114503 | `Connector:Conn_Coaxial` | `Connector_Coaxial:SMA_Wurth_60312002114503_Vertical` | 済 |
 | DEBIX の J2 の相手 | 2×20、2.0 mm ピッチのソケット | `Connector_Generic:Conn_02x20_Odd_Even` | `Connector_PinSocket_2.00mm:PinSocket_2x20_P2.00mm_Vertical` | 未 |
 
 2026-11-26 から足した部品 (LVDS の貫通ソケットまわり、保護、コネクタの入れ替え)。在庫と型番は未確認のものを含む。
