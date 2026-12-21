@@ -1,8 +1,8 @@
 # DEBIX Infinity 版 ピンマップ
 
-更新: 2026-10-05 (2026-12-21: 今の設計 `pcb/v1/` の回路に合わせて、接続先・ジャンパの番号・直列抵抗を書き直した)
+更新: 2026-10-05 (2026-12-21: 今の設計 `pcb/hat-v1/` の回路に合わせて、接続先・ジャンパの番号・直列抵抗を書き直した)
 
-DEBIX Infinity (EMB-IMX8MP-06) の 40 ピンヘッダ J2 と HAT 上の回路の対応。J2 は 2.0 mm ピッチで、信号は 3.3 V。HAT の側の回路は `pcb/v1/blocks/host.py` (ヘッダ)、`pcb/v1/blocks/gnss.py`、`pcb/v1/blocks/can.py`、`pcb/v1/blocks/main_conn.py` が正。
+DEBIX Infinity (EMB-IMX8MP-06) の 40 ピンヘッダ J2 と HAT 上の回路の対応。J2 は 2.0 mm ピッチで、信号は 3.3 V。HAT の側の回路は `pcb/hat-v1/blocks/host.py` (ヘッダ)、`pcb/hat-v1/blocks/gnss.py`、`pcb/hat-v1/blocks/can.py`、`pcb/hat-v1/blocks/main_conn.py` が正。
 
 出典:
 - J2 の信号名: DEBIX Infinity User Manual v1.11 表 9 (`~/Projects/my/imx8mp-emb-eval/docs/vendor/`)
@@ -95,7 +95,7 @@ i.MX8MP の GPIO は 32 本ごとのバンク (GPIO1〜GPIO5) で、出力レジ
 
 ## ジャンパ
 
-はんだジャンパ。基板を加工するときはこの表を使う (`pcb/v1/blocks/host.py`、`pcb/v1/blocks/gnss.py`、`pcb/v1/blocks/can.py`)。2026-10 の最初の基板 (2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残る) では GNSS の 4 個が JP1〜JP4 だったが、今の JP1〜JP3 は別の役目 (コンソールと PPS) なので、古い図や写真の番号で加工しない。
+はんだジャンパ。基板を加工するときはこの表を使う (`pcb/hat-v1/blocks/host.py`、`pcb/hat-v1/blocks/gnss.py`、`pcb/hat-v1/blocks/can.py`)。2026-10 の最初の基板 (2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残る) では GNSS の 4 個が JP1〜JP4 だったが、今の JP1〜JP3 は別の役目 (コンソールと PPS) なので、古い図や写真の番号で加工しない。
 
 | ジャンパ | 出荷時 | 変えるとき |
 |---|---|---|

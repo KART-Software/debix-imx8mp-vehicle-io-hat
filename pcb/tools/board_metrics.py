@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """基板の配線の数字を出す。変更の前後を比べるのに使う。
 
-    python3 pcb/tools/board_metrics.py [基板 ...] [-v]      # 省くと pcb/<版>/board/ の基板
+    python3 pcb/tools/board_metrics.py [基板 ...] [-v]      # 省くと pcb/<設計>/board/ の基板
 
-修正前の基板は git から取り出して並べる (例: git show HEAD~1:pcb/v1/board/debix-hat.kicad_pcb > out/old.kicad_pcb)。
+修正前の基板は git から取り出して並べる (例: git show HEAD~1:pcb/hat-v1/board/debix-hat.kicad_pcb > out/old.kicad_pcb)。
 
   ビア          GND 以外 / GND の数
   長さ          線の長さの合計 [mm]

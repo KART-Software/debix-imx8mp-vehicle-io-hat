@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """仕様から書いた接続表と、KiCad のネットリストを照合する。
 
-    python3 pcb/tools/check_netlist.py            # pcb/<版>/spec_table.py と pcb/<版>/board/ の回路図
+    python3 pcb/tools/check_netlist.py            # pcb/<設計>/spec_table.py と pcb/<設計>/board/ の回路図
 
 表 (spec_table.TABLE) の 1 行は「同じ信号のピン」。同じ行のピンは、直列抵抗と閉じたジャンパをまたいでつながっていること、
 別の行どうしはつながっていないことを確かめる。表は、回路図を作るスクリプト (blocks/*.py) とは別に、仕様書とピン表から書く。

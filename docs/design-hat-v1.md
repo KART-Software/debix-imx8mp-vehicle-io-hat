@@ -1,6 +1,6 @@
-# この基板 (v1) の設計の記録
+# この基板 (hat-v1) の設計の記録
 
-DEBIX Infinity 用の HAT の、今の設計 (`pcb/v1/`) の記録。仕様と決めた理由は `docs/spec.md`、部品は `docs/parts.md`。
+DEBIX Infinity 用の HAT の、今の設計 (`pcb/hat-v1/`) の記録。仕様と決めた理由は `docs/spec.md`、部品は `docs/parts.md`。
 
 2026-10 の最初の基板 (2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残る) のあと、2026-11-20 から回路図と道具をゼロから作り直した。
 はじめは最初の基板と並べて別の設計として進め、回路の中身 (部品・接続・部品番号) は同じにしてあった。
@@ -16,22 +16,22 @@ DEBIX Infinity 用の HAT の、今の設計 (`pcb/v1/`) の記録。仕様と�
 
 ## 構成
 
-`blocks/`・`floorplan.py`・`trunks.py`・`spec_table.py` のように場所を書いていないファイルは、`pcb/v1/` の中にある。
+`blocks/`・`floorplan.py`・`trunks.py`・`spec_table.py` のように場所を書いていないファイルは、`pcb/hat-v1/` の中にある。
 
 | 場所 | 中身 |
 |---|---|
-| `pcb/v1/blocks/` | 1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。`can.py` は 2 回使う (部品番号 3xx・4xx) |
+| `pcb/hat-v1/blocks/` | 1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。`can.py` は 2 回使う (部品番号 3xx・4xx) |
 | `pcb/tools/sexpr.py` | KiCad のファイル (S 式) の読み書き |
 | `pcb/tools/sch.py` | 回路図を直接書く (KiCad MCP サーバーは使わない)。線から求めたつながりを、書いた意図と突き合わせる |
 | `pcb/tools/build_sch.py` | 回路図を作り、ERC と照合をかける |
-| `pcb/v1/spec_table.py` | 仕様から書いた接続表 (`pcb/tools/check_netlist.py` が回路図と照合する) |
-| `pcb/v1/board/` | 生成物 (`debix-hat.kicad_sch` とシートごとのファイル、基板 `debix-hat.kicad_pcb`) |
+| `pcb/hat-v1/spec_table.py` | 仕様から書いた接続表 (`pcb/tools/check_netlist.py` が回路図と照合する) |
+| `pcb/hat-v1/board/` | 生成物 (`debix-hat.kicad_sch` とシートごとのファイル、基板 `debix-hat.kicad_pcb`) |
 
 ## 回路図
 
 ```sh
 python3 pcb/tools/build_sch.py          # 作って確かめる (終了コード 0 なら全部通っている)
-python3 pcb/tools/build_sch.py --pdf    # さらに out/v1/sch/ に PDF と PNG
+python3 pcb/tools/build_sch.py --pdf    # さらに out/hat-v1/sch/ に PDF と PNG
 python3 pcb/tools/sch.py Lib:Name       # 記号のピンの位置 (格子単位) を見る
 ```
 
@@ -40,10 +40,10 @@ python3 pcb/tools/sch.py Lib:Name       # 記号のピンの位置 (格子単位
 1. 線から求めたつながりが、ブロックに書いた意図と一致する (書き出す前に `sch.py` が調べる)
 2. ERC (`--severity-all`)
 3. KiCad のネットリストが、ブロックに書いた意図と全ピンで一致する
-4. 仕様から書いた接続表 (`pcb/v1/spec_table.py`。`pcb/tools/check_netlist.py` が照合する) と一致する
+4. 仕様から書いた接続表 (`pcb/hat-v1/spec_table.py`。`pcb/tools/check_netlist.py` が照合する) と一致する
 
 2026-12-21 までは、もう 1 つ「最初の基板の回路図と、部品・値・フットプリント・パッドのつながりが一致する」という照合があった
-(あとから変えた部品は除いて比べていた)。最初の基板を消したときにやめ、接続表を今の端子の番号で書き直して `pcb/v1/spec_table.py` にした。
+(あとから変えた部品は除いて比べていた)。最初の基板を消したときにやめ、接続表を今の端子の番号で書き直して `pcb/hat-v1/spec_table.py` にした。
 後ろの節の「照合の扱い」に出てくる最初の基板の回路図との照合と、Gecko の番号からの読み替えは、それまでのやり方の記録。
 
 ## ブロックの書き方 (回路図)
@@ -67,9 +67,9 @@ python3 pcb/tools/sch.py Lib:Name       # 記号のピンの位置 (格子単位
 
 ```sh
 python3 pcb/tools/build_pcb.py                    # 基板を白紙から作り (ブロック → ブロックのあいだ → GND のビア → シルク)、ベタを塗って DRC をかける
-python3 pcb/tools/build_pcb.py --block power_in   # そのブロックだけを載せた基板を out/v1/blocks/ に作って確かめる
+python3 pcb/tools/build_pcb.py --block power_in   # そのブロックだけを載せた基板を out/hat-v1/blocks/ に作って確かめる
 python3 pcb/tools/check.py                        # DRC (エラー)、回路図との食い違い、未接続
-python3 pcb/tools/show.py floorplan               # 割り付けの図と面積の表を out/v1/ に
+python3 pcb/tools/show.py floorplan               # 割り付けの図と面積の表を out/hat-v1/ に
 python3 pcb/tools/heights.py [ブロック,...]       # 裏面の部品が DEBIX の部品の真上の高さ制限に収まるか
 python3 pcb/tools/pcb.py Lib:Footprint            # フットプリントのパッドの位置と大きさを見る
 python3 pcb/tools/render.py <基板> <出力先> x0 y0 x1 y1 --scale 34 --label-refs '^U'   # 層ごとの図
@@ -111,7 +111,7 @@ python3 pcb/tools/render.py <基板> <出力先> x0 y0 x1 y1 --scale 34 --label-
 | ブロック単体 | `build_pcb.py --block <名前>` | DRC エラー 0、ブロックの中の未接続 0 |
 | 裏面の高さ | `heights.py` | 制限を超える部品 0 |
 | 作り直して同じか | `build_pcb.py` を 2 回流して `sha256sum` | 同じ |
-| 製造先の下限 | `python3 pcb/tools/dfm_drc.py pcb/v1/board/debix-hat.kicad_pcb` | `dfm_via_ring_gogo` (0.5 / 0.25 mm のビア) と `dfm_track_4mil` (0.1 mm の線 27 本)。最初の基板と同じ種類 (`docs/spec.md` 4.5 節) |
+| 製造先の下限 | `python3 pcb/tools/dfm_drc.py pcb/hat-v1/board/debix-hat.kicad_pcb` | `dfm_via_ring_gogo` (0.5 / 0.25 mm のビア) と `dfm_track_4mil` (0.1 mm の線 27 本)。最初の基板と同じ種類 (`docs/spec.md` 4.5 節) |
 
 ### ブロックの中 (段階 3)
 
@@ -321,7 +321,7 @@ python3 pcb/tools/render.py <基板> <出力先> x0 y0 x1 y1 --scale 34 --label-
 ALARM を使わないので、IC は A の付かない ADS8688IDBTR でも同じ基板で動く (35 番ピンが未接続になるだけ)。
 
 回路図の確認 (当時): 最初の基板の回路図との照合は ADC のシートの部品を除いて行い、仕様の接続表は ADC の行を、データシートのピン番号から
-別に書いた表に差し替えた (今は `pcb/v1/spec_table.py` に入っている)。記号は `pcb/lib/hat.kicad_sym` の `ADS8688A` (`pcb/tools/gen_symbols.py` に 1 つ足した。
+別に書いた表に差し替えた (今は `pcb/hat-v1/spec_table.py` に入っている)。記号は `pcb/lib/hat.kicad_sym` の `ADS8688A` (`pcb/tools/gen_symbols.py` に 1 つ足した。
 KiCad 標準の `Analog_ADC:ADS8688` は 35 番が未接続のピンになっている)。
 
 ### 配置と配線
@@ -446,7 +446,7 @@ DRC エラー 0、回路図との食い違い 0、未接続 0。警告は前と�
 - **配線:** ONOFF と SYS_nRST は内層 2 で東の縁を下り (X 63.3 と 63.9。前は 63.3 と 63.6)、ビアで裏面の抵抗へ。抵抗から先は裏面のまま
   コネクタのピンへ入る。PPS は、JP1 へ行く内層 2 の線のビアを (10.15, 45.4) → (10.15, 46.4) に移した。
 - **回路図の中のネット名:** ヘッダの側が `J2_ONOFF`・`J2_SYS_nRST`・`J2_GPIO3_IO20`・`J2_GNSS_UART_RX`、PPS は抵抗の先が `J2_PPS`。
-- **照合の道具:** `PROTECT` (今は `pcb/v1/spec_table.py` にある) に挙げた抵抗は、照合で両端を同じ信号とみなす。
+- **照合の道具:** `PROTECT` (今は `pcb/hat-v1/spec_table.py` にある) に挙げた抵抗は、照合で両端を同じ信号とみなす。
 - **結果:** DRC エラー 0、食い違い 0、未接続 0、高さ制限 0、作り直して同じファイル。GND 以外のビア 130 → 132、長さ 3481 → 3479 mm、
   内層 2 と裏面の重なり 113.3 mm のまま。
 - **未確認:** DEBIX の基板の中で ONOFF・SYS_nRST がどうつながっているか (プルアップの値)。ボタンで GND へ落としたときの Low は、
@@ -603,7 +603,7 @@ CAN は TVS (3.4 mm おき) をピンの真西に置けるように、あいだ�
 
 - **照合の扱い (当時):** 仕様の接続表は最初の基板用に Gecko の番号で書いてあった。それは変えず、`build_sch.py` の中の対応表で
   新しい端子に読み替えて比べた。J901・J902・TP502・TP503・TP1 は、最初の基板の回路図との照合から外した。
-  (2026-12-21 に、接続表を今の端子の番号で書き直して `pcb/v1/spec_table.py` にし、読み替えはやめた。)
+  (2026-12-21 に、接続表を今の端子の番号で書き直して `pcb/hat-v1/spec_table.py` にし、読み替えはやめた。)
 - **シルク:** 部品番号を出せなかったのは 3 → 8 個 (JP502、JP504、TP501 に、TP201、TP502、TP503、U102、U203 が加わった)。TP502・TP503 は TX・RX の文字で分かる。
   J902 の東に、縦向きの「12V」「GND」をピンと同じ順で並べた (はじめは東に「PIN1」「+12V」と書いていて、逆に読めた。下の節)。
 - **悪くなった所・残っていること:**
@@ -912,7 +912,7 @@ Codex のレビューで出た指摘を受けて、KiCad 標準の物から自�
 
 - **ZED-X20P (`hat:ublox_ZED-X20P`):** 長い辺の列の銅の中心を 7.50 → 7.45 mm。ペーストの開口は銅と別に置き、まわりのピンは 1.55 × 0.75 mm (短い辺の列は中心を 0.05 mm 外)、中央の GND は 1.05 mm 角 (u-blox の手引き UBXDOC-963802114-12901 R05 の表 71・72)。
 - **Q101 (`hat:onsemi_WDFN-8_3.3x3.3mm_P0.65mm_CASE511AB`):** onsemi の外形図 98AON30561E の推奨ランド。ドレインの左右に耳 (0.55 × 0.57 mm) を足し、ドレインの上の辺を 0.10 mm ソース寄りに、1〜4 番を 0.66 mm 長にした。耳は同じ 5 番の別のパッドにしてある (配線の道具がパッドを外接の四角で見るので、1 つの形にすると耳の脇の空きまで塞がって見える)。耳の上下の位置は、図の中心を全高 3.60 mm の真ん中とみなして決めた。
-- 配置の表は変えていない。配線は 1 か所だけ変えた: Q101 のすぐ南の 12 V の幹のビア (51.841, 45.548) が新しい耳のパッドとそのペーストの開口の中に入ったので、耳の南の外 (51.841, 45.0) へ動かした (`pcb/v1/trunks.py`)。ERC 0、照合 0、DRC エラー 0、未接続 0、作り直して同じ結果。
+- 配置の表は変えていない。配線は 1 か所だけ変えた: Q101 のすぐ南の 12 V の幹のビア (51.841, 45.548) が新しい耳のパッドとそのペーストの開口の中に入ったので、耳の南の外 (51.841, 45.0) へ動かした (`pcb/hat-v1/trunks.py`)。ERC 0、照合 0、DRC エラー 0、未接続 0、作り直して同じ結果。
 
 ## 全体レビューのあとの文書の直し (2026-12-21)
 
@@ -929,8 +929,9 @@ Codex の全体レビュー (`local/debix-hat-fullreview-2026-12-21.md`。対象
 
 基板の形と回路は変えていない。場所と名前だけを変えた。
 
-- この設計を `pcb/v1/` に移し、唯一の設計にした。2026-11-20 からこの日までは、最初の基板と区別するために「v2」と呼んで `v2/` というディレクトリに置いていた (タグ `before-reorg-2026-12-21` の中では、この文書は `v2/README.md`)。今の名前は v1 で、文書の中の呼び方も直した。生成物は `pcb/v1/board/` (`debix-hat.kicad_sch`、`debix-hat.kicad_pcb`)、道具は `pcb/tools/`、ライブラリは `pcb/lib/`、SBC の座標は `pcb/mech/`。場所の決まりは `pcb/tools/paths.py`。
+- この設計を `pcb/hat-v1/` に移し、唯一の設計にした。2026-11-20 からこの日までは、最初の基板と区別するために「v2」と呼んで `v2/` というディレクトリに置いていた (タグ `before-reorg-2026-12-21` の中では、この文書は `v2/README.md`)。今の名前は v1 で、文書の中の呼び方も直した。生成物は `pcb/hat-v1/board/` (`debix-hat.kicad_sch`、`debix-hat.kicad_pcb`)、道具は `pcb/tools/`、ライブラリは `pcb/lib/`、SBC の座標は `pcb/mech/`。場所の決まりは `pcb/tools/paths.py`。
+- 設計のディレクトリの名前は `hat-v1` (基板の名前と版)。同じ `pcb/` の下に、周辺のほかの基板の設計を並べられるようにするため。
 - 文書を `docs/` (リポジトリの最上位) に集めた。このファイルは、それまで設計のディレクトリの README だったもの。
 - 2026-10 の最初の基板 (回路図・基板・配置と配線の道具) を消した。git のタグ `before-reorg-2026-12-21` に残る。
-- 最初の基板の回路図との照合をやめ、仕様の接続表を今の端子の番号で書き直して `pcb/v1/spec_table.py` にした (「回路図」の節)。
+- 最初の基板の回路図との照合をやめ、仕様の接続表を今の端子の番号で書き直して `pcb/hat-v1/spec_table.py` にした (「回路図」の節)。
 - 同じ日に、使っていない物を消した: 2026-10 の初期メモ (`docs/initial-memo-2026-10.md`。タグ `before-reorg-2026-12-21` に残る)、ライブラリの使っていない記号 1 個・フットプリント 1 個 (`TestPoint_Pad_D1.0mm_Tight`)・3D データ 1 個、道具の中の使っていない表の行。`docs/spec.md` の 6 章 (初期メモとの違いの表) も消した。基板ファイルの線・ビア・配置は変わらない。

@@ -1,12 +1,12 @@
 """ブロックの定義から回路図を作り、確かめる。
 
     python3 pcb/tools/build_sch.py            # 作って、ERC と照合
-    python3 pcb/tools/build_sch.py --pdf      # さらに out/v1/sch/ に PDF と PNG (シートごと)
+    python3 pcb/tools/build_sch.py --pdf      # さらに out/hat-v1/sch/ に PDF と PNG (シートごと)
 
 照合は 3 つ:
   1. 線から求めたつながりが、ブロックに書いた意図と一致する (sch.py が書き出す前に調べる)
   2. KiCad が出すネットリストが、ブロックに書いた意図と全ピンで一致する
-  3. 仕様から書いた接続表 (pcb/<版>/spec_table.py) と、KiCad のネットリストが一致する (check_netlist.py)
+  3. 仕様から書いた接続表 (pcb/<設計>/spec_table.py) と、KiCad のネットリストが一致する (check_netlist.py)
 """
 import importlib
 import json
@@ -120,7 +120,7 @@ def check_intent(pro, comps, pad_net):
 
 
 def check_spec():
-    """照合 3: 仕様から書いた接続表 (pcb/<版>/spec_table.py) と、KiCad のネットリスト。"""
+    """照合 3: 仕様から書いた接続表 (pcb/<設計>/spec_table.py) と、KiCad のネットリスト。"""
     import check_netlist
     import spec_table
     return check_netlist.check(OUT / f"{NAME}.kicad_sch", spec_table)

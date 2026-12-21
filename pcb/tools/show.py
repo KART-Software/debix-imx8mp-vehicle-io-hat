@@ -1,4 +1,4 @@
-"""段階ごとの図を out/v1/ に出す。
+"""段階ごとの図を out/hat-v1/ に出す。
 
     python3 pcb/tools/show.py floorplan      # 割り付け: ブロックの範囲 (部品面・裏面)、通り道、面積の表
 """

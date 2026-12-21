@@ -10,16 +10,16 @@ FSAE 車両用の、DEBIX Infinity (i.MX8MP) に載せる HAT。CAN ×2、GNSS (
 
 | 場所 | 中身 |
 |---|---|
-| `pcb/v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`board/` (生成した回路図と基板 `debix-hat.kicad_*`) |
-| `pcb/tools/` | 生成・検証・図の道具 (版をまたいで共通。場所の決まりは `paths.py`) |
+| `pcb/hat-v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`board/` (生成した回路図と基板 `debix-hat.kicad_*`) |
+| `pcb/tools/` | 生成・検証・図の道具 (設計をまたいで共通。場所の決まりは `paths.py`) |
 | `pcb/lib/` | `hat.kicad_sym` (生成物)、`hat.pretty/` (自作フットプリント)、`3d/` |
-| `docs/` | 文書: `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-debix.md`、`mechanical.md`、`design-v1.md` (この設計の記録) |
+| `docs/` | 文書: `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-debix.md`、`mechanical.md`、`design-hat-v1.md` (この設計の記録) |
 | `pcb/mech/` | DEBIX の 3D データから取った座標 |
 | `out/` | 生成した図や DRC の結果 (git に入れない) |
 | `local/` | 外部のレビューの結果 (git に入れない) |
 
-- 新しい版を作るときは `pcb/v2/` を足し、道具には環境変数 `HAT_DESIGN=v2` で渡す。
-- 2026-10 に作った最初の基板と古い道具は 2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残っている。今の設計は、2026-11-20 からそれをブロックごとの進め方で作り直した物 (経緯は `docs/design-v1.md`)。
+- `pcb/` の下は設計ごとのディレクトリ (`<基板>-v<番号>`)。新しい版は `pcb/hat-v2/`、ほかの基板はその名前で足す。道具には環境変数 `HAT_DESIGN=hat-v2` のように渡す (既定は `hat-v1`)。
+- 2026-10 に作った最初の基板と古い道具は 2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残っている。今の設計は、2026-11-20 からそれをブロックごとの進め方で作り直した物 (経緯は `docs/design-hat-v1.md`)。
 - 要件の出どころ (ほかのリポジトリ) は `docs/spec.md` の 7 章。
 
 ## 生成の流れ
@@ -30,7 +30,7 @@ python3 pcb/tools/gen_footprints.py pcb/lib/hat.pretty   # メーカーの推奨
 python3 pcb/tools/gen_models.py                     # pcb/lib/3d の簡易モデル (変えたときだけ)
 python3 pcb/tools/build_sch.py                      # 回路図。ERC と照合 3 つ
 python3 pcb/tools/build_pcb.py                      # 白紙から基板 (配置 → ブロックの配線 → 幹線 → GND のベタ → 仕上げ → DRC)
-python3 pcb/tools/build_pcb.py --block can1         # ブロック単体の基板と DRC (out/v1/blocks/)
+python3 pcb/tools/build_pcb.py --block can1         # ブロック単体の基板と DRC (out/hat-v1/blocks/)
 ```
 
 - `build_sch.py` と `build_pcb.py` は生成物を上書きする。引数を確かめるだけのつもりで動かさない (`--help` でもビルドが走る)。
@@ -42,27 +42,27 @@ python3 pcb/tools/build_pcb.py --block can1         # ブロック単体の基�
 - 基板: `build_pcb.py` の最後の行で DRC エラー 0、回路図との食い違い 0、未接続 0。`python3 pcb/tools/check.py` で DRC だけやり直せる。
 - 作り直して同じ結果か: `build_pcb.py` を 2 回流して `cmp`。
 - 高さ: `python3 pcb/tools/heights.py` (SBC の部品との干渉)。
-- 製造先の下限: `python3 pcb/tools/dfm_drc.py pcb/v1/board/debix-hat.kicad_pcb` (JLCPCB・PCBGOGO の値をルールにした DRC。`dfm_via_ring_gogo` と `dfm_track_4mil` が出るのは既知。理由は `docs/spec.md` 4.5 節)。
-- 数字の比較: `python3 pcb/tools/board_metrics.py out/old.kicad_pcb pcb/v1/board/debix-hat.kicad_pcb` (ビア、長さ、折れ返し、モジュール下、内層 2 と裏面の重なり、GND のビアが近くに無い信号ビア)。修正前は `git show HEAD~1:pcb/v1/board/debix-hat.kicad_pcb > out/old.kicad_pcb`。
+- 製造先の下限: `python3 pcb/tools/dfm_drc.py pcb/hat-v1/board/debix-hat.kicad_pcb` (JLCPCB・PCBGOGO の値をルールにした DRC。`dfm_via_ring_gogo` と `dfm_track_4mil` が出るのは既知。理由は `docs/spec.md` 4.5 節)。
+- 数字の比較: `python3 pcb/tools/board_metrics.py out/old.kicad_pcb pcb/hat-v1/board/debix-hat.kicad_pcb` (ビア、長さ、折れ返し、モジュール下、内層 2 と裏面の重なり、GND のビアが近くに無い信号ビア)。修正前は `git show HEAD~1:pcb/hat-v1/board/debix-hat.kicad_pcb > out/old.kicad_pcb`。
 
 ## 図
 
 - 層ごとの図: `python3 pcb/tools/render.py <pcb> <出力先> x0 y0 x1 y1 --scale 70 --highlight 'NET=札,...' --label-refs '正規表現' --label-size 0.42`。範囲は 4 つの別の引数で (zsh は変数の中の空白で分割しない)。google-chrome (ヘッドレス) を使う。
 - 修正前後の比較: `python3 pcb/tools/compare_boards.py <spec.json> out/<名前>.png` (書式は docstring)。
 - 強調は層の色のまま、実際の線幅 +0.1 mm 以下。太い印で下や脇の線を隠さない。
-- 全体の 3D: `kicad-cli pcb render pcb/v1/board/debix-hat.kicad_pcb -o out/top.png --side top -w 2000 -h 1700 --quality high --floor`。
+- 全体の 3D: `kicad-cli pcb render pcb/hat-v1/board/debix-hat.kicad_pcb -o out/top.png --side top -w 2000 -h 1700 --quality high --floor`。
 
 ## 決まり
 
-- 配置と配線の正は表 (`pcb/v1/blocks/*.py` の `PLACE`・`ROUTES`、`floorplan.py` の `FIXED`、`trunks.py`)。基板ファイルを KiCad で直したら、その内容を表に戻す。
+- 配置と配線の正は表 (`pcb/hat-v1/blocks/*.py` の `PLACE`・`ROUTES`、`floorplan.py` の `FIXED`、`trunks.py`)。基板ファイルを KiCad で直したら、その内容を表に戻す。
 - 配線は経由点を決めて表に書く。自動配線に任せるのは、表で引けなかった残りだけ。
 - 回路図は IC のまわりを線で結び、ラベルはシートの中で離れた所とシートをまたぐ信号だけ。
 - `pcb/lib/hat.kicad_sym` は手で編集しない。`pcb/tools/gen_symbols.py` の `PARTS` (標準の記号の写しは `COPIES`) を直して再生成する。メーカーの推奨寸法に合わせたフットプリントは `gen_footprints.py`。
-- 回路を変えたら、`pcb/v1/spec_table.py` (接続表) も仕様書とデータシートから書き足す。`blocks/` の表を写さない (別々に書くから照合になる)。
+- 回路を変えたら、`pcb/hat-v1/spec_table.py` (接続表) も仕様書とデータシートから書き足す。`blocks/` の表を写さない (別々に書くから照合になる)。
 - 部品番号はシートごとに百の位 (電源 1xx … RTC 8xx、メインコネクタ 9xx)。既存の番号は変えない。
 - 座標は基板座標 (部品面から見て左下が原点、mm)。KiCad 上の座標とは `x_kicad = x + 100`、`y_kicad = 106 − y`。
 - ビアは 0.5 / 0.25 mm、間隔 0.15 mm、信号 0.15 mm。信号のビアの 1 mm 以内に GND のビア。
-- 部品・仕様を変えたら `docs/spec.md` (決めた理由も) と `docs/parts.md`、`docs/design-v1.md` を直す。日付を書く。
+- 部品・仕様を変えたら `docs/spec.md` (決めた理由も) と `docs/parts.md`、`docs/design-hat-v1.md` を直す。日付を書く。
 
 ## コミット
 

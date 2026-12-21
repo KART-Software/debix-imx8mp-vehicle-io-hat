@@ -6,7 +6,7 @@ spec.json: [{"title": 見出し, "before": pcb, "after": pcb, "box": [x0, y0, x1
              "refs": "部品番号の正規表現" (省略可), "label_size": 札の文字の高さ mm (省略可),
              "labels": false で札なし (省略可), "scale": 1 mm あたりの画素数 (省略可), "before_label" / "after_label": 見出しの下の小見出し (省略可)}, ...]
 
-修正前の基板は git から取り出しておく (例: git show HEAD~1:pcb/v1/board/debix-hat.kicad_pcb > out/old/debix-hat.kicad_pcb)。
+修正前の基板は git から取り出しておく (例: git show HEAD~1:pcb/hat-v1/board/debix-hat.kicad_pcb > out/old/debix-hat.kicad_pcb)。
 図は pcb/tools/render.py で描く (強調したネットだけを層の色で濃く、ほかは薄く)。途中の画像は out/compare/<出力名>/ に置く。
 """
 import json
