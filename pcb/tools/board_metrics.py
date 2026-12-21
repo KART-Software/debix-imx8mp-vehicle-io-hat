@@ -3,7 +3,7 @@
 
     python3 pcb/tools/board_metrics.py [基板 ...] [-v]      # 省くと pcb/<設計>/board/ の基板
 
-修正前の基板は git から取り出して並べる (例: git show HEAD~1:pcb/hat-v1/board/debix-hat.kicad_pcb > out/old.kicad_pcb)。
+修正前の基板は git から取り出して並べる (例: git show HEAD~1:pcb/hat-v1/board/vehicle-io-hat.kicad_pcb > out/old.kicad_pcb)。
 
   ビア          GND 以外 / GND の数
   長さ          線の長さの合計 [mm]

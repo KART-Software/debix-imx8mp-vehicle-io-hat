@@ -379,7 +379,7 @@ GNSS と RTC のバックアップは分離している。GNSS は RTC の約 20
 
 基板の製造と部品の実装を、JLCPCB か PCBGOGO にまとめて頼む。実装を頼むのは面実装の部品だけで、挿入部品 (J1・J5・J901・J902)、電池 (BT501・BT801) は届いてから自分たちで手はんだする (J4 は実装しない)。SMA (J502) は発注のときに問い合わせる (下の表)。各社の数字は 2026-11-18 に公開ページで確かめた (JLCPCB: capabilities/pcb-capabilities、help/article/pcb-assembly-price、capabilities/pcb-assembly-capabilities。PCBGOGO: Capabilities/FR_4_PCB_Manufacturing、Capabilities/PCBA_Capabilities、PCBA_Special_reminders)。PCBGOGO は追加料金と実装の単価を公開していない。
 
-下の「基板の値」の列と、実装費の見積もりに使った数 (ビアの数、部品の数と種類、はんだ付けの点数、縁からの距離) は、2026-12-21 にこの基板で数え直した (それまでは 2026-11-18 に最初の基板で数えた値だった)。製造先の下限の DRC は `python3 pcb/tools/dfm_drc.py pcb/hat-v1/board/debix-hat.kicad_pcb` で、出るのは `dfm_via_ring_gogo` 199 件と `dfm_track_4mil` 10 件の 2 種類。
+下の「基板の値」の列と、実装費の見積もりに使った数 (ビアの数、部品の数と種類、はんだ付けの点数、縁からの距離) は、2026-12-21 にこの基板で数え直した (それまでは 2026-11-18 に最初の基板で数えた値だった)。製造先の下限の DRC は `python3 pcb/tools/dfm_drc.py pcb/hat-v1/board/vehicle-io-hat.kicad_pcb` で、出るのは `dfm_via_ring_gogo` 199 件と `dfm_track_4mil` 10 件の 2 種類。
 
 ### 基板の値と製造の下限
 

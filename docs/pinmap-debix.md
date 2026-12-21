@@ -9,6 +9,14 @@ DEBIX Infinity (EMB-IMX8MP-06) の 40 ピンヘッダ J2 と HAT 上の回路の
 - パッドの代替機能: `imx8mp-pinfunc.h` (`~/Projects/my/imx8mp-emb-eval/bsp/linux-nxp-debix/`)
 - M コア側の現状: `~/Projects/kart/data-logger-zephyr/apps/*/boards/imx8mp_evk_mimx8ml8_m7.overlay`
 
+## ほかの DEBIX の i.MX 8M Plus の基板 (2026-12-21 に調べた)
+
+- **Model A:** J2 の 40 ピンは Infinity と全部同じ並び (DEBIX の「Model A GPIO Instruction Manual」の表 1、`debix.io/Software/blog_info/id/60.html`。6・8 番の名前だけ `VDD_5V` で、役目は同じ 5 V の入力)。
+- **Model B:** Model A の部品を広い温度範囲の品に替えた基板で、40 ピンのヘッダも同じとされている。ピンごとの表では確かめていない。
+- **SOM A と I/O ボード:** J2 の割り当ては別の表 (reduced GPIO function list) で、確かめていない。
+- 確かめたのはピンの並びだけ。Infinity 以外では、裏面の部品の高さ (`docs/mechanical.md`) と取付穴は確かめていない。
+- プロジェクトの名前を `debix-imx8mp-vehicle-io-hat` にしたのは、この並びが i.MX 8M Plus の DEBIX で共通だから。
+
 ## J2 全ピン
 
 「担当」は、その信号を扱うコア。M = Cortex-M7 (Zephyr)、Linux = Cortex-A53。

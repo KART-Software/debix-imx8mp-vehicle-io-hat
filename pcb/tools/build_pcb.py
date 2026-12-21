@@ -1,6 +1,6 @@
 """基板を白紙から組み立てる。
 
-    python3 pcb/tools/build_pcb.py                  # 全部: pcb/hat-v1/board/debix-hat.kicad_pcb
+    python3 pcb/tools/build_pcb.py                  # 全部: pcb/hat-v1/board/vehicle-io-hat.kicad_pcb
     python3 pcb/tools/build_pcb.py --block power_in # そのブロックだけを載せた基板を out/hat-v1/blocks/ に作り、DRC をかける
                                                    # (名前はシート名の小文字。複数なら , で区切る)
 
