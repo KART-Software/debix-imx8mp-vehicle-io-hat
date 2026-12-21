@@ -11,6 +11,7 @@ FSAE 車両用の、DEBIX Infinity (i.MX8MP) に載せる HAT。CAN ×2、GNSS (
 | 場所 | 中身 |
 |---|---|
 | `pcb/hat-v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品、設計の名前 `NAME`・`TITLE`)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`board/` (生成した回路図と基板 `hat.kicad_*`) |
+| `pcb/lvds-adapter-v1/` | LVDS 変換基板 (D-sub の DE-15 → Riverdi の液晶の FPC。58 × 21 mm、2 層)。HAT とは別の基板で、自分の生成スクリプトを持つ (`design.py`・`gen_sch.py`・`gen_pcb.py`、`./build.sh`、確認だけなら `./build.sh --check`)。`pcb/tools/` は使わない。説明は中の `README.md` |
 | `pcb/tools/` | 生成・検証・図の道具 (設計をまたいで共通。場所の決まりは `paths.py`) |
 | `pcb/lib/` | `hat.kicad_sym` (生成物)、`hat.pretty/` (自作フットプリント)、`3d/` |
 | `docs/` | 文書: `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-debix.md`、`mechanical.md`、`design-hat-v1.md` (この設計の記録) |
@@ -67,4 +68,4 @@ python3 pcb/tools/build_pcb.py --block can1         # ブロック単体の基�
 ## コミット
 
 - 区切りのいい所でコミットしてよい (都度聞かない)。push は聞いてから。
-- `lvds-adapter/` と `local/` はコミットに入れない (`git add -A` を使わない)。
+- `local/` はコミットに入れない (`git add -A` を使わない)。
