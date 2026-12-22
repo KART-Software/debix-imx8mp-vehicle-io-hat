@@ -3,7 +3,8 @@
     python3 pcb/tools/fab.py            # 作って、点検の結果を出す
     python3 pcb/tools/fab.py --missing  # 型番の表 (fab/parts.csv) に無い行だけを出す
 
-- 部品表 (bom.csv) は JLCPCB の書式 (Comment, Designator, Footprint, LCSC Part #)。同じ値・同じフットプリントを 1 行にまとめる。
+- 部品表 (bom.csv) は JLCPCB の書式 (Comment, Designator, Footprint, LCSC Part #)。同じ値・同じフットプリントを 1 行にまとめる
+  (LCSC の番号が同じになる行も 1 行にする)。
   発注型番と LCSC の番号は fab/parts.csv から引く (値とフットプリントで引く。基板と回路図には持たせていない)。
 - 配置ファイル (cpl.csv) も JLCPCB の書式 (Designator, Mid X, Mid Y, Layer, Rotation)。座標と回転は KiCad の値のまま。
   JLC の部品の向きの基準は品目ごとに違うので、発注の画面の配置の表示で向きを確かめる (極性のある部品と IC)。
@@ -102,8 +103,17 @@ def main():
     with open(OUT / "bom.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "MPN", "Qty", "Note"])
+        # 同じ LCSC の番号になる行 (値の書き方だけが違う物) は 1 行にまとめる。JLC の画面は同じ番号の行が 2 つあると受け付けない
+        rows = {}
         for (value, fp), refs in sorted(groups.items(), key=lambda kv: refkey(kv[1][0])):
             row = lookup(table, value, fp) or {}
+            key = row.get("lcsc") or (value, fp)
+            if key in rows:
+                rows[key][1].extend(refs)
+            else:
+                rows[key] = [value, list(refs), fp, row]
+        for value, refs, fp, row in rows.values():
+            refs.sort(key=refkey)
             w.writerow([value, ",".join(refs), fp, row.get("lcsc", ""), row.get("mpn", ""), len(refs), row.get("note", "")])
     with open(OUT / "cpl.csv", "w", newline="") as f:
         w = csv.writer(f)
