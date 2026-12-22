@@ -6,13 +6,17 @@
 - 部品表 (bom.csv) は JLCPCB の書式 (Comment, Designator, Footprint, LCSC Part #)。同じ値・同じフットプリントを 1 行にまとめる
   (LCSC の番号が同じになる行も 1 行にする)。
   発注型番と LCSC の番号は fab/parts.csv から引く (値とフットプリントで引く。基板と回路図には持たせていない)。
-- 配置ファイル (cpl.csv) も JLCPCB の書式 (Designator, Mid X, Mid Y, Layer, Rotation)。座標と回転は KiCad の値のまま。
-  JLC の部品の向きの基準は品目ごとに違うので、発注の画面の配置の表示で向きを確かめる (極性のある部品と IC)。
+- 配置ファイル (cpl.csv) も JLCPCB の書式 (Designator, Mid X, Mid Y, Layer, Rotation)。座標は KiCad の値のまま。
+  回転は、部品面は KiCad の値 + rot、裏面は 180 − KiCad の値 + rot (rot は fab/parts.csv の列。JLC の部品の向きの基準との差、度)。
+  at が pads の品目は、座標をフットプリントの原点ではなくパッドの外接の中心にする。at が「dx dy」の品目は、その分だけ原点をずらす
+  (フットプリントの座標、mm)。
+  JLC の基準は品目ごとに違うので、発注の画面の配置の表示で向きを確かめて rot を決める (極性のある部品と IC)。
 - 載せない物: 回路図で「部品表から除く」にした物 (取付穴、はんだジャンパ、テストパッド)。
 - 自分たちではんだ付けする物 (HAND): 部品表と配置ファイルから外して、hand.csv に書く。
 - 点検: 部品表と配置ファイルの部品番号が一致すること、基板の部品を全部どれかに数えたこと、型番の表に無い行。
 """
 import csv
+import math
 import re
 import subprocess
 import sys
@@ -58,7 +62,7 @@ def lookup(table, value, fp):
 
 
 def board_parts():
-    """基板の部品 → (載せる部品 [(番号, 値, フットプリント, 面, x, y, 回転)]、部品表から除いた番号)"""
+    """基板の部品 → (載せる部品 [(番号, 値, フットプリント, 面, x, y, 回転, パッドの外接の中心)]、部品表から除いた番号)"""
     b = pcbnew.LoadBoard(str(PCB))
     parts, skipped = [], []
     for f in b.GetFootprints():
@@ -67,8 +71,11 @@ def board_parts():
             skipped.append(ref)
             continue
         p = f.GetPosition()
+        box = [c for pad in f.Pads() for bb in [pad.GetBoundingBox()] for c in [(bb.GetLeft(), bb.GetTop()), (bb.GetRight(), bb.GetBottom())]]
+        mid = ((min(x for x, y in box) + max(x for x, y in box)) / 2, (min(y for x, y in box) + max(y for x, y in box)) / 2)
         parts.append((ref, f.GetValue(), str(f.GetFPID().GetLibItemName()), "bottom" if f.IsFlipped() else "top",
-                      pcbnew.ToMM(p.x), -pcbnew.ToMM(p.y), f.GetOrientationDegrees() % 360))
+                      pcbnew.ToMM(p.x), -pcbnew.ToMM(p.y), f.GetOrientationDegrees() % 360,
+                      (pcbnew.ToMM(mid[0]), -pcbnew.ToMM(mid[1]))))
     return sorted(parts, key=lambda r: refkey(r[0])), sorted(skipped, key=refkey)
 
 
@@ -91,7 +98,7 @@ def main():
     table = read_parts()
     parts, skipped = board_parts()
     groups = {}
-    for ref, value, fp, side, x, y, rot in parts:
+    for ref, value, fp, side, x, y, rot, mid in parts:
         if ref not in HAND:
             groups.setdefault((value, fp), []).append(ref)
     missing = [(v, fp, refs) for (v, fp), refs in groups.items() if not (lookup(table, v, fp) or {}).get("lcsc")]
@@ -119,12 +126,24 @@ def main():
         w = csv.writer(f)
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         placed = [p for p in parts if p[0] not in HAND]
-        for ref, value, fp, side, x, y, rot in placed:
-            w.writerow([ref, f"{x:.3f}mm", f"{y:.3f}mm", side, f"{rot:g}"])
+        for ref, value, fp, side, x, y, rot, mid in placed:
+            row = lookup(table, value, fp) or {}
+            fix = float(row.get("rot") or 0)                 # JLC の部品の向きの基準との差
+            at = row.get("at") or ""
+            if at == "pads":                                 # JLC の部品の原点がパッドの外接の中心にある品目
+                x, y = mid
+            elif at:                                         # 原点のずれ (フットプリントの座標、mm、y は上向き)。回転 0 のときの向きで書く
+                dx, dy = (float(v) for v in at.split())
+                a = math.radians(rot)
+                bx, by = dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a)
+                x, y = x + (bx if side == "top" else -bx), y + by
+            # 裏面は JLC の決まりで 180 − KiCad の回転 (JLC は裏から見た反時計回りで数える)
+            angle = rot + fix if side == "top" else 180 - rot + fix
+            w.writerow([ref, f"{x:.3f}mm", f"{y:.3f}mm", side, f"{angle % 360:g}"])
     with open(OUT / "hand.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Designator", "Value", "Footprint", "Layer", "Reason"])
-        for ref, value, fp, side, x, y, rot in parts:
+        for ref, value, fp, side, x, y, rot, mid in parts:
             if ref in HAND:
                 w.writerow([ref, value, fp, side, HAND[ref]])
     z, files = gerbers()

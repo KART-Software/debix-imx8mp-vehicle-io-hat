@@ -64,7 +64,7 @@ python3 pcb/tools/fab.py                            # 製造と実装に出す�
 - 部品番号はシートごとに百の位 (電源 1xx … RTC 8xx、メインコネクタ 9xx)。既存の番号は変えない。
 - 座標は基板座標 (部品面から見て左下が原点、mm)。KiCad 上の座標とは `x_kicad = x + 100`、`y_kicad = 106 − y`。
 - ビアは 0.5 / 0.25 mm、間隔 0.15 mm、信号 0.15 mm。信号のビアの 1 mm 以内に GND のビア。
-- 発注型番と LCSC の番号は `pcb/hat-v1/fab/parts.csv` (値とフットプリントで引く)。部品を足したら行を足す。
+- 発注型番と LCSC の番号は `pcb/hat-v1/fab/parts.csv` (値とフットプリントで引く)。部品を足したら行を足す。列 `rot`・`at` は JLC の部品の向きと原点の差で、極性のある部品を足したら JLC の配置の画面で確かめて入れる。
 - 部品・仕様を変えたら `docs/spec.md` (決めた理由も) と `docs/parts.md`、`docs/design-hat-v1.md` を直す。日付を書く。
 
 ## コミット
