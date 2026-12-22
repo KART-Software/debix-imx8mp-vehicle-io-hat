@@ -34,7 +34,7 @@ class Panel:
     """基板 1 枚ぶんの図。基板座標で描く。"""
 
     def __init__(self, title, left=12.0):
-        self.left = left            # 基板の西の外に見せる幅 [mm] (SMA の張り出し)
+        self.left = left            # 基板の西の外に見せる幅 [mm]
         self.w, self.h = int((pcb.WIDTH + left) * S) + 2 * PAD, int(pcb.HEIGHT * S) + 2 * PAD + 30
         self.img = Image.new("RGB", (self.w, self.h), "white")
         self.d = ImageDraw.Draw(self.img, "RGBA")

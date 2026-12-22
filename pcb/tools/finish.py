@@ -113,11 +113,11 @@ def add_zone(board, layer, net, name, priority=0):
     return zone
 
 
-def add_keepout(board, rect, name):
-    """4 層ともベタを塗らない範囲 (ルールエリア)。線とビアは配線の道具の禁止域 (build_pcb) で止めている。"""
+def add_keepout(board, rect, name, on="FGIB"):
+    """ベタを塗らない範囲 (ルールエリア。既定は 4 層とも)。線とビアは配線の道具の禁止域 (build_pcb) で止めている。"""
     zone = pcbnew.ZONE(board.board)
     layers = pcbnew.LSET()
-    for layer in "FGIB":
+    for layer in on:
         layers.AddLayer(pcb.LAYERS[layer])
     zone.SetLayerSet(layers)
     zone.SetIsRuleArea(True)
@@ -143,6 +143,8 @@ def add_ground(board):
     import floorplan
     for i, rect in enumerate(floorplan.ISOLATION):
         add_keepout(board, rect, f"PoE isolation {i + 1}")
+    for i, (rect, on) in enumerate(floorplan.NO_COPPER):
+        add_keepout(board, rect, f"No copper {i + 1}", on)
     add_zone(board, "G", "GND", "GND plane")
     for layer in "FIB":
         add_zone(board, layer, "GND", f"GND pour {layer}")

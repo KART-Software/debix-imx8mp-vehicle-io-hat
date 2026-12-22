@@ -133,7 +133,7 @@ class Router:
                 self._add(Shape("circle", (x, y, r), "FGIB", "__hole__", tag, hole=r) if abs((x1 - x0) - (y1 - y0)) < 0.01
                           else Shape("rect", (x0, y0, x1, y1), "FGIB", "__hole__", tag, hole=1.0))
                 continue
-            # 面実装のパッドは、実際に銅箔のある面で見る (基板の縁に挟む SMA は、裏返さなくても裏面にパッドがある)
+            # 面実装のパッドは、実際に銅箔のある面で見る (基板の縁に挟む部品は、裏返さなくても裏面にパッドがある)
             layers = "FGIB" if attr == pcbnew.PAD_ATTRIB_PTH else "".join(l for l in "FB" if pad.IsOnLayer(pcb.LAYERS[l]))
             if not layers:
                 continue            # ペーストだけのパッドなど

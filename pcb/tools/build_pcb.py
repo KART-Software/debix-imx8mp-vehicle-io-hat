@@ -53,6 +53,8 @@ def build(only=None, stop_on_error=False):
     r = route.Router(b)
     for rect in floorplan.ISOLATION:
         r.keepout(rect)
+    for rect, on in floorplan.NO_COPPER:
+        r.keepout(rect, layers=on)
     for x, y in pcb.HOLES:
         r.keepout((x - 3.0, y - 3.0, x + 3.0, y + 3.0))
     for rect in floorplan.VIA_FREE:
