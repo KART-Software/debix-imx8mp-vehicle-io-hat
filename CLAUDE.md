@@ -10,7 +10,7 @@ FSAE 車両用の、DEBIX Infinity (i.MX8MP) に載せる HAT。CAN ×2、GNSS (
 
 | 場所 | 中身 |
 |---|---|
-| `pcb/hat-v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品、設計の名前 `NAME`・`TITLE`)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`board/` (生成した回路図と基板 `hat.kicad_*`) |
+| `pcb/hat-v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品、設計の名前 `NAME`・`TITLE`)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`fab/parts.csv` (発注型番と LCSC の番号)、`board/` (生成した回路図と基板 `hat.kicad_*`) |
 | `pcb/lvds/` | LVDS の液晶をつなぐ 2 枚の基板。`dsub-to-lcd-v1/` (パネルの側: DE-15 オス → Riverdi の液晶の FPC。3.3 V とバックライトの電源。58 × 21 mm、2 層) と `header-to-dsub-v1/` (DEBIX の側: J10 のフラットケーブル → DE-15 メス。47.7 × 19.6 mm、2 層)。HAT とは別の基板で、それぞれ自分の生成スクリプトを持つ (`design.py`・`gen_sch.py`・`gen_pcb.py`、`./build.sh`、確認だけなら `./build.sh --check`)。`pcb/tools/` は使わない。説明はそれぞれの `README.md`。`header-to-dsub-v1` はピンの割り当てを `dsub-to-lcd-v1/design.py` から読む |
 | `pcb/tools/` | 生成・検証・図の道具 (設計をまたいで共通。場所の決まりは `paths.py`) |
 | `pcb/lib/` | `hat.kicad_sym` (生成物)、`hat.pretty/` (自作フットプリント)、`3d/`、`logo/` (シルクに入れるロゴの画像。置く位置は `floorplan.py` の `LOGOS`) |
@@ -32,6 +32,7 @@ python3 pcb/tools/gen_models.py                     # pcb/lib/3d の簡易モデ
 python3 pcb/tools/build_sch.py                      # 回路図。ERC と照合 3 つ
 python3 pcb/tools/build_pcb.py                      # 白紙から基板 (配置 → ブロックの配線 → 幹線 → GND のベタ → 仕上げ → DRC)
 python3 pcb/tools/build_pcb.py --block can1         # ブロック単体の基板と DRC (out/hat-v1/blocks/)
+python3 pcb/tools/fab.py                            # 製造と実装に出すデータ (out/hat-v1/fab/: ガーバーの zip、bom.csv、cpl.csv、hand.csv)。点検つき
 ```
 
 - `build_sch.py` と `build_pcb.py` は生成物を上書きする。引数を確かめるだけのつもりで動かさない (`--help` でもビルドが走る)。
@@ -63,6 +64,7 @@ python3 pcb/tools/build_pcb.py --block can1         # ブロック単体の基�
 - 部品番号はシートごとに百の位 (電源 1xx … RTC 8xx、メインコネクタ 9xx)。既存の番号は変えない。
 - 座標は基板座標 (部品面から見て左下が原点、mm)。KiCad 上の座標とは `x_kicad = x + 100`、`y_kicad = 106 − y`。
 - ビアは 0.5 / 0.25 mm、間隔 0.15 mm、信号 0.15 mm。信号のビアの 1 mm 以内に GND のビア。
+- 発注型番と LCSC の番号は `pcb/hat-v1/fab/parts.csv` (値とフットプリントで引く)。部品を足したら行を足す。
 - 部品・仕様を変えたら `docs/spec.md` (決めた理由も) と `docs/parts.md`、`docs/design-hat-v1.md` を直す。日付を書く。
 
 ## コミット
