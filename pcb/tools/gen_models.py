@@ -1,4 +1,4 @@
-"""3D の簡易形状 (VRML) を lib/3d/ に作る。KiCad の標準ライブラリに 3D データが無く、メーカーのデータも入れていない部品のためのもの。
+"""3D の簡易形状 (VRML と、同じ形の STEP) を lib/3d/ に作る。KiCad の標準ライブラリに 3D データが無く、メーカーのデータも入れていない部品のためのもの。
 
     python3 pcb/tools/gen_models.py
 
@@ -59,6 +59,86 @@ def write(name, shapes):
                     f"ambientIntensity 0.3 shininess {shininess} transparency 0 }} }} "
                     f"geometry IndexedFaceSet {{ solid FALSE creaseAngle 0 coord Coordinate {{ point [ {point} ] }} coordIndex [ {index} ] }} }}")
     (OUT / f"{name}.wrl").write_text("\n".join(rows) + "\n")
+    write_step(name, shapes)
+
+
+def write_step(name, shapes):
+    """同じ形を STEP (AP214) にも書く。基板を STEP に書き出すとき (kicad-cli の --subst-models) に VRML の代わりに使われる。
+    立体 1 つが MANIFOLD_SOLID_BREP 1 つ。面は全部平面、辺は全部直線。"""
+    rows = []
+
+    def add(text):
+        rows.append(text)
+        return f"#{len(rows)}"
+
+    def num(v):
+        return f"{v:.6f}".rstrip("0").rstrip(".") if "." in f"{v:.6f}" else f"{v:.6f}"
+
+    def point(c):
+        return add(f"CARTESIAN_POINT('',({num(c[0])},{num(c[1])},{num(c[2])}))")
+
+    def direction(c):
+        return add(f"DIRECTION('',({num(c[0])},{num(c[1])},{num(c[2])}))")
+
+    app = add("APPLICATION_CONTEXT('automotive design')")
+    add(f"APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,{app})")
+    product = add(f"PRODUCT('{name}','{name}','',({add(f'PRODUCT_CONTEXT({chr(39)}{chr(39)},{app},{chr(39)}mechanical{chr(39)})')}))")
+    formation = add(f"PRODUCT_DEFINITION_FORMATION('','',{product})")
+    pdc = add(f"PRODUCT_DEFINITION_CONTEXT('part definition',{app},'design')")
+    definition = add(f"PRODUCT_DEFINITION('design','',{formation},{pdc})")
+    pds = add(f"PRODUCT_DEFINITION_SHAPE('','',{definition})")
+    mm = add("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))")
+    rad = add("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))")
+    sr = add("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())")
+    tol = add(f"UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-06),{mm},'distance_accuracy_value','')")
+    ctx = add(f"(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT(({tol})) "
+              f"GLOBAL_UNIT_ASSIGNED_CONTEXT(({mm},{rad},{sr})) REPRESENTATION_CONTEXT('',''))")
+    origin = add(f"AXIS2_PLACEMENT_3D('',{point((0, 0, 0))},{direction((0, 0, 1))},{direction((1, 0, 0))})")
+    solids, styles = [], []
+    for coords, faces, (diffuse, _specular, _shininess) in shapes:
+        vertex = [add(f"VERTEX_POINT('',{point(c)})") for c in coords]
+        edges = {}
+
+        def edge(a, b):
+            """a → b の向きの辺。立体の中では同じ辺を 2 つの面が逆向きに使う。"""
+            key = (min(a, b), max(a, b))
+            if key not in edges:
+                p, q = coords[key[0]], coords[key[1]]
+                d = [q[i] - p[i] for i in range(3)]
+                length = math.sqrt(sum(v * v for v in d))
+                line = add(f"LINE('',{point(p)},{add(f'VECTOR({chr(39)}{chr(39)},{direction([v / length for v in d])},{num(length)})')})")
+                edges[key] = add(f"EDGE_CURVE('',{vertex[key[0]]},{vertex[key[1]]},{line},.T.)")
+            return add(f"ORIENTED_EDGE('',*,*,{edges[key]},{'.T.' if a == key[0] else '.F.'})")
+
+        shell = []
+        for f in faces:
+            n = len(f)
+            # 外向きの法線 (Newell の方法)。面の頂点は外から見て反時計回り
+            normal = [sum((coords[f[i]][(k + 1) % 3] - coords[f[(i + 1) % n]][(k + 1) % 3])
+                          * (coords[f[i]][(k + 2) % 3] + coords[f[(i + 1) % n]][(k + 2) % 3]) for i in range(n)) for k in range(3)]
+            size = math.sqrt(sum(v * v for v in normal))
+            normal = [v / size for v in normal]
+            a, b = coords[f[0]], coords[f[1]]
+            along = [b[i] - a[i] for i in range(3)]
+            size = math.sqrt(sum(v * v for v in along))
+            loop = add(f"EDGE_LOOP('',({','.join(edge(f[i], f[(i + 1) % n]) for i in range(n))}))")
+            plane = add(f"PLANE('',{add(f'AXIS2_PLACEMENT_3D({chr(39)}{chr(39)},{point(a)},{direction(normal)},{direction([v / size for v in along])})')})")
+            shell.append(add(f"ADVANCED_FACE('',({add(f'FACE_OUTER_BOUND({chr(39)}{chr(39)},{loop},.T.)')}),{plane},.T.)"))
+        solid = add(f"MANIFOLD_SOLID_BREP('',{add(f'CLOSED_SHELL({chr(39)}{chr(39)},({chr(44).join(shell)}))')})")
+        solids.append(solid)
+        colour = add(f"COLOUR_RGB('',{num(diffuse[0])},{num(diffuse[1])},{num(diffuse[2])})")
+        fill = add(f"FILL_AREA_STYLE('',({add(f'FILL_AREA_STYLE_COLOUR({chr(39)}{chr(39)},{colour})')}))")
+        side = add(f"SURFACE_SIDE_STYLE('',({add(f'SURFACE_STYLE_FILL_AREA({fill})')}))")
+        assign = add(f"PRESENTATION_STYLE_ASSIGNMENT(({add(f'SURFACE_STYLE_USAGE(.BOTH.,{side})')}))")
+        styles.append(add(f"STYLED_ITEM('',({assign}),{solid})"))
+    shape = add(f"ADVANCED_BREP_SHAPE_REPRESENTATION('{name}',({origin},{','.join(solids)}),{ctx})")
+    add(f"SHAPE_DEFINITION_REPRESENTATION({pds},{shape})")
+    add(f"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',({','.join(styles)}),{ctx})")
+    head = ["ISO-10303-21;", "HEADER;", f"FILE_DESCRIPTION(('{name}: simplified outline, generated by pcb/tools/gen_models.py'),'2;1');",
+            f"FILE_NAME('{name}.step','',(''),(''),'gen_models.py','','');", "FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));",
+            "ENDSEC;", "DATA;"]
+    body = [f"#{i + 1}={text};" for i, text in enumerate(rows)]
+    (OUT / f"{name}.step").write_text("\n".join(head + body + ["ENDSEC;", "END-ISO-10303-21;"]) + "\n")
 
 
 def pads(path, through_only=True):
