@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""できあがった基板 (header-to-dsub.kicad_pcb) だけを見て、物理的な向きと対応を確かめる。
+
+gen_pcb.py の計算を信じずに、パッドの実際の座標とネット、それに HAT の基板 (pcb/hat-v1/board/hat.kicad_pcb) から
+次を確かめる:
+- J1 (ソケット) は裏、J2 (DE-15) は表に付いている
+- J1 の各ピン n が、HAT の J5 の n 番のパッドの真上にある (HAT の基板ファイルの座標と比べる)。ネットは J10 の n 番の信号
+- J2 の各ピンのネットが、DE-15 の割り当て (design.DSUB = LVDS 変換基板の J1 と同じ) のネット。爪の穴は GND
+- J2 の向き: つばの前面 (11〜15 番の列から 8.89 mm) が西にあって X = FLANGE_X、口の中心 (爪の穴の中点) が Y = DE15_Y
+- LVDS の各ネットは表と裏の 2 層で、ビアはちょうど 1 つ。対の + と − の長さの差。5 V の線は 0.5 mm 以上
+- 取り付け穴 H1 が HAT の北東の取付穴の真上にあり、まわり 3.0 mm に線とビアが無い
+- 基板の外形とソケットの本体が、HAT の上面の背の高い部品 (HAT からこの基板の裏面までの 5.0 mm より高い物) に重ならない
+"""
+import math
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import pcbnew
+
+import design
+
+HERE = Path(__file__).resolve().parent
+HAT_PCB = HERE.parents[1] / "hat-v1" / "board" / "hat.kicad_pcb"
+HAT_ORIGIN = (100.0, 106.0)      # HAT の基板ファイルでの原点 (x = 100 + X、y = 106 − Y。リポジトリの CLAUDE.md)
+PAGE = (110.0, 170.0)            # この基板のファイルでの HAT の原点 (gen_pcb.py と同じ決まり)
+FLANGE_X, DE15_Y = -5.55, 42.6   # 箱の西の壁で決まる J2 の位置 (box/box-v1/params.py)
+ROW_G = 8.89                     # つばの前面から 11〜15 番の列まで (Amphenol C-CD-0019)
+HAT_GAP = 5.0                    # HAT の上面からこの基板の裏面まで
+SOCKET_BODY = (18.56, 4.00)      # MMS-109-01-L-DV の本体の長さと幅 (Samtec のカタログ F-226)
+MOUNT_HOLE = (61.5, 52.5)        # HAT の北東の取付穴 (docs/mechanical.md)
+MOUNT_CLEAR_R = 3.0
+# HAT の上面の部品の高さ (mm)。5.0 mm より高い物だけ: 電解コンデンサ (Panasonic の 6.3 × 7.7 mm)、インダクタ (XAL6060: 6.1 mm 以下)、
+# J901 (B40B-PUDSS: 9.6 mm)
+TALL = {"C103": 7.7, "L101": 6.1, "J901": 9.6}
+TALL_GAP = 0.25                  # 背の高い部品の外形と、この基板・ソケットのあいだに残すすき間
+MAX_SKEW = 3.0                   # 対の中の長さの差の上限 (mm。約 20 ps。LVDS の 1 ビットは 4.8 ns)
+
+
+def seg_dist(p, a, b):
+    L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+    k = 0 if L2 == 0 else max(0, min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L2))
+    return math.hypot(a[0] + k * (b[0] - a[0]) - p[0], a[1] + k * (b[1] - a[1]) - p[1])
+
+
+def inside(p, poly):
+    c = False
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+            c = not c
+    return c
+
+
+def rect_poly_gap(rect, poly):
+    """長方形 (x0, y0, x1, y1) と多角形のすき間 (重なれば 0)"""
+    x0, y0, x1, y1 = rect
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    if any(inside(c, poly) for c in corners) or any(x0 < p[0] < x1 and y0 < p[1] < y1 for p in poly):
+        return 0.0
+    d = min(seg_dist(c, a, b) for c in corners for a, b in zip(poly, poly[1:] + poly[:1]))
+    for p in poly:
+        d = min(d, math.hypot(max(x0 - p[0], 0, p[0] - x1), max(y0 - p[1], 0, p[1] - y1)))
+    return d
+
+
+def main():
+    b = pcbnew.LoadBoard(str(HERE / "header-to-dsub.kicad_pcb"))
+    hat = pcbnew.LoadBoard(str(HAT_PCB))
+    errs = []
+    mm = pcbnew.ToMM
+
+    def here(v):
+        return (mm(v.x) - PAGE[0], PAGE[1] - mm(v.y))
+
+    def on_hat(v):
+        return (mm(v.x) - HAT_ORIGIN[0], HAT_ORIGIN[1] - mm(v.y))
+
+    def pads(ref):
+        fp = b.FindFootprintByReference(ref)
+        return fp, {p.GetNumber(): (*here(p.GetPosition()), p.GetNetname().lstrip("/"))
+                    for p in fp.Pads() if p.GetNumber() != "SH"}
+
+    j1, hp = pads("J1")
+    j2, dp = pads("J2")
+    if j1.GetLayer() != pcbnew.B_Cu:
+        errs.append("J1: 裏に付いていない")
+    if j2.GetLayer() != pcbnew.F_Cu:
+        errs.append("J2: 表に付いていない")
+
+    # J1 と HAT の J5
+    j5 = {p.GetNumber(): on_hat(p.GetPosition()) for p in hat.FindFootprintByReference("J5").Pads()}
+    if sorted(j5, key=int) != sorted(hp, key=int):
+        errs.append(f"J1 と HAT の J5 でピンの数が違う: {len(hp)} と {len(j5)}")
+    worst = 0.0
+    for n, (x, y, net) in hp.items():
+        want = design.net_of_signal(design.J10[int(n)])
+        if net != want:
+            errs.append(f"J1.{n} (J10 の {design.J10[int(n)]}): 基板では {net}、期待は {want}")
+        d = math.dist((x, y), j5[n])
+        worst = max(worst, d)
+        if d > 0.01:
+            errs.append(f"J1.{n}: HAT の J5 の {n} 番の真上に無い ({x:.3f}, {y:.3f}) と {j5[n]}")
+    print(f"  J1 の 18 ピンと HAT の J5 のずれ: 最大 {worst:.3f} mm")
+
+    # J2
+    for n, sig in design.DSUB.items():
+        want = design.net_of_signal(sig)
+        if dp[str(n)][2] != want:
+            errs.append(f"J2.{n} ({sig}): 基板では {dp[str(n)][2]}、期待は {want}")
+    sh = [(here(p.GetPosition()), p.GetNetname()) for p in j2.Pads() if p.GetNumber() == "SH"]
+    if [n for _, n in sh] != ["GND", "GND"]:
+        errs.append(f"J2 の爪の穴が GND でない: {sh}")
+    rows = {k: sum(dp[str(n)][0] for n in ns) / 5 for k, ns in (("+", range(1, 6)), ("-", range(6, 11)), ("G", range(11, 16)))}
+    flange = rows["G"] - ROW_G
+    axis = sum(q[1] for q, _ in sh) / 2
+    print(f"  J2: つばの前面 X {flange:.2f}、口の中心 Y {axis:.2f}、列 X {rows['G']:.2f} / {rows['-']:.2f} / {rows['+']:.2f}")
+    if not rows["G"] < rows["-"] < rows["+"]:
+        errs.append(f"J2 の口が西を向いていない (列の X: {rows})")
+    if abs(flange - FLANGE_X) > 0.01 or abs(axis - DE15_Y) > 0.01:
+        errs.append(f"J2 の位置が箱の穴と合わない: つば X {flange:.3f} (期待 {FLANGE_X})、中心 Y {axis:.3f} (期待 {DE15_Y})")
+    if not dp["1"][1] < dp["5"][1]:
+        errs.append("J2 の 1 番が南の端に無い (口を西に向けて表に付けると、1 番は南)")
+
+    # 配線
+    length = defaultdict(float)
+    layers = defaultdict(set)
+    vias = defaultdict(int)
+    pwr_w = []
+    for t in b.GetTracks():
+        n = t.GetNetname().lstrip("/")
+        if t.GetClass() == "PCB_VIA":
+            vias[n] += 1
+            continue
+        if n == "+5V":
+            pwr_w.append(mm(t.GetWidth()))
+        if n.startswith("LVDS_"):
+            length[n] += mm(t.GetLength())
+            layers[n].add(b.GetLayerName(t.GetLayer()))
+    for a, c in design.PAIRS:
+        for n in (a, c):
+            if layers[n] != {"F.Cu", "B.Cu"} or vias[n] != 1:
+                errs.append(f"{n}: 表と裏の 2 層・ビア 1 つになっていない ({sorted(layers[n])}、ビア {vias[n]})")
+        diff = abs(length[a] - length[c])
+        print(f"  {a[:-2]}: − {length[a]:.2f} mm、+ {length[c]:.2f} mm、差 {diff:.2f} mm")
+        if diff > MAX_SKEW:
+            errs.append(f"{a[:-2]}: 対の中の長さの差が {MAX_SKEW} mm を超える ({diff:.2f} mm)")
+    if not pwr_w or min(pwr_w) < 0.5:
+        errs.append(f"+5V の線が 0.5 mm より細い: {sorted(set(pwr_w))}")
+
+    # 取り付け穴
+    (h1,) = [fp for fp in b.GetFootprints() if fp.GetReference().startswith("H")]
+    (pad,) = list(h1.Pads())
+    hx, hy = here(pad.GetPosition())
+    if math.dist((hx, hy), MOUNT_HOLE) > 0.01 or abs(mm(pad.GetDrillSize().x) - 2.7) > 1e-3 or \
+            pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:
+        errs.append(f"H1: HAT の北東の取付穴の真上の、メッキなしの Ø2.7 でない ({hx:.2f}, {hy:.2f})")
+    hat_hole = min((on_hat(p.GetPosition()) for fp in hat.GetFootprints() if fp.GetReference().startswith("H")
+                    for p in fp.Pads()), key=lambda q: math.dist(q, MOUNT_HOLE))
+    if math.dist(hat_hole, MOUNT_HOLE) > 0.01:
+        errs.append(f"HAT の北東の取付穴が {MOUNT_HOLE} に無い (いちばん近い穴 {hat_hole})")
+    for t in b.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            near = math.dist(here(t.GetPosition()), (hx, hy)) - mm(t.GetWidth(pcbnew.F_Cu)) / 2
+        else:
+            near = seg_dist((hx, hy), here(t.GetStart()), here(t.GetEnd())) - mm(t.GetWidth()) / 2
+        if near < MOUNT_CLEAR_R:
+            errs.append(f"H1: 穴のまわり {MOUNT_CLEAR_R} mm に {t.GetNetname()} の線かビアがある ({near:.2f} mm)")
+
+    # 外形・ソケットの本体と、HAT の背の高い部品
+    outline = []
+    segs = [(here(s.GetStart()), here(s.GetEnd())) for s in b.GetDrawings()
+            if s.GetClass() == "PCB_SHAPE" and s.GetLayer() == pcbnew.Edge_Cuts]
+    cur = segs.pop(0)
+    outline.append(cur[0])
+    while segs:
+        nxt = next(s for s in segs if math.dist(s[0], cur[1]) < 1e-3)
+        segs.remove(nxt)
+        outline.append(nxt[0])
+        cur = nxt
+    cx = sum(v[0] for v in hp.values()) / len(hp)
+    cy = sum(v[1] for v in hp.values()) / len(hp)
+    socket = (cx - SOCKET_BODY[0] / 2, cy - SOCKET_BODY[1] / 2, cx + SOCKET_BODY[0] / 2, cy + SOCKET_BODY[1] / 2)
+    sock_poly = [(socket[0], socket[1]), (socket[2], socket[1]), (socket[2], socket[3]), (socket[0], socket[3])]
+    for ref, h in TALL.items():
+        fp = hat.FindFootprintByReference(ref)
+        if fp.IsFlipped():
+            errs.append(f"HAT の {ref} が上面に無い")
+        xs, ys = [], []
+        for it in fp.GraphicalItems():
+            if it.GetClass() == "PCB_SHAPE" and it.GetLayer() == pcbnew.F_Fab:
+                bb = it.GetBoundingBox()
+                for q in (on_hat(bb.GetOrigin()), on_hat(bb.GetEnd())):
+                    xs.append(q[0])
+                    ys.append(q[1])
+        body = (min(xs), min(ys), max(xs), max(ys))
+        g_board, g_sock = rect_poly_gap(body, outline), rect_poly_gap(body, sock_poly)
+        print(f"  HAT の {ref} (高さ {h} mm、X {body[0]:.1f}〜{body[2]:.1f}・Y {body[1]:.1f}〜{body[3]:.1f}): "
+              f"基板の縁まで {g_board:.2f} mm、ソケットの本体まで {g_sock:.2f} mm")
+        if h > HAT_GAP and (g_board < TALL_GAP or g_sock < TALL_GAP):
+            errs.append(f"HAT の {ref} に近すぎる (基板 {g_board:.2f}、ソケット {g_sock:.2f} mm。{TALL_GAP} mm 以上あける)")
+
+    for e in errs:
+        print("NG", e)
+    print("基板の向きと対応:", "OK" if not errs else f"NG {len(errs)}")
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

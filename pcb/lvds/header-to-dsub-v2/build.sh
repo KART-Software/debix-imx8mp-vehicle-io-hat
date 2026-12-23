@@ -1,15 +1,15 @@
 #!/bin/sh
-# LVDS D-sub 基板: design.py から回路図と基板を作り、確認して、製造用のファイルを書き出す。
+# LVDS D-sub 基板 v2: design.py から回路図と基板を作り、確認して、製造用のファイルを書き出す。
 #
 #   ./build.sh            全部 (数十秒)
 #   ./build.sh --check    作り直さずに、今の回路図と基板の確認だけ
 #
-# 出力はリポジトリの out/lvds/header-to-dsub-v1/ (Git に入れない)。
+# 出力はリポジトリの out/lvds/header-to-dsub-v2/ (Git に入れない)。
 # 途中の確認 (照合・ERC・DRC・向き) が 1 つでも通らなければ、そこで止まる。
 set -eu
 cd "$(dirname "$0")"
 ROOT=$(cd ../../.. && pwd)
-OUT="$ROOT/out/lvds/header-to-dsub-v1"
+OUT="$ROOT/out/lvds/header-to-dsub-v2"
 mkdir -p "$OUT/work" "$OUT/gerber"
 export LVDS_WORK="$OUT/work"
 
@@ -58,4 +58,7 @@ kicad-cli pcb export pdf --layers F.Cu,F.SilkS,Edge.Cuts --mode-single -o "$OUT/
     header-to-dsub.kicad_pcb >/dev/null 2>&1
 kicad-cli pcb export pdf --layers B.Cu,Edge.Cuts --mode-single --mirror -o "$OUT/header-to-dsub-bottom.pdf" \
     header-to-dsub.kicad_pcb >/dev/null 2>&1
+# 部品つきの STEP (箱の設計用)。原点は HAT の基板の左下 (X・Y が HAT の座標)、Z = 0 がこの基板の裏面 (HAT の上面から 5.0 mm)
+kicad-cli pcb export step header-to-dsub.kicad_pcb -o "$OUT/header-to-dsub.step" -f --subst-models --no-dnp \
+    --user-origin 110x170mm >/dev/null 2>&1
 ls -1 "$OUT" | sed 's/^/    /'
