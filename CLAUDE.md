@@ -12,12 +12,13 @@ FSAE 車両用の、DEBIX Infinity (i.MX8MP) に載せる HAT。CAN ×2、GNSS (
 |---|---|
 | `pcb/hat-v1/` | **今の設計。** `blocks/` (1 ファイル = 回路図のシート 1 枚 = 基板のブロック 1 つ。回路・配置・配線の表)、`floorplan.py` (割り付けと固定の部品、設計の名前 `NAME`・`TITLE`)、`trunks.py` (ブロックのあいだの幹線)、`spec_table.py` (仕様から書いた接続表)、`fab/parts.csv` (発注型番と LCSC の番号)、`board/` (生成した回路図と基板 `hat.kicad_*`) |
 | `pcb/lvds/` | LVDS の液晶をつなぐ 2 枚の基板。`dsub-to-lcd-v1/` (パネルの側: DE-15 オス → Riverdi の液晶の FPC。3.3 V とバックライトの電源。58 × 21 mm、2 層) と `header-to-dsub-v1/` (DEBIX の側: J10 のフラットケーブル → DE-15 メス。47.7 × 19.6 mm、2 層)。HAT とは別の基板で、それぞれ自分の生成スクリプトを持つ (`design.py`・`gen_sch.py`・`gen_pcb.py`、`./build.sh`、確認だけなら `./build.sh --check`)。`pcb/tools/` は使わない。説明はそれぞれの `README.md`。`header-to-dsub-v1` はピンの割り当てを `dsub-to-lcd-v1/design.py` から読む |
+| `box/` | 箱。`box-v1/` (今の設計。寸法の表 `params.py`、中身の組み立て `stack.py`。説明は `README.md`)、`tools/` (STEP の読み込み、図)。build123d を使う (`~/.venvs/cad`)。基板の道具 `pcb/tools/` とは別 |
 | `pcb/tools/` | 生成・検証・図の道具 (設計をまたいで共通。場所の決まりは `paths.py`) |
 | `pcb/lib/` | `hat.kicad_sym` (生成物)、`hat.pretty/` (自作フットプリント)、`3d/`、`logo/` (シルクに入れるロゴの画像。置く位置は `floorplan.py` の `LOGOS`) |
-| `docs/` | 文書: `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-debix.md`、`mechanical.md`、`design-hat-v1.md` (この設計の記録) |
+| `docs/` | 文書: `spec.md` (仕様と決めたことの理由)、`parts.md` (部品とライブラリの対応)、`pinmap-debix.md`、`mechanical.md`、`design-hat-v1.md` (この設計の記録)、`box-v1.md` (箱の記録) |
 | `pcb/hat-v1/mech/` | DEBIX の 3D データから取った座標 |
 | `out/` | 生成した図や DRC の結果 (git に入れない) |
-| `local/` | 外部のレビューの結果 (git に入れない) |
+| `local/` | 外部のレビューの結果、`3d/` に DEBIX の公式の 3D データ (git に入れない) |
 
 - `pcb/` の下は設計ごとのディレクトリ (`<基板>-v<番号>`。LVDS の 2 枚は `pcb/lvds/` にまとめてある)。新しい版は `pcb/hat-v2/`、ほかの基板はその名前で足す。道具には環境変数 `PCB_DESIGN=hat-v2` のように渡す (既定は `hat-v1`)。
 - 2026-10 に作った最初の基板と古い道具は 2026-12-21 に消した。git のタグ `before-reorg-2026-12-21` に残っている。今の設計は、2026-11-20 からそれをブロックごとの進め方で作り直した物 (経緯は `docs/design-hat-v1.md`)。
@@ -28,7 +29,7 @@ FSAE 車両用の、DEBIX Infinity (i.MX8MP) に載せる HAT。CAN ×2、GNSS (
 ```sh
 python3 pcb/tools/gen_symbols.py                    # pcb/lib/hat.kicad_sym (ピン表を変えたときだけ)
 python3 pcb/tools/gen_footprints.py pcb/lib/hat.pretty   # メーカーの推奨寸法の自作フットプリント (変えたときだけ)
-python3 pcb/tools/gen_models.py                     # pcb/lib/3d の簡易モデル (変えたときだけ)
+python3 pcb/tools/gen_models.py                     # pcb/lib/3d の簡易モデル (VRML と同じ形の STEP。変えたときだけ)
 python3 pcb/tools/build_sch.py                      # 回路図。ERC と照合 3 つ
 python3 pcb/tools/build_pcb.py                      # 白紙から基板 (配置 → ブロックの配線 → 幹線 → GND のベタ → 仕上げ → DRC)
 python3 pcb/tools/build_pcb.py --block can1         # ブロック単体の基板と DRC (out/hat-v1/blocks/)
@@ -53,6 +54,7 @@ python3 pcb/tools/fab.py                            # 製造と実装に出す�
 - 修正前後の比較: `python3 pcb/tools/compare_boards.py <spec.json> out/<名前>.png` (書式は docstring)。
 - 強調は層の色のまま、実際の線幅 +0.1 mm 以下。太い印で下や脇の線を隠さない。
 - 全体の 3D: `kicad-cli pcb render pcb/hat-v1/board/hat.kicad_pcb -o out/top.png --side top -w 2000 -h 1700 --quality high --floor`。
+- 部品つきの STEP (箱の設計用。原点は基板の左下): `kicad-cli pcb export step pcb/hat-v1/board/hat.kicad_pcb -o out/hat-v1/3d/hat.step -f --subst-models --no-dnp --user-origin 100x106mm`。`--subst-models` で自作の簡易モデルは `pcb/lib/3d/*.step` が使われる。
 
 ## 決まり
 
