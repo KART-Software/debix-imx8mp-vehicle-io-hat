@@ -5,13 +5,14 @@
 この基板は HAT の上面から 5.0 mm 上に、HAT と平行に置く。表 (F) がふたの側、裏 (B) が HAT の側なので、
 表から見た座標がそのまま HAT の座標になる。
 
-- 4 層 1.6 mm (表: 信号 / 内層 1: GND / 内層 2: GND / 裏: 信号)。LVDS は幅 0.2 mm・間隔 0.15 mm の対 (差動 約 100 Ω)
+- 2 層 1.6 mm (2026-12-25 に 4 層から変えた)。表も裏も、線の残りは GND のベタ。LVDS は幅 0.2 mm・間隔 0.15 mm の対
+  (2 層では 100 Ω より高い。概算で 約 150 Ω。線が短く遅いので、そのまま使う)
 - J1 (2 × 10 のソケット、Sullins NPPN102AFCN-RC。西の端の 1 列は空き) は裏。HAT の J5 のピンの真上に、同じ番号のパッドが来る
 - J2 (横向きの DE-15、薄型の Adam Tech HD15-SN-24) は表。口は西を向き、つばの前面が X = FLANGE_X
 - LVDS の 5 対は J1 と J2 で並ぶ順が逆 (J1 は東から TX0・TX1・TX2・CLK・TX3、J2 は南から同じ順) なので、1 層では
   交差せずに引けない。横の区間 (J1 から北へ出て西へ) を表、縦の区間 (南へ下りて J2 のピンへ東から入る) を裏に分け、
-  曲がり角で対ごとにビアを 1 組使う。表の区間の下は内層 1、裏の区間の上は内層 2 の GND
-- 5 V は裏 (幅 0.5 mm)。J1 の 1〜3 番から北の帯を西へ、LVDS の曲がり角の北を回って、J2 の北の爪とピンのあいだを西へ、
+  曲がり角で対ごとにビアを 1 組使う。表の区間の下は裏のベタ、裏の区間の上は表のベタが GND
+- 5 V は裏 (幅 0.5 mm)。J1 の 1 番から北へ上がって北の縁の内側を西へ、LVDS の曲がり角の北を回って、J2 の北の爪とピンのあいだを西へ、
   GND の列の西を南へ下り、11 番へ
 """
 import json
@@ -33,9 +34,9 @@ PCB = HERE / f"{NAME}.kicad_pcb"
 FP = Path("/usr/share/kicad/footprints")
 PAGE = (110.0, 170.0)            # ページ座標での HAT の原点 (x = 110 + X、y = 170 − Y)
 
-# 線幅・間隔 (JLCPCB の 4 層の標準条件に収まる値)
+# 線幅・間隔 (JLCPCB の標準条件に収まる値)
 CLEAR = 0.15
-LVDS_W, LVDS_GAP = 0.2, 0.15     # JLC04161H-7628 (表と内層 1 のあいだ 0.21 mm) で差動 約 100 Ω (計算値)
+LVDS_W, LVDS_GAP = 0.2, 0.15     # 2 層 1.6 mm では差動 約 150 Ω (概算)。J1 のパッドのあいだを通すのでこれより太くできない
 HP = (LVDS_W + LVDS_GAP) / 2     # 対の中心から線の中心まで
 PWR_W = 0.5
 VIA = (0.5, 0.3)
@@ -54,7 +55,7 @@ LIB_ROW = 1.90                   # KiCad の足跡 (P2.29x1.90mm) の列の間�
 DSUB_PIN_DRILL = 1.1             # 図面は Ø1.09
 BOARD_WEST = -4.8                # 基板の西の縁。つばの前面 (X −5.55) より 0.75 mm 引いて、箱の内面 (X −5.0) の手前で止める
 SH_DRILL = 3.2
-SH_PAD = (4.0, 4.4)              # 爪の穴のパッド (表・内層、裏 = 爪をはんだ付けする側)
+SH_PAD = (4.0, 4.4)              # 爪の穴のパッド (表、裏 = 爪をはんだ付けする側)
 # ソケット (NPPN102AFCN-RC): 図面の推奨の穴は Ø0.80。穴 Ø0.8、パッド Ø1.35 (標準の足跡のまま)
 # 取り付け穴: HAT の北東の取付穴に共締め (M2.5、Ø2.7 のメッキなし)。北西の取付穴は J2 の爪と金具に重なるので使わない
 MOUNT = {"H1": (61.5, 52.5)}
@@ -100,10 +101,10 @@ def fillets(loop, radius):
 # (ビアは相手の線から 0.15 mm 離すのに 0.325 mm 以上ずらす。そのビアと隣の列の線のすきまで、列の間隔は 1.005 mm が下限)
 LANE0, COL0, PITCH, COL_PITCH = 49.55, 2.8, 1.2, 1.02
 VIA_OFF = 0.33                   # 曲がり角の中心からビアまで (+ は北西、− は南東)
-PWR_Y_EAST, PWR_Y_NORTH, PWR_X_DOWN = 52.0, 55.45, 3.65   # PWR_X_DOWN: 北の爪のパッドの東で、南西へ斜めに下り始める X
+PWR_Y_NORTH, PWR_X_DOWN = 55.45, 3.65   # PWR_Y_NORTH: 5 V が北の縁の内側を西へ進む Y (LVDS の表の線より北。2 層なので、
+# 表の LVDS の下の裏のベタを 5 V で切らない)。 PWR_X_DOWN: 北の爪のパッドの東で、南西へ斜めに下り始める X
 PWR_X_WEST = -3.9                # 5 V が GND の列の西 (基板の縁とのあいだ) を南へ下りる X
 GND_SEEDS = [(48.0, 51.2), (48.0, 54.8), (53.0, 51.2), (57.0, 51.2), (57.0, 55.0)]
-PWR_X_UP = 8.2                   # 5 V が LVDS の曲がり角の北 (北の縁とのあいだ) へ上がり終える X
 
 
 # ---------------------------------------------------------------- USB の小基板 (同じ 1 枚につないで発注し、割って使う)
@@ -273,7 +274,6 @@ def dsub_pads(fp):
             continue
         pad.Padstack().SetMode(pcbnew.PADSTACK.MODE_FRONT_INNER_BACK)
         pad.SetSize(pcbnew.F_Cu, size(SH_PAD[0]))
-        pad.SetSize(pcbnew.PADSTACK.INNER_LAYERS, size(SH_PAD[0]))
         pad.SetSize(pcbnew.B_Cu, size(SH_PAD[1]))
 
 
@@ -419,7 +419,7 @@ def draw_outline(board):
 
 
 def route_usb(board, nets):
-    """小基板。表だけ: 端子の口の面の側の端 → 線の穴。舌の裏と内層には銅を置かない"""
+    """小基板。表だけ: 端子の口の面の側の端 → 線の穴。舌の裏には銅を置かない"""
     holes = {pin: usb_xy(u, v) for pin, u, v in usb_plug.wire_holes()}
     for pin, u, v0, _ in usb_plug.fingers():
         w = PWR_W if pin in ("1", "4") else 0.25
@@ -555,9 +555,7 @@ def route_5v(board, nets):
     p1, p2, p3 = hdr_pin(1), hdr_pin(2), hdr_pin(3)
     track(board, net, [p2, p1, p3], PWR_W, pcbnew.B_Cu)
     d11 = dsub_pin(11)
-    e = PWR_Y_NORTH - PWR_Y_EAST
-    track(board, net, [p1, (p1[0], PWR_Y_EAST - 1.0), (p1[0] - 1.0, PWR_Y_EAST), (PWR_X_UP + e, PWR_Y_EAST),
-                       (PWR_X_UP, PWR_Y_NORTH), (PWR_X_DOWN, PWR_Y_NORTH),
+    track(board, net, [p1, (p1[0], PWR_Y_NORTH - 1.0), (p1[0] - 1.0, PWR_Y_NORTH), (PWR_X_DOWN, PWR_Y_NORTH),
                        (PWR_X_WEST, PWR_Y_NORTH - (PWR_X_DOWN - PWR_X_WEST)),
                        (PWR_X_WEST, d11[1] + 0.6), (PWR_X_WEST + 0.6, d11[1]), d11],
           PWR_W, pcbnew.B_Cu)
@@ -605,15 +603,15 @@ def add_zone(board, net, layer, pts, name, clearance=0.2):
     board.Add(z)
 
 
-COPPER = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+COPPER = (pcbnew.F_Cu, pcbnew.B_Cu)
 
 
 def stitch_vias(board, nets, pitch=2.5):
-    """4 層の GND のベタの全部に、ビアがゆとりを持って収まる格子点にだけビアを打つ"""
+    """表と裏の GND のベタの両方に、ビアがゆとりを持って収まる格子点にだけビアを打つ"""
     zones = [(z, layer) for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetname() == "GND"
              for layer in z.GetLayerSet().Seq()]
     if {l for _, l in zones} != set(COPPER):
-        raise RuntimeError("GND のベタが 4 層の全部に無い")
+        raise RuntimeError("GND のベタが表と裏の両方に無い")
     r = VIA[0] / 2 + 0.3
     holes = [board_xy(p.GetPosition()) for fp in board.GetFootprints() for p in fp.Pads()]
     holes += [board_xy(v.GetPosition()) for v in board.GetTracks() if v.GetClass() == "PCB_VIA"]
@@ -656,7 +654,7 @@ def main():
     pcbnew.SaveBoard(str(PCB), pcbnew.BOARD())
     write_project()                      # SaveBoard が既定値で上書きしたものを戻す
     board = pcbnew.LoadBoard(str(PCB))
-    board.SetCopperLayerCount(4)
+    board.SetCopperLayerCount(2)
     board.GetDesignSettings().SetBoardThickness(pcbnew.FromMM(1.6))
     draw_outline(board)
     nets = build_parts(board)
@@ -688,13 +686,13 @@ def main():
     # 裏 (HAT の側): 組み付けのときの注意
     text(board, "HAT SIDE", 52.5, 54.5, 0.9, layer=pcbnew.B_SilkS)
     text(board, "SPACER 5.0 mm", 52.5, 52.9, 0.8, layer=pcbnew.B_SilkS)
-    # つなぎの縁: 割るための穴のまわりでベタが穴の形にへこまないように、縁に沿ってまっすぐ引いておく (全層)
+    # つなぎの縁: 割るための穴のまわりでベタが穴の形にへこまないように、縁に沿ってまっすぐ引いておく (表と裏)
     (ex, ey0), (_, ey1) = USB_EDGE
     back = 0.5                                               # つなぎの無い所でベタが縁から引く量と同じ (段にならない)
     keepout(board, [(ex - back, ey0), (ex + 0.5, ey0), (ex + 0.5, ey1), (ex - back, ey1)], "tab edge", COPPER,
             fills=True, tracks=False)
-    # ベタ: 4 層とも GND。表と裏は線の残りを埋める
-    for layer, name in zip(COPPER, ("GND top", "GND inner 1", "GND inner 2", "GND bottom")):
+    # ベタ: 表も裏も GND で、線の残りを埋める
+    for layer, name in zip(COPPER, ("GND top", "GND bottom")):
         add_zone(board, nets["GND"], layer, OUTLINE, name,
                  clearance=0.25 if layer in (pcbnew.F_Cu, pcbnew.B_Cu) else 0.2)
     # 作ったばかりの基板は、1 回目に埋めた結果が空になる (KiCad 10。つながりの情報がまだ無く、全部が島として消える)。
