@@ -70,7 +70,8 @@ OUTLINE = [(BOARD_WEST, 27.6), (3.6, 27.6), (3.6, 36.2), (9.7, 36.2), (9.7, 48.9
 
 CORNER_R = 1.0                   # 外形の角の丸み。辺が短い所は辺の半分まで
 CORNER_R_AT = {(65.0, 56.0): 3.0}   # 北東の角は HAT の角 (R 3.0) に合わせる
-USB_CORNER_R = 0.8               # USB の小基板の帯の 4 つの角の丸み (舌は規格の形のまま)
+USB_CORNER_R = 0.8               # USB の小基板の帯の 4 つの角の丸み
+USB_TIP_R = 1.0                  # 舌の先の面取り (0.6 mm) の両端の角の丸み。2 つがつながって、ほぼ R 1.0 の丸い角になる
 
 
 def fillets(loop, radius):
@@ -137,12 +138,13 @@ def panel_loops():
 
 
 def panel_arcs():
-    """丸める角 → (始点, 中点, 終点)。D-sub の基板の角と、USB の小基板の帯の 4 つの角。向きは panel_loops() の外周の順"""
+    """丸める角 → (始点, 中点, 終点)。D-sub の基板の角と、USB の小基板の帯の 4 つの角・舌の先の角。向きは panel_loops() の外周の順"""
     arcs = fillets(OUTLINE, lambda p: CORNER_R_AT.get(p, CORNER_R))
     usb = [usb_xy(u, v) for u, v in usb_plug.outline()]
     ring = usb[1:] + usb[:1]                             # panel_loops() と同じ順
     strip = {usb_xy(u, v) for u, v in usb_plug.outline() if abs(abs(u) - usb_plug.STRIP_W / 2) < 1e-6}
-    arcs.update(fillets(ring, lambda p: USB_CORNER_R if p in strip else 0))
+    tip = {usb_xy(u, v) for u, v in usb_plug.outline() if v > usb_plug.DEPTH - usb_plug.CHAMFER - 1e-6}   # 舌の先の面取りの 4 点
+    arcs.update(fillets(ring, lambda p: USB_CORNER_R if p in strip else USB_TIP_R if p in tip else 0))
     return arcs
 
 
