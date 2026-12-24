@@ -14,7 +14,7 @@ DE-15 の延長ケーブル (オス・メス) で 2 枚をつなぐ。部品は�
 - 取り付け穴は 1 つ (H1、M2.5、Ø2.7 のメッキ穴)。HAT の取付穴と同じく、両面の露出したパッド (Ø5.4) を GND につないである。HAT の北東の取付穴に 5.0 mm のスペーサで共締めする。
   西の端は、J2 を箱の壁にジャックスクリューで留めて支える。J1 が J5 から抜けるのも、この 2 か所で止まる
 - 表のシルクに KART のロゴ (北の帯の西寄り。HAT と同じ幅 21 mm。HAT と同じ画像 `pcb/lib/logo/kart.png`)。
-- 表のシルクに基板の名前・版・日付 (`LVDS D-sub v2  2026-12`。ロゴの東) と J2 のための注意 (`DO NOT CONNECT TO VGA DISPLAY`。J2 の本体の東に縦書き 3 行。
+- 表のシルクに基板の名前・版・日付 (`LVDS D-sub v2  2026-12`。ロゴの東) と J2 のための注意 (`DO NOT CONNECT TO VGA DISPLAY`。J2 の本体の東に縦書き 2 行。
   J2 は DE-15 だが VGA のピン配置ではなく、5 V と LVDS が出ている)
 
 KiCad のファイル (`header-to-dsub.kicad_sch` / `.kicad_pcb` / `.kicad_pro`、`lib/`) は `design.py` から生成する。
