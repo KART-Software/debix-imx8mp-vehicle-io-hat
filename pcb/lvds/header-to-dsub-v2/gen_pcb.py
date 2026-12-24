@@ -12,7 +12,7 @@
 - LVDS の 5 対は J1 と J2 で並ぶ順が逆 (J1 は東から TX0・TX1・TX2・CLK・TX3、J2 は南から同じ順) なので、1 層では
   交差せずに引けない。横の区間 (J1 から北へ出て西へ) を表、縦の区間 (南へ下りて J2 のピンへ東から入る) を裏に分け、
   曲がり角で対ごとにビアを 1 組使う。表の区間の下は裏のベタ、裏の区間の上は表のベタが GND
-- 5 V は裏 (幅 0.5 mm)。J1 の 1 番から北へ上がって北の縁の内側を西へ、LVDS の曲がり角の北を回って、J2 の北の爪とピンのあいだを西へ、
+- 5 V は表 (幅 0.5 mm。2 層なので裏のベタを切らないように表に置く)。J1 の 1 番から北へ上がって北の縁の内側を西へ、LVDS の曲がり角の北を回って、J2 の北の爪とピンのあいだを西へ、
   GND の列の西を南へ下り、11 番へ
 """
 import json
@@ -459,7 +459,7 @@ def warning_mark(board, x, y, side=2.0, layer=pcbnew.F_SilkS, rot=0):
     turn = (lambda dx, dy: (x - dy, y + dx)) if rot == 90 else (lambda dx, dy: (x + dx, y + dy))
     top, bl, br = turn(0, h * 2 / 3), turn(-side / 2, -h / 3), turn(side / 2, -h / 3)
     silk_lines(board, [top, br, bl, top], layer, 0.15)
-    text(board, "!", *turn(0, -0.05), 0.8, layer=layer, rot=rot)
+    text(board, "!", *turn(0, -0.05), 1.0, layer=layer, rot=rot)
 
 
 # ---------------------------------------------------------------- 配線
@@ -548,17 +548,17 @@ def route_lvds(board, nets):
 
 
 def route_5v(board, nets):
-    """裏。J1 の 1・2・3 番をつなぎ、1 番から北の帯を西へ、LVDS の曲がり角の北を回って J2 の北の爪のパッドに沿って南西へ斜めに、爪とピンのあいだを
+    """表 (2 層なので、表の LVDS の下と曲がり角のまわりの裏のベタを切らないように、裏には置かない)。J1 の 1・2・3 番をつなぎ、1 番から北の帯を西へ、LVDS の曲がり角の北を回って J2 の北の爪のパッドに沿って南西へ斜めに、爪とピンのあいだを
     基板の西の縁の手前まで下り、GND の列 (11〜15 番) の西 (基板の縁とのあいだ) を南へ下って 11 番へ。
     列のあいだ (1.98 mm) はパッドのすき間が 0.38 mm しかなく、0.5 mm の線は通らない"""
     net = nets["+5V"]
     p1, p2, p3 = hdr_pin(1), hdr_pin(2), hdr_pin(3)
-    track(board, net, [p2, p1, p3], PWR_W, pcbnew.B_Cu)
+    track(board, net, [p2, p1, p3], PWR_W, pcbnew.F_Cu)
     d11 = dsub_pin(11)
     track(board, net, [p1, (p1[0], PWR_Y_NORTH - 1.0), (p1[0] - 1.0, PWR_Y_NORTH), (PWR_X_DOWN, PWR_Y_NORTH),
                        (PWR_X_WEST, PWR_Y_NORTH - (PWR_X_DOWN - PWR_X_WEST)),
                        (PWR_X_WEST, d11[1] + 0.6), (PWR_X_WEST + 0.6, d11[1]), d11],
-          PWR_W, pcbnew.B_Cu)
+          PWR_W, pcbnew.F_Cu)
 
 
 def keepout(board, pts, name, layers, fills=False, tracks=True, vias=False):
@@ -669,23 +669,23 @@ def main():
     # シルク (表 = ふたの側。箱のふたを開けると見える)。注意書きは J2 の本体の東の空き (縦書き 2 行、南に注意の印)、
     # 北の帯はロゴと、その東に名前・日付・説明
     for k, line in enumerate(J2_WARNING):
-        text(board, line, 4.8 + 1.55 * k, 46.9, 0.8, rot=90)
-    warning_mark(board, 5.6, 39.9, side=2.0, rot=90)
-    text(board, f"{BOARD_NAME}  {BOARD_DATE}", 41.6, 53.4, 0.8)
-    text(board, BOARD_DESC, 41.6, 51.8, 0.8)
+        text(board, line, 4.55 + 1.75 * k, 47.5, 1.0, rot=90)
+    warning_mark(board, 5.45, 38.9, side=2.4, rot=90)
+    text(board, f"{BOARD_NAME}  {BOARD_DATE}", 42.6, 53.3, 1.0)
+    text(board, BOARD_DESC, 42.6, 51.5, 1.0)
     # KART のロゴ (HAT と同じ画像と道具 pcb/tools/logo.py)。北の帯の西寄り
     for s in kart_logo(board, *LOGO):
         board.Add(s)
     p1 = hdr_pin(1)
     silk_lines(board, [(p1[0] + 1.0, p1[1] + 0.9), (p1[0] + 1.0, p1[1] - 0.9)], width=0.2)     # J1 の 1 番の脇の印
     # USB の小基板: 肩に 1 番 (VBUS) と 4 番 (GND) の印
-    text(board, "V", *usb_xy(-usb_plug.STRIP_W / 2 + 1.0, -usb_plug.STRIP / 2), 0.8)
-    text(board, "G", *usb_xy(usb_plug.STRIP_W / 2 - 1.0, -usb_plug.STRIP / 2), 0.8)
+    text(board, "V", *usb_xy(-usb_plug.STRIP_W / 2 + 1.0, -usb_plug.STRIP / 2), 1.0)
+    text(board, "G", *usb_xy(usb_plug.STRIP_W / 2 - 1.0, -usb_plug.STRIP / 2), 1.0)
     for ref in ("J1", "J2", "J3", "J4"):
         board.FindFootprintByReference(ref).Reference().SetVisible(False)
     # 裏 (HAT の側): 組み付けのときの注意
-    text(board, "HAT SIDE", 52.5, 54.5, 0.9, layer=pcbnew.B_SilkS)
-    text(board, "SPACER 5.0 mm", 52.5, 52.9, 0.8, layer=pcbnew.B_SilkS)
+    text(board, "HAT SIDE", 52.5, 54.4, 1.0, layer=pcbnew.B_SilkS)
+    text(board, "SPACER 5.0 mm", 52.5, 52.6, 1.0, layer=pcbnew.B_SilkS)
     # つなぎの縁: 割るための穴のまわりでベタが穴の形にへこまないように、縁に沿ってまっすぐ引いておく (表と裏)
     (ex, ey0), (_, ey1) = USB_EDGE
     back = 0.5                                               # つなぎの無い所でベタが縁から引く量と同じ (段にならない)
