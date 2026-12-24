@@ -41,6 +41,18 @@
 
 寸法と DEBIX との位置関係は [docs/mechanical.md](docs/mechanical.md)。
 
+## 配線
+
+3 層を重ねた図。赤が部品面、緑が内層 2、青が裏面。GND のベタは抜いて描いてある (内層 1 は全面が GND)。目盛りは mm で、部品面から見て左下が原点。部品の輪郭は、部品面が実線、裏面が破線。
+
+![配線の全体](docs/img/route-all.png)
+
+| 部品面 | 内層 2 | 裏面 |
+|---|---|---|
+| ![部品面](docs/img/route-f.png) | ![内層 2](docs/img/route-in2.png) | ![裏面](docs/img/route-b.png) |
+
+配置と配線の考え方は [docs/design-hat-v1.md](docs/design-hat-v1.md)。
+
 ## コネクタ
 
 | 番号 | 用途 | 型番 |
