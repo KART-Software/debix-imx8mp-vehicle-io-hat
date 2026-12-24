@@ -97,8 +97,9 @@ PARTS = [
               "Board is 1.6 mm, so glue a 0.5 mm plastic shim on the back of the tongue. No copper on the back of the tongue"),
     part("J4", "lvds_dsub:USB_WIRES", "USB wires", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", dict(USB),
          note="Four wire holes (2.54 mm pitch) on the strip that stays outside the receptacle. Solder the wires to the modem here"),
-    # 基板の取り付け穴 (HAT の北東の取付穴に 5.0 mm のスペーサで共締め、M2.5)
-    part("H1", "Mechanical:MountingHole", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5", {}),
+    # 基板の取り付け穴 (HAT の北東の取付穴に 5.0 mm のスペーサで共締め、M2.5)。HAT の取付穴と同じく、
+    # メッキした穴と両面の露出したパッド (基板の縁が近いので Ø4.6) を GND につなぐ
+    part("H1", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {"1": "GND"}),
 ]
 
 
@@ -150,9 +151,10 @@ def check():
     for pin, net in USB.items():
         if sorted(N.get(net, [])) != [("J3", pin), ("J4", pin)]:
             errs.append(f"{net} が J3 と J4 の {pin} 番どうしでない: {N.get(net)}")
-    for net in ("+5V", "GND"):
-        if {r for r, _ in N.get(net, [])} != {"J1", "J2"}:
-            errs.append(f"{net} が J1 と J2 の両方にない")
+    # 取り付け穴 H1 のパッドは GND
+    for net, want in (("+5V", {"J1", "J2"}), ("GND", {"J1", "J2", "H1"})):
+        if {r for r, _ in N.get(net, [])} != want:
+            errs.append(f"{net} の端が {sorted(want)} でない")
     return errs
 
 

@@ -58,6 +58,7 @@ SH_PAD = (4.0, 4.4)              # 爪の穴のパッド (表・内層、裏 = �
 # ソケット (NPPN102AFCN-RC): 図面の推奨の穴は Ø0.80。穴 Ø0.8、パッド Ø1.35 (標準の足跡のまま)
 # 取り付け穴: HAT の北東の取付穴に共締め (M2.5、Ø2.7 のメッキなし)。北西の取付穴は J2 の爪と金具に重なるので使わない
 MOUNT = {"H1": (61.5, 52.5)}
+MOUNT_PAD_D = 4.6                # 取り付け穴の露出したパッド (GND) の径。縁まで 0.3 mm 残す
 MOUNT_KEEP_R = 3.0               # スペーサ (対辺 5 mm) とねじの頭が乗る半径。表と裏に線とビアを通さない
 
 # 外形 (HAT の座標、反時計回り)。南の縁は J5 の南の電解コンデンサ (Y 44.3 まで、高さ 7.7 mm) とインダクタ
@@ -66,6 +67,29 @@ MOUNT_KEEP_R = 3.0               # スペーサ (対辺 5 mm) とねじの頭が
 OUTLINE = [(BOARD_WEST, 27.6), (3.6, 27.6), (3.6, 36.2), (11.0, 36.2), (11.0, 48.9), (25.2, 48.9), (25.2, 45.3),
            (45.1, 45.3), (46.5, 46.7), (46.5, 49.9), (65.0, 49.9),
            (65.0, 56.0), (14.5, 56.0), (14.5, 57.6), (BOARD_WEST, 57.6)]
+
+CORNER_R = 1.0                   # 外形の角の丸み。辺が短い所は辺の半分まで
+CORNER_R_AT = {(11.0, 36.2): 0.4}   # つなぎ (Y 36.7 から) の手前の角は小さく
+
+
+def corner_arcs():
+    """D-sub の基板の外形の角 → (丸めの始点, 中点, 終点)。反時計回りの向き"""
+    out = {}
+    n = len(OUTLINE)
+    for i, p in enumerate(OUTLINE):
+        a, b = OUTLINE[i - 1], OUTLINE[(i + 1) % n]
+        la, lb = math.dist(a, p), math.dist(p, b)
+        ua, ub = ((a[0] - p[0]) / la, (a[1] - p[1]) / la), ((b[0] - p[0]) / lb, (b[1] - p[1]) / lb)
+        half = math.acos(max(-1.0, min(1.0, ua[0] * ub[0] + ua[1] * ub[1]))) / 2   # 角の内側の角度の半分
+        r = min(CORNER_R_AT.get(p, CORNER_R), min(la, lb) / 2 * math.tan(half))
+        t = r / math.tan(half)                               # 角から丸めの端まで
+        bis = (ua[0] + ub[0], ua[1] + ub[1])
+        bl = math.hypot(*bis)
+        d = r / math.sin(half) - r                           # 角から丸めの中点まで
+        out[p] = ((p[0] + ua[0] * t, p[1] + ua[1] * t), (p[0] + bis[0] / bl * d, p[1] + bis[1] / bl * d),
+                  (p[0] + ub[0] * t, p[1] + ub[1] * t))
+    return out
+
 
 # LVDS の通り道: 対 i (西のピンから TX3・CLK・TX2・TX1・TX0) は、表で Y = LANE0 + i × PITCH を西へ進み、
 # X = COL0 + i × PITCH の曲がり角でビアを通って裏へ移り、南へ下りる
@@ -320,20 +344,32 @@ def build_parts(board):
         else:
             fp.SetPosition(xy(*MOUNT[p["ref"]]))
             fp.Reference().SetVisible(False)
+            for q in fp.Pads():                              # 標準の Ø5.4 は南の縁 (穴の中心から 2.6 mm) にかかる
+                for layer in (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu):
+                    q.SetSize(layer, size(MOUNT_PAD_D))
     return nets
 
 
 # ---------------------------------------------------------------- 図形・文字
 
 def draw_outline(board):
+    arcs = corner_arcs()
     for loop in panel_loops():
         for a, b in zip(loop, loop[1:] + loop[:1]):
-            s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
-            s.SetStart(xy(*a))
-            s.SetEnd(xy(*b))
-            s.SetLayer(pcbnew.Edge_Cuts)
-            s.SetWidth(pcbnew.FromMM(0.1))
-            board.Add(s)
+            p0, p1 = arcs[a][2] if a in arcs else a, arcs[b][0] if b in arcs else b
+            if math.dist(p0, p1) > 1e-6:                     # 両端の丸めで辺が無くなる所は線を引かない
+                s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
+                s.SetStart(xy(*p0))
+                s.SetEnd(xy(*p1))
+                s.SetLayer(pcbnew.Edge_Cuts)
+                s.SetWidth(pcbnew.FromMM(0.1))
+                board.Add(s)
+            if b in arcs:
+                s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_ARC)
+                s.SetArcGeometry(*(xy(*q) for q in arcs[b]))
+                s.SetLayer(pcbnew.Edge_Cuts)
+                s.SetWidth(pcbnew.FromMM(0.1))
+                board.Add(s)
     # つなぎを割るための穴 (回路図に無い、基板だけの足跡)
     fp = pcbnew.FOOTPRINT(board)
     fp.SetReference("MB1")

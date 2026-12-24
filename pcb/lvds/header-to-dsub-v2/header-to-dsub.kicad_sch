@@ -1448,9 +1448,13 @@
 				)
 			)
 		)
-		(symbol "Mechanical:MountingHole"
+		(symbol "Mechanical:MountingHole_Pad"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 1.016)
+				(hide yes)
 			)
 			(exclude_from_sim no)
 			(in_bom no)
@@ -1458,7 +1462,7 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "H"
-				(at 0 5.08 0)
+				(at 0 6.35 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -1467,8 +1471,8 @@
 					)
 				)
 			)
-			(property "Value" "MountingHole"
-				(at 0 3.175 0)
+			(property "Value" "MountingHole_Pad"
+				(at 0 4.445 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -1499,7 +1503,7 @@
 					)
 				)
 			)
-			(property "Description" "Mounting Hole without connection"
+			(property "Description" "Mounting Hole with connection"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1521,7 +1525,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "MountingHole*"
+			(property "ki_fp_filters" "MountingHole*Pad*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1532,9 +1536,9 @@
 					)
 				)
 			)
-			(symbol "MountingHole_0_1"
+			(symbol "MountingHole_Pad_0_1"
 				(circle
-					(center 0 0)
+					(center 0 1.27)
 					(radius 1.27)
 					(stroke
 						(width 1.27)
@@ -1542,6 +1546,26 @@
 					)
 					(fill
 						(type none)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_1_1"
+				(pin input line
+					(at 0 -2.54 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
 					)
 				)
 			)
@@ -2333,8 +2357,8 @@
 		(uuid "b82b885a-9939-5bed-8e86-2c0ebeba9dbb")
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 193.04 132.08 0)
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 193.04 129.54 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -2342,7 +2366,7 @@
 		(dnp no)
 		(uuid "58eb8c03-2015-5d86-9e01-a886b249bf3f")
 		(property "Reference" "H1"
-			(at 193.04 127 0)
+			(at 193.04 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2350,14 +2374,70 @@
 			)
 		)
 		(property "Value" "M2.5"
-			(at 193.04 128.905 0)
+			(at 193.04 125.095 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5"
+		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5_Pad"
+			(at 193.04 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 193.04 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d9484631-cc24-5051-b400-8c9cd5431b80")
+		)
+		(instances
+			(project "header-to-dsub"
+				(path "/0df4279d-4d0e-5167-934f-bf0e16dfaea6"
+					(reference "H1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 193.04 132.08 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "51f3f372-1792-52aa-a7b8-51010cc70650")
+		(property "Reference" "#PWR007"
+			(at 193.04 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 193.04 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
 			(at 193.04 132.08 0)
 			(effects
 				(font
@@ -2375,25 +2455,28 @@
 				(hide yes)
 			)
 		)
+		(pin "1"
+			(uuid "8ca930bf-2256-5be4-a152-bbe625ec11c4")
+		)
 		(instances
 			(project "header-to-dsub"
 				(path "/0df4279d-4d0e-5167-934f-bf0e16dfaea6"
-					(reference "H1")
+					(reference "#PWR007")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(text "H1: 基板の取り付け穴 (M2.5、HAT の北東の取付穴に 5.0 mm のスペーサで共締め)"
+	(text "H1: 基板の取り付け穴 (M2.5、HAT の北東の取付穴に 5.0 mm のスペーサで共締め)。パッドは GND"
 		(exclude_from_sim no)
-		(at 147.32 124.46 0)
+		(at 147.32 121.92 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "fa95771c-23e3-5d1b-b58b-9f6a3d79ee8b")
+		(uuid "c516772d-5aa7-5ce5-b1bf-dcfaa37a0ff8")
 	)
 	(wire
 		(pts

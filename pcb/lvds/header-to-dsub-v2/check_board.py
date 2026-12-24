@@ -218,8 +218,9 @@ def main():
     (pad,) = list(h1.Pads())
     hx, hy = here(pad.GetPosition())
     if math.dist((hx, hy), MOUNT_HOLE) > 0.01 or abs(mm(pad.GetDrillSize().x) - 2.7) > 1e-3 or \
-            pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:
-        errs.append(f"H1: HAT の北東の取付穴の真上の、メッキなしの Ø2.7 でない ({hx:.2f}, {hy:.2f})")
+            pad.GetAttribute() != pcbnew.PAD_ATTRIB_PTH or pad.GetNetname() != "GND" or \
+            abs(mm(pad.GetSize(pcbnew.F_Cu).x) - 4.6) > 1e-3:
+        errs.append(f"H1: HAT の北東の取付穴の真上の、GND につないだ Ø2.7 のメッキ穴 (パッド Ø4.6) でない ({hx:.2f}, {hy:.2f})")
     hat_hole = min((on_hat(p.GetPosition()) for fp in hat.GetFootprints() if fp.GetReference().startswith("H")
                     for p in fp.Pads()), key=lambda q: math.dist(q, MOUNT_HOLE))
     if math.dist(hat_hole, MOUNT_HOLE) > 0.01:
@@ -233,16 +234,19 @@ def main():
             errs.append(f"H1: 穴のまわり {MOUNT_CLEAR_R} mm に {t.GetNetname()} の線かビアがある ({near:.2f} mm)")
 
     # 外形・ソケットの本体と、HAT の背の高い部品
-    segs = [(here(s.GetStart()), here(s.GetEnd())) for s in b.GetDrawings()
-            if s.GetClass() == "PCB_SHAPE" and s.GetLayer() == pcbnew.Edge_Cuts]
+    # (始点, 終点, 途中の点)。丸めた角は中点を足して折れ線にする
+    segs = [(here(s.GetStart()), here(s.GetEnd()), [here(s.GetArcMid())] if s.GetShape() == pcbnew.SHAPE_T_ARC else [])
+            for s in b.GetDrawings() if s.GetClass() == "PCB_SHAPE" and s.GetLayer() == pcbnew.Edge_Cuts]
     loops = []
     while segs:
         cur = segs.pop(0)
-        loop = [cur[0]]
+        loop = [cur[0]] + cur[2]
         while math.dist(cur[1], loop[0]) > 1e-3:
-            nxt = next(s for s in segs if math.dist(s[0], cur[1]) < 1e-3)
+            nxt = next(s for s in segs if min(math.dist(s[0], cur[1]), math.dist(s[1], cur[1])) < 1e-3)
             segs.remove(nxt)
-            loop.append(nxt[0])
+            if math.dist(nxt[0], cur[1]) > 1e-3:             # 円弧は描いた向きと逆に保存されることがある
+                nxt = (nxt[1], nxt[0], nxt[2])
+            loop += [nxt[0]] + nxt[2]
             cur = nxt
         loops.append(loop)
     panel = max(loops, key=lambda l: max(p[0] for p in l) - min(p[0] for p in l))
