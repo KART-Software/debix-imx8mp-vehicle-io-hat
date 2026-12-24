@@ -69,20 +69,22 @@ OUTLINE = [(BOARD_WEST, 27.6), (3.6, 27.6), (3.6, 36.2), (9.7, 36.2), (9.7, 48.9
            (65.0, 56.0), (3.6, 56.0), (3.6, 57.6), (BOARD_WEST, 57.6)]
 
 CORNER_R = 1.0                   # 外形の角の丸み。辺が短い所は辺の半分まで
-CORNER_R_AT = {(9.7, 36.2): 0.4,   # つなぎ (Y 36.7 から) の手前の角は小さく
-               (65.0, 56.0): 3.0}   # 北東の角は HAT の角 (R 3.0) に合わせる
+CORNER_R_AT = {(65.0, 56.0): 3.0}   # 北東の角は HAT の角 (R 3.0) に合わせる
+USB_CORNER_R = 0.8               # USB の小基板の帯の 4 つの角の丸み (舌は規格の形のまま)
 
 
-def corner_arcs():
-    """D-sub の基板の外形の角 → (丸めの始点, 中点, 終点)。反時計回りの向き"""
+def fillets(loop, radius):
+    """閉じた折れ線 loop の角 → (丸めの始点, 中点, 終点)。radius(p) がその角の丸み (0 なら丸めない)。向きは loop の順"""
     out = {}
-    n = len(OUTLINE)
-    for i, p in enumerate(OUTLINE):
-        a, b = OUTLINE[i - 1], OUTLINE[(i + 1) % n]
+    n = len(loop)
+    for i, p in enumerate(loop):
+        if radius(p) <= 0:
+            continue
+        a, b = loop[i - 1], loop[(i + 1) % n]
         la, lb = math.dist(a, p), math.dist(p, b)
         ua, ub = ((a[0] - p[0]) / la, (a[1] - p[1]) / la), ((b[0] - p[0]) / lb, (b[1] - p[1]) / lb)
         half = math.acos(max(-1.0, min(1.0, ua[0] * ub[0] + ua[1] * ub[1]))) / 2   # 角の内側の角度の半分
-        r = min(CORNER_R_AT.get(p, CORNER_R), min(la, lb) / 2 * math.tan(half))
+        r = min(radius(p), min(la, lb) / 2 * math.tan(half))
         t = r / math.tan(half)                               # 角から丸めの端まで
         bis = (ua[0] + ub[0], ua[1] + ub[1])
         bl = math.hypot(*bis)
@@ -105,10 +107,10 @@ PWR_X_UP = 10.7                  # 5 V が LVDS の曲がり角の北 (北の縁
 # ---------------------------------------------------------------- USB の小基板 (同じ 1 枚につないで発注し、割って使う)
 # D-sub の基板の西のかたまりの東の空きに置く。舌の先が東 (+X)、帯の後ろの縁が D-sub の基板の縁 (X 9.7) から 2.0 mm。
 # 置き場所は発注のためだけで、HAT の座標に意味は無い (使うときは DEBIX の USB の口に挿す)
-USB_ORG = (14.7, 37.0)           # 舌の付け根の中心 (usb_plug の原点)
+USB_ORG = (14.7, 39.4)           # 舌の付け根の中心 (usb_plug の原点)
 TAB_GAP = 2.0                    # 2 枚のあいだのルーターの溝
 USB_EDGE = ((9.7, 36.2), (9.7, 48.9))   # つなぐ相手の D-sub の基板の縁 (OUTLINE の続いた 2 点)
-TABS = [(36.7, 39.7), (41.2, 44.2)]   # つなぎ (Y の範囲)。帯の北の半分 (南の半分は D-sub の基板の切り欠きの前で、相手が無い)
+TABS = [(37.7, 40.7), (42.4, 45.4)]   # つなぎ (Y の範囲)。どちらの基板の角からも 1.5 mm 離す (帯の南の半分は D-sub の基板の切り欠きの前で、相手が無い)
 BITE_D, BITE_PITCH, BITE_IN = 0.5, 0.75, 0.15   # 割るための穴 (メッキなし)。縁の線から BITE_IN だけつなぎの側
 
 
@@ -132,6 +134,16 @@ def panel_loops():
     outer = OUTLINE[:i + 1] + [(x0, ta0), (x1, ta0)] + ring + [(x1, tb1), (x0, tb1)] + OUTLINE[i + 1:]
     slot = [(x0, ta1), (x1, ta1), (x1, tb0), (x0, tb0)]
     return [outer, slot]
+
+
+def panel_arcs():
+    """丸める角 → (始点, 中点, 終点)。D-sub の基板の角と、USB の小基板の帯の 4 つの角。向きは panel_loops() の外周の順"""
+    arcs = fillets(OUTLINE, lambda p: CORNER_R_AT.get(p, CORNER_R))
+    usb = [usb_xy(u, v) for u, v in usb_plug.outline()]
+    ring = usb[1:] + usb[:1]                             # panel_loops() と同じ順
+    strip = {usb_xy(u, v) for u, v in usb_plug.outline() if abs(abs(u) - usb_plug.STRIP_W / 2) < 1e-6}
+    arcs.update(fillets(ring, lambda p: USB_CORNER_R if p in strip else 0))
+    return arcs
 
 
 def bite_holes():
@@ -350,8 +362,22 @@ def build_parts(board):
 
 # ---------------------------------------------------------------- 図形・文字
 
+LOGO = (52.9, 52.65, 10.0)       # ロゴの中心 (HAT の座標) と幅 (mm)。高さは画像の比で 1.66 mm
+
+
+def kart_logo(board, x, y, width):
+    """pcb/lib/logo/kart.png をシルクの多角形にする。HAT の道具 (pcb/tools/logo.py) を借りる"""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+    import logo
+    import pcb as hat_pcb
+    # logo.shapes は HAT の基板の置き方 (KiCad 上の原点) で置くので、この基板の置き方との差を足す
+    at = xy(x, y)
+    return logo.shapes(board, "kart.png", pcbnew.ToMM(at.x) - hat_pcb.ORIGIN_X,
+                       hat_pcb.ORIGIN_Y + hat_pcb.HEIGHT - pcbnew.ToMM(at.y), width, 0, "F")
+
+
 def draw_outline(board):
-    arcs = corner_arcs()
+    arcs = panel_arcs()
     for loop in panel_loops():
         for a, b in zip(loop, loop[1:] + loop[:1]):
             p0, p1 = arcs[a][2] if a in arcs else a, arcs[b][0] if b in arcs else b
@@ -644,11 +670,14 @@ def main():
     t = text(board, J2_WARNING, 34.5, 51.6, 1.0)
     bb = t.GetEffectiveTextShape().BBox()
     warning_mark(board, board_xy(bb.GetOrigin())[0] - 1.8, 51.45, side=2.4)
+    # KART のロゴ (HAT と同じ画像と道具 pcb/tools/logo.py)。北の帯の東、注意書きと取り付け穴のあいだ
+    for s in kart_logo(board, *LOGO):
+        board.Add(s)
     p1 = hdr_pin(1)
     silk_lines(board, [(p1[0] + 1.0, p1[1] + 0.9), (p1[0] + 1.0, p1[1] - 0.9)], width=0.2)     # J1 の 1 番の脇の印
     # USB の小基板: 肩に 1 番 (VBUS) と 4 番 (GND) の印
-    text(board, "V", *usb_xy(-usb_plug.STRIP_W / 2 + 0.75, -usb_plug.STRIP + 0.75), 0.8)
-    text(board, "G", *usb_xy(usb_plug.STRIP_W / 2 - 0.75, -usb_plug.STRIP + 0.75), 0.8)
+    text(board, "V", *usb_xy(-usb_plug.STRIP_W / 2 + 1.0, -usb_plug.STRIP / 2), 0.8)
+    text(board, "G", *usb_xy(usb_plug.STRIP_W / 2 - 1.0, -usb_plug.STRIP / 2), 0.8)
     for ref in ("J1", "J2", "J3", "J4"):
         board.FindFootprintByReference(ref).Reference().SetVisible(False)
     # 裏 (HAT の側): 組み付けのときの注意
