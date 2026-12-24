@@ -687,6 +687,11 @@ def main():
     # 裏 (HAT の側): 組み付けのときの注意
     text(board, "HAT SIDE", 52.5, 54.5, 0.9, layer=pcbnew.B_SilkS)
     text(board, "SPACER 5.0 mm", 52.5, 52.9, 0.8, layer=pcbnew.B_SilkS)
+    # つなぎの縁: 割るための穴のまわりでベタが穴の形にへこまないように、縁に沿ってまっすぐ引いておく (全層)
+    (ex, ey0), (_, ey1) = USB_EDGE
+    back = BITE_D / 2 - BITE_IN + 0.35                       # 穴の西の端 + 穴とのすき間 0.25 + 余裕 0.1
+    keepout(board, [(ex - back, ey0), (ex + 0.5, ey0), (ex + 0.5, ey1), (ex - back, ey1)], "tab edge", COPPER,
+            fills=True, tracks=False)
     # ベタ: 4 層とも GND。表と裏は線の残りを埋める
     for layer, name in zip(COPPER, ("GND top", "GND inner 1", "GND inner 2", "GND bottom")):
         add_zone(board, nets["GND"], layer, OUTLINE, name,
