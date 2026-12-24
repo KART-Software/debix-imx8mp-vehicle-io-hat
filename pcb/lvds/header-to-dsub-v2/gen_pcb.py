@@ -101,7 +101,7 @@ def fillets(loop, radius):
 LANE0, COL0, PITCH, COL_PITCH = 49.55, 2.8, 1.2, 1.02
 VIA_OFF = 0.33                   # 曲がり角の中心からビアまで (+ は北西、− は南東)
 PWR_Y_EAST, PWR_Y_NORTH, PWR_X_DOWN = 52.0, 55.45, 3.65   # PWR_X_DOWN: 北の爪のパッドの東で、南西へ斜めに下り始める X
-PWR_Y_WEST, PWR_X_WEST = 51.0, -3.9   # 5 V が J2 のピンの北を西へ進む Y と、GND の列の西 (基板の縁とのあいだ) を南へ下りる X
+PWR_X_WEST = -3.9                # 5 V が GND の列の西 (基板の縁とのあいだ) を南へ下りる X
 GND_SEEDS = [(48.0, 51.2), (48.0, 54.8), (53.0, 51.2), (57.0, 51.2), (57.0, 55.0)]
 PWR_X_UP = 8.2                   # 5 V が LVDS の曲がり角の北 (北の縁とのあいだ) へ上がり終える X
 
@@ -547,8 +547,8 @@ def route_lvds(board, nets):
 
 
 def route_5v(board, nets):
-    """裏。J1 の 1・2・3 番をつなぎ、1 番から北の帯を西へ、LVDS の曲がり角の北を回って J2 の北の爪のパッドに沿って南西へ斜めに下り、
-    爪とピンのあいだを西へ、GND の列 (11〜15 番) の西 (基板の縁とのあいだ) を南へ下って 11 番へ。
+    """裏。J1 の 1・2・3 番をつなぎ、1 番から北の帯を西へ、LVDS の曲がり角の北を回って J2 の北の爪のパッドに沿って南西へ斜めに、爪とピンのあいだを
+    基板の西の縁の手前まで下り、GND の列 (11〜15 番) の西 (基板の縁とのあいだ) を南へ下って 11 番へ。
     列のあいだ (1.98 mm) はパッドのすき間が 0.38 mm しかなく、0.5 mm の線は通らない"""
     net = nets["+5V"]
     p1, p2, p3 = hdr_pin(1), hdr_pin(2), hdr_pin(3)
@@ -557,8 +557,8 @@ def route_5v(board, nets):
     e = PWR_Y_NORTH - PWR_Y_EAST
     track(board, net, [p1, (p1[0], PWR_Y_EAST - 1.0), (p1[0] - 1.0, PWR_Y_EAST), (PWR_X_UP + e, PWR_Y_EAST),
                        (PWR_X_UP, PWR_Y_NORTH), (PWR_X_DOWN, PWR_Y_NORTH),
-                       (PWR_X_DOWN - (PWR_Y_NORTH - PWR_Y_WEST), PWR_Y_WEST), (PWR_X_WEST + 0.5, PWR_Y_WEST),
-                       (PWR_X_WEST, PWR_Y_WEST - 0.5), (PWR_X_WEST, d11[1] + 0.6), (PWR_X_WEST + 0.6, d11[1]), d11],
+                       (PWR_X_WEST, PWR_Y_NORTH - (PWR_X_DOWN - PWR_X_WEST)),
+                       (PWR_X_WEST, d11[1] + 0.6), (PWR_X_WEST + 0.6, d11[1]), d11],
           PWR_W, pcbnew.B_Cu)
 
 
