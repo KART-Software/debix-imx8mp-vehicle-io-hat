@@ -6,7 +6,7 @@
 表から見た座標がそのまま HAT の座標になる。
 
 - 4 層 1.6 mm (表: 信号 / 内層 1: GND / 内層 2: GND / 裏: 信号)。LVDS は幅 0.2 mm・間隔 0.15 mm の対 (差動 約 100 Ω)
-- J1 (2 × 9 のソケット、Samtec MMS-109-01-L-DV) は裏。HAT の J5 のピンの真上に、同じ番号のパッドが来る
+- J1 (2 × 10 のソケット、Sullins NPPN102AFCN-RC。西の端の 1 列は空き) は裏。HAT の J5 のピンの真上に、同じ番号のパッドが来る
 - J2 (横向きの DE-15、Amphenol ICD15S13E4GX00LF) は表。口は西を向き、つばの前面が X = FLANGE_X
 - LVDS の 5 対は J1 と J2 で並ぶ順が逆 (J1 は東から TX0・TX1・TX2・CLK・TX3、J2 は南から同じ順) なので、1 層では
   交差せずに引けない。横の区間 (J1 から北へ出て西へ) を表、縦の区間 (南へ下りて J2 のピンへ東から入る) を裏に分け、
@@ -52,7 +52,7 @@ ROW_P, ROW_N, ROW_G = 13.97, 11.43, 8.89     # つばの前面から 1〜5 番 (
 DSUB_PIN_DRILL = 1.0             # 図面は Ø0.90 以上。ピンは Ø0.64
 SH_DRILL = 3.2
 SH_PAD = (4.0, 4.4)              # 爪の穴のパッド (表・内層、裏 = 爪をはんだ付けする側)
-# ソケット (MMS-109-01-L-DV): 足は 0.5 mm 角前後。穴 Ø0.8、パッド Ø1.35 (標準の足跡のまま)
+# ソケット (NPPN102AFCN-RC): 図面の推奨の穴は Ø0.80。穴 Ø0.8、パッド Ø1.35 (標準の足跡のまま)
 # 取り付け穴: HAT の北東の取付穴に共締め (M2.5、Ø2.7 のメッキなし)。北西の取付穴は J2 の爪と金具に重なるので使わない
 MOUNT = {"H1": (61.5, 52.5)}
 MOUNT_KEEP_R = 3.0               # スペーサ (対辺 5 mm) とねじの頭が乗る半径。表と裏に線とビアを通さない
@@ -97,7 +97,7 @@ def dsub_holes():
 
 
 def hdr_pin(n):
-    """J1 のピン n の位置 = HAT の J5 の n 番"""
+    """J1 のピン n の位置 = HAT の J5 の n 番 (19・20 番は 17・18 番の西隣の空き)"""
     n = int(n)
     return (J5_X1 - 2.0 * ((n - 1) // 2), J5_Y_ODD if n % 2 else J5_Y_EVEN)
 
@@ -239,7 +239,7 @@ def build_parts(board):
                 pad.SetNet(nets[net])
         board.Add(fp)
         if p["ref"] == "J1":
-            place_matching(fp, {str(n): hdr_pin(n) for n in design.J5_PINS}, flip=True)
+            place_matching(fp, {str(n): hdr_pin(n) for n in (*design.J5_PINS, *design.J1_NC)}, flip=True)
         elif p["ref"] == "J2":
             place_matching(fp, {str(n): dsub_pin(n) for n in range(1, 16)}, flip=False)
             got = sorted(board_xy(q.GetPosition()) for q in fp.Pads() if q.GetNumber() == "SH")

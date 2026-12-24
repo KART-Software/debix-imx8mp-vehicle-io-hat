@@ -1,7 +1,7 @@
 """LVDS D-sub 基板 v2 (HAT の J5 → この基板 → 横向きの DE-15) の部品と接続。唯一の元。
 
-HAT の上面に出た J5 のピン (DEBIX の J10 の 1〜18 番。液晶の 5 V、GND、LVDS0 の 5 対) に、2 × 9・2.00 mm の
-ソケット (J1、HAT の側の面) で直に挿し、横向きの DE-15 のメス (J2、ふたの側の面) に出す。フラットケーブルは使わない。
+HAT の上面に出た J5 のピン (DEBIX の J10 の 1〜18 番。液晶の 5 V、GND、LVDS0 の 5 対) に、2 × 10・2.00 mm の
+ソケット (J1、HAT の側の面。余りの 1 列は空き) で直に挿し、横向きの DE-15 のメス (J2、ふたの側の面) に出す。フラットケーブルは使わない。
 DE-15 のピンの割り当ては、パネルの側の LVDS 変換基板 (../dsub-to-lcd-v1) の J1 (DE-15 オス) と同じで、DE-15 の
 延長ケーブル (オス・メス) でつなぐ。部品はコネクタ 2 つだけで、信号はそのまま通す。
 
@@ -13,8 +13,8 @@ gen_sch.py (回路図) と gen_pcb.py (基板) はどちらもここを読む。
 - DE-15 のピンの割り当て — ../dsub-to-lcd-v1/design.py の J1_DSUB
 - HAT の J5 (Samtec SQT-109-03-L-D を裏から挿した足。0.50 mm 角、HAT の上面に 3.68 mm 出る。足は錫めっき)
   — docs/design-hat-v1.md「LVDS の貫通ソケット J5」、Samtec の図面 SQT-1XX-XX-XXX-X-XXX
-- Samtec MMS-109-01-L-DV (2.00 mm、2 × 9、スルーホールのソケット。本体の高さ 4.45 mm・幅 4.00 mm・長さ 18.56 mm、
-  足 2.92 mm、上から挿す向きの挿入の許容 2.13〜4.32 mm、相手は 0.50 mm 角のピン) — Samtec のカタログ F-226 (MMS)
+- Sullins NPPN102AFCN-RC (2.00 mm、2 × 10、スルーホールのソケット。本体の高さ 4.30 mm・幅 4.00 mm・長さ 20.60 mm、
+  足 2.40 mm、穴 Ø0.80、接点は入口から約 1.45 mm、相手は 0.50 mm 角のピン) — Sullins の図面 10497 rev H
 - Amphenol ICC (FCI) ICD15S13E4GX00LF (DE-15 メス、横向き、4-40 UNC のねじ受け・金具・基板への爪つき)。
   図面 C-CD-0019 rev C: つばの前面からピンの列まで 8.89 / 11.43 / 13.97 mm、爪の穴は 11.43 mm の線上で 24.99 mm 間隔 (Ø3.2)、
   つばの幅 30.81 mm、基板の面からの高さ 12.58 mm、口の中心は基板の面から 6.30 mm、本体の後ろの端 15.53 mm、
@@ -57,11 +57,14 @@ def part(ref, lib_id, value, footprint, pins, mpn="", note="", dnp=False):
 
 
 J5_PINS = range(1, 19)             # HAT の J5 に出ている J10 のピン (1〜18 番)
+J1_NC = (19, 20)                   # 2 × 10 のソケットの余りの 1 列 (17・18 番の西隣)。HAT に相手のピンは無い。穴だけあける
 
 
 def j1_pins():
     """J1 (ソケット) のピン n = HAT の J5 の n 番 = J10 の n 番"""
-    return {str(n): net_of_signal(J10[n]) for n in J5_PINS}
+    pins = {str(n): net_of_signal(J10[n]) for n in J5_PINS}
+    pins.update({str(n): None for n in J1_NC})
+    return pins
 
 
 def j2_pins():
@@ -72,10 +75,11 @@ def j2_pins():
 
 PARTS = [
     part("J1", "lvds_dsub:HAT_J5", "HAT J5",
-         "Connector_PinSocket_2.00mm:PinSocket_2x09_P2.00mm_Vertical", j1_pins(),
-         mpn="Samtec MMS-109-01-L-DV",
-         note="2.00 mm 2x9 through-hole socket on the HAT-facing (bottom) side. Plugs onto the J5 pins of the HAT "
-              "(3.68 mm long, 0.50 mm square). Board sits 5.0 mm above the HAT"),
+         "Connector_PinSocket_2.00mm:PinSocket_2x10_P2.00mm_Vertical", j1_pins(),
+         mpn="Sullins NPPN102AFCN-RC",
+         note="2.00 mm 2x10 through-hole socket on the HAT-facing (bottom) side. Plugs onto the 18 J5 pins of the HAT "
+              "(3.68 mm long, 0.50 mm square); pins 19 and 20 (west end) have no mating pin and no net. "
+              "Board sits 5.0 mm above the HAT"),
     part("J2", "lvds_dsub:DEBIX_DE15F", "DEBIX LVDS0",
          "Connector_Dsub:DSUB-15-HD_Socket_Horizontal_P2.29x2.54mm_EdgePinOffset8.35mm_Housed_MountingHolesOffset10.89mm",
          j2_pins(),
@@ -119,9 +123,11 @@ def check():
                 errs.append(f"J1.{p} ({sig}) が {j1[str(p)]}、J2.{n} は {want}")
     if sorted(DSUB) != list(range(1, 16)):
         errs.append("J2 の 15 本が揃っていない")
-    if sorted(int(n) for n in j1) != list(J5_PINS):
-        errs.append("J1 の 18 本が揃っていない")
-    if any(v is None for v in j1.values()):
+    if sorted(int(n) for n in j1) != list(J5_PINS) + list(J1_NC):
+        errs.append("J1 の 20 本 (J5 の 18 本と余りの 2 本) が揃っていない")
+    if any(j1[str(n)] is not None for n in J1_NC):
+        errs.append("J1 の余りのピン (19・20 番) にネットがある")
+    if any(j1[str(n)] is None for n in J5_PINS):
         errs.append("J1 につながないピンがある (1〜18 番は全部 5 V・GND・LVDS0)")
     # LVDS の 10 本は J1 と J2 の 1 本ずつ、5 V と GND は両方にある
     N = nets()

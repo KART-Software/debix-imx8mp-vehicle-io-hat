@@ -298,7 +298,7 @@ def wire(x0, y0, x1, y1, key):
 
 # J1 (HAT の J5 = J10 と同じ番号) の並び。右は J2 の左と同じ順 (対ごとに − と +)。左は 5 V と GND
 J1_RIGHT = [7, 8, 9, 10, 11, 12, 15, 16, 17, 18]
-J1_LEFT = [1, 2, 3, None, 4, 5, 6, 13, 14]
+J1_LEFT = [1, 2, 3, None, 4, 5, 6, 13, 14, None, 19, 20]
 # J2 (DE-15) の並び。左は J1 の右と同じ順
 J2_LEFT = [6, 1, 7, 2, 8, 3, 9, 4, 10, 5]
 J2_RIGHT = [11, None, 12, 13, 14, 15, "SH"]
@@ -320,11 +320,13 @@ def custom_symbols():
     def j10(n):
         if n is None:
             return None
+        if n in design.J1_NC:
+            return (str(n), "NC", "passive")
         return (str(n), short(design.J10[n]), "passive")
     syms["HAT_J5"] = two_sided(
         "HAT_J5", "J", "HAT J5",
-        "Connector_PinSocket_2.00mm:PinSocket_2x09_P2.00mm_Vertical", "",
-        "2x9 2.00 mm socket plugging onto the J5 pins of the HAT (DEBIX Infinity J10 pins 1-18). "
+        "Connector_PinSocket_2.00mm:PinSocket_2x10_P2.00mm_Vertical", "",
+        "2x10 2.00 mm socket plugging onto the 18 J5 pins of the HAT (DEBIX Infinity J10 pins 1-18); 19 and 20 are spare. "
         "Pin number = J10 pin, pin name = J10 signal",
         22.86, [j10(n) for n in J1_LEFT], [j10(n) for n in J1_RIGHT])
 
@@ -371,6 +373,8 @@ def draw(S):
     S.gnd((vb, grows[-1][1]))
     S.flag((vb - 5.08, grows[-1][1] - 2.54))
     S.wire((vb - 5.08, grows[-1][1] - 2.54), (vb, grows[-1][1] - 2.54))
+    for n in design.J1_NC:
+        S.nc("J1", n)
     # J2 の右: 5 V (11) と GND (12〜15・シェル)
     rb = S.P("J2", 11)[0] + 7.62
     q = S.P("J2", 11)

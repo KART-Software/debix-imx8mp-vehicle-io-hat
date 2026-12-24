@@ -27,7 +27,7 @@ PAGE = (110.0, 170.0)            # この基板のファイルでの HAT の原�
 FLANGE_X, DE15_Y = -5.55, 42.6   # 箱の西の壁で決まる J2 の位置 (box/box-v1/params.py)
 ROW_G = 8.89                     # つばの前面から 11〜15 番の列まで (Amphenol C-CD-0019)
 HAT_GAP = 5.0                    # HAT の上面からこの基板の裏面まで
-SOCKET_BODY = (18.56, 4.00)      # MMS-109-01-L-DV の本体の長さと幅 (Samtec のカタログ F-226)
+SOCKET_BODY = (20.60, 4.00)      # NPPN102AFCN-RC の本体の長さと幅 (Sullins の図面 10497)
 MOUNT_HOLE = (61.5, 52.5)        # HAT の北東の取付穴 (docs/mechanical.md)
 MOUNT_CLEAR_R = 3.0
 # HAT の上面の部品の高さ (mm)。5.0 mm より高い物だけ: 電解コンデンサ (Panasonic の 6.3 × 7.7 mm)、インダクタ (XAL6060: 6.1 mm 以下)、
@@ -89,6 +89,14 @@ def main():
 
     # J1 と HAT の J5
     j5 = {p.GetNumber(): on_hat(p.GetPosition()) for p in hat.FindFootprintByReference("J5").Pads()}
+    spare = {str(n) for n in design.J1_NC}
+    for n in sorted(spare & set(hp)):
+        if hp[n][2] and not hp[n][2].startswith("unconnected-"):
+            errs.append(f"J1.{n} (余りのピン) にネットがある: {hp[n][2]}")
+    if spare - set(hp):
+        errs.append("J1 に余りのピン (19・20 番) の穴が無い")
+    body_pads = dict(hp)
+    hp = {n: v for n, v in hp.items() if n not in spare}
     if sorted(j5, key=int) != sorted(hp, key=int):
         errs.append(f"J1 と HAT の J5 でピンの数が違う: {len(hp)} と {len(j5)}")
     worst = 0.0
@@ -177,8 +185,8 @@ def main():
         segs.remove(nxt)
         outline.append(nxt[0])
         cur = nxt
-    cx = sum(v[0] for v in hp.values()) / len(hp)
-    cy = sum(v[1] for v in hp.values()) / len(hp)
+    cx = sum(v[0] for v in body_pads.values()) / len(body_pads)
+    cy = sum(v[1] for v in body_pads.values()) / len(body_pads)
     socket = (cx - SOCKET_BODY[0] / 2, cy - SOCKET_BODY[1] / 2, cx + SOCKET_BODY[0] / 2, cy + SOCKET_BODY[1] / 2)
     sock_poly = [(socket[0], socket[1]), (socket[2], socket[1]), (socket[2], socket[3]), (socket[0], socket[3])]
     for ref, h in TALL.items():

@@ -25,7 +25,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.00mm:PinSocket_2x09_P2.00mm_Vertical"
+		(property "Footprint" "Connector_PinSocket_2.00mm:PinSocket_2x10_P2.00mm_Vertical"
 			(at 0 0 0)
 			(effects
 				(font
@@ -43,7 +43,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2x9 2.00 mm socket plugging onto the J5 pins of the HAT (DEBIX Infinity J10 pins 1-18). Pin number = J10 pin, pin name = J10 signal"
+		(property "Description" "2x10 2.00 mm socket plugging onto the 18 J5 pins of the HAT (DEBIX Infinity J10 pins 1-18); 19 and 20 are spare. Pin number = J10 pin, pin name = J10 signal"
 			(at 0 0 0)
 			(effects
 				(font
@@ -55,7 +55,7 @@
 		(symbol "HAT_J5_0_1"
 			(rectangle
 				(start 0 2.54)
-				(end 22.86 -25.4)
+				(end 22.86 -30.48)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -203,6 +203,42 @@
 					)
 				)
 				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
 					(effects
 						(font
 							(size 1.27 1.27)
