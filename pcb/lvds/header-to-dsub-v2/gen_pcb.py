@@ -362,7 +362,7 @@ def build_parts(board):
 
 # ---------------------------------------------------------------- 図形・文字
 
-LOGO = (22.5, 52.6, 21.0)        # ロゴの中心 (HAT の座標) と幅 (mm)。HAT と同じ幅。高さは画像の比で 3.5 mm
+LOGO = (21.5, 52.6, 21.0)        # ロゴの中心 (HAT の座標) と幅 (mm)。HAT と同じ幅。高さは画像の比で 3.5 mm
 
 
 def kart_logo(board, x, y, width):
@@ -668,9 +668,8 @@ def main():
     for k, line in enumerate(J2_WARNING):
         text(board, line, 4.8 + 1.5 * k, 44.1, 0.9, rot=90)
     warning_mark(board, 6.3, 37.9, side=2.4)
-    text(board, BOARD_NAME, 40.6, 54.1, 0.9)
-    text(board, BOARD_DATE, 40.6, 52.6, 0.9)
-    text(board, BOARD_DESC, 40.6, 51.1, 0.9)
+    text(board, f"{BOARD_NAME}  {BOARD_DATE}", 41.6, 53.4, 0.8)
+    text(board, BOARD_DESC, 41.6, 51.8, 0.8)
     # KART のロゴ (HAT と同じ画像と道具 pcb/tools/logo.py)。北の帯の西寄り
     for s in kart_logo(board, *LOGO):
         board.Add(s)
