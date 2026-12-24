@@ -26,7 +26,7 @@ FINGERS = [("1", -3.5, 1.24, FINGER_END - 1.24), ("2", -1.0, 2.0, FINGER_END - 2
            ("3", 1.0, 2.0, FINGER_END - 2.0), ("4", 3.5, 1.24, FINGER_END - 1.24)]
 LANE_U = {"1": -3.0, "2": -1.0, "3": 1.0, "4": 3.0}   # 端子から口の面までの線の u (SuperSpeed の接点のあいだ)
 WIRE_V = -STRIP / 2              # 線の穴の列 (帯の中央)
-WIRE_PITCH = 2.54
+WIRE_PITCH = 2.0
 
 
 def fingers():

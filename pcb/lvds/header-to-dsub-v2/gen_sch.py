@@ -348,7 +348,7 @@ def custom_symbols():
         "USB 2.0 Type-A plug made of the board itself (four fingers on a 12.0 mm tongue)",
         12.7, [], [(n, names[n], "passive") for n in sorted(design.USB)])
     syms["USB_WIRES"] = two_sided(
-        "USB_WIRES", "J", "USB wires", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", "",
+        "USB_WIRES", "J", "USB wires", "Connector_PinHeader_2.00mm:PinHeader_1x04_P2.00mm_Vertical", "",
         "Four wire holes for USB 2.0 (VBUS, D-, D+, GND)",
         12.7, [(n, names[n], "passive") for n in sorted(design.USB)], [])
     return syms
