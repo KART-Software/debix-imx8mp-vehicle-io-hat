@@ -338,7 +338,7 @@ def custom_symbols():
         return (str(n), short(design.DSUB[n]), "passive")
     syms["DEBIX_DE15F"] = two_sided(
         "DEBIX_DE15F", "J", "DEBIX LVDS0",
-        "Connector_Dsub:DSUB-15-HD_Socket_Horizontal_P2.29x2.54mm_EdgePinOffset8.35mm_Housed_MountingHolesOffset10.89mm", "",
+        "Connector_Dsub:DSUB-15-HD_Socket_Horizontal_P2.29x1.90mm_EdgePinOffset3.03mm_Housed_MountingHolesOffset4.94mm", "",
         "DE-15 female (right angle, 4-40 threaded inserts, harpoon board locks) carrying DEBIX Infinity J10 LVDS0, 5 V and GND. "
         "Same pinout as the LVDS adapter J1 (male). Pin name = J10 signal",
         20.32, [de15(n) for n in J2_LEFT], [de15(n) for n in J2_RIGHT])

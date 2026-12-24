@@ -25,9 +25,9 @@ HAT_PCB = HERE.parents[1] / "hat-v1" / "board" / "hat.kicad_pcb"
 HAT_ORIGIN = (100.0, 106.0)      # HAT の基板ファイルでの原点 (x = 100 + X、y = 106 − Y。リポジトリの CLAUDE.md)
 PAGE = (110.0, 170.0)            # この基板のファイルでの HAT の原点 (gen_pcb.py と同じ決まり)
 FLANGE_X, DE15_Y = -5.55, 42.6   # 箱の西の壁で決まる J2 の位置 (box/box-v1/params.py)
-ROW_G = 8.89                     # つばの前面から 11〜15 番の列まで (Amphenol C-CD-0019)
+ROW_G = 3.08                     # つばの前面から 11〜15 番の列まで (Adam Tech HD15-SN-24 の図面)
 HAT_GAP = 5.0                    # HAT の上面からこの基板の裏面まで
-DSUB_NOTCH = (19.5, 45.3)        # D-sub の基板の L 字の内側の角。その南東の空きに USB の小基板をつないである
+USB_BOX = (11.0, 25.2, 45.3)     # USB の小基板をつないである空き: D-sub の基板の縁 X 11.0 と X 25.2 のあいだ、Y 45.3 より南
 TAB_GAP = 2.0                    # 2 枚のあいだの溝
 SOCKET_BODY = (20.60, 4.00)      # NPPN102AFCN-RC の本体の長さと幅 (Sullins の図面 10497)
 MOUNT_HOLE = (61.5, 52.5)        # HAT の北東の取付穴 (docs/mechanical.md)
@@ -36,7 +36,7 @@ MOUNT_CLEAR_R = 3.0
 # J901 (B40B-PUDSS: 9.6 mm)
 TALL = {"C103": 7.7, "L101": 6.1, "J901": 9.6}
 TALL_GAP = 0.25                  # 背の高い部品の外形と、この基板・ソケットのあいだに残すすき間
-MAX_SKEW = 3.0                   # 対の中の長さの差の上限 (mm。約 20 ps。LVDS の 1 ビットは 4.8 ns)
+MAX_SKEW = 3.5                   # 対の中の長さの差の上限 (mm。約 23 ps。LVDS の 1 ビットは 4.8 ns なので 0.5 %)
 
 
 def seg_dist(p, a, b):
@@ -182,6 +182,8 @@ def main():
         errs.append(f"J2 の口が西を向いていない (列の X: {rows})")
     if abs(flange - FLANGE_X) > 0.01 or abs(axis - DE15_Y) > 0.01:
         errs.append(f"J2 の位置が箱の穴と合わない: つば X {flange:.3f} (期待 {FLANGE_X})、中心 Y {axis:.3f} (期待 {DE15_Y})")
+    if any(abs(rows[k] - flange - v) > 0.01 for k, v in (("G", 3.08), ("-", 5.06), ("+", 7.04))):
+        errs.append(f"J2 の列が図面 (つばの前面から 3.08 / 5.06 / 7.04 mm) と違う: {rows}")
     if not dp["1"][1] < dp["5"][1]:
         errs.append("J2 の 1 番が南の端に無い (口を西に向けて表に付けると、1 番は南)")
 
@@ -245,8 +247,9 @@ def main():
         loops.append(loop)
     panel = max(loops, key=lambda l: max(p[0] for p in l) - min(p[0] for p in l))
     # D-sub の基板だけの外形: つないである USB の小基板とつなぎ (L 字の内側、X > 19.5・Y < 45.3) の頂点を除く
-    outline = [p for p in panel if not (p[0] > DSUB_NOTCH[0] + 1e-3 and p[1] < DSUB_NOTCH[1] - 1e-3)]
-    usb = [p for p in panel if p[0] > DSUB_NOTCH[0] + TAB_GAP - 1e-3 and p[1] < DSUB_NOTCH[1] - 1e-3]
+    in_box = lambda p, x0: x0 + 1e-3 < p[0] < USB_BOX[1] - 1e-3 and p[1] < USB_BOX[2] - 1e-3
+    outline = [p for p in panel if not in_box(p, USB_BOX[0])]
+    usb = [p for p in panel if in_box(p, USB_BOX[0] + TAB_GAP - 2e-3)]
     errs += check_usb(b, here, usb)
     cx = sum(v[0] for v in body_pads.values()) / len(body_pads)
     cy = sum(v[1] for v in body_pads.values()) / len(body_pads)

@@ -15,10 +15,11 @@ gen_sch.py (回路図) と gen_pcb.py (基板) はどちらもここを読む。
   — docs/design-hat-v1.md「LVDS の貫通ソケット J5」、Samtec の図面 SQT-1XX-XX-XXX-X-XXX
 - Sullins NPPN102AFCN-RC (2.00 mm、2 × 10、スルーホールのソケット。本体の高さ 4.30 mm・幅 4.00 mm・長さ 20.60 mm、
   足 2.40 mm、穴 Ø0.80、接点は入口から約 1.45 mm、相手は 0.50 mm 角のピン) — Sullins の図面 10497 rev H
-- Amphenol ICC (FCI) ICD15S13E4GX00LF (DE-15 メス、横向き、4-40 UNC のねじ受け・金具・基板への爪つき)。
-  図面 C-CD-0019 rev C: つばの前面からピンの列まで 8.89 / 11.43 / 13.97 mm、爪の穴は 11.43 mm の線上で 24.99 mm 間隔 (Ø3.2)、
-  つばの幅 30.81 mm、基板の面からの高さ 12.58 mm、口の中心は基板の面から 6.30 mm、本体の後ろの端 15.53 mm、
-  D 形の口はつばの前面から 6.17 mm、足は基板の面から 3.18 mm
+- Adam Tech HD15-SN-24 (DE-15 メス、横向き、薄型、つばに 4-40 UNC のねじ、基板への爪つき)。図面 HD15-SN-24 Rev A:
+  基板の縁 (= つばの前面) からピンの列まで 3.08 / 5.06 / 7.04 mm (11〜15 番・6〜10 番・1〜5 番)、ピッチ 2.29 mm、
+  真ん中の列は半ピッチずれる、穴 Ø1.09。爪の穴は 5.06 mm の線上で 24.99 mm 間隔 (Ø3.20)、外の 2 列の中央のピンは
+  爪の中点から 0.25 mm ずれる。つばの幅 30.81 mm、基板の面からの高さ 12.55 mm、全長 14.85 mm (うち口が 6.00 mm =
+  つばの前面から後ろへ 8.85 mm)、足は 3.18 mm。口の中心の高さは図面に無い (図から測ると基板の面から約 6.3 mm)
 """
 import importlib.util
 from pathlib import Path
@@ -85,10 +86,10 @@ PARTS = [
               "(3.68 mm long, 0.50 mm square); pins 19 and 20 (west end) have no mating pin and no net. "
               "Board sits 5.0 mm above the HAT"),
     part("J2", "lvds_dsub:DEBIX_DE15F", "DEBIX LVDS0",
-         "Connector_Dsub:DSUB-15-HD_Socket_Horizontal_P2.29x2.54mm_EdgePinOffset8.35mm_Housed_MountingHolesOffset10.89mm",
+         "Connector_Dsub:DSUB-15-HD_Socket_Horizontal_P2.29x1.90mm_EdgePinOffset3.03mm_Housed_MountingHolesOffset4.94mm",
          j2_pins(),
-         mpn="Amphenol ICD15S13E4GX00LF",
-         note="DE-15 female, right angle, 4-40 UNC threaded inserts, metal bracket with harpoon board locks. Hand-solder, "
+         mpn="Adam Tech HD15-SN-24",
+         note="DE-15 female, right angle, slim (8.85 mm behind the flange), 4-40 UNC threaded rivets, forked board locks. Hand-solder, "
               "then trim the tails flush. Same pinout as the LVDS adapter J1 (male)"),
     # USB の小基板 (同じ 1 枚につないで発注し、割って使う。D-sub の側とは電気的につながない)
     part("J3", "lvds_dsub:USB_A_PCB_PLUG", "USB-A plug (PCB)", "lvds_dsub:USB_A_PCB_Plug", dict(USB),

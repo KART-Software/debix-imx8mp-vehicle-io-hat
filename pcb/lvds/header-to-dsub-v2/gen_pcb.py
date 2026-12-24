@@ -49,8 +49,10 @@ J5_X1, J5_Y_ODD, J5_Y_EVEN = 44.8, 48.45, 46.45
 # 箱の内面 X −5.0 を、つばの所だけ 1.3 mm 掘った面 (X −6.3) に、シム 0.75 mm を挟んで当てる
 FLANGE_X = -5.55
 DE15_Y = 42.6
-ROW_P, ROW_N, ROW_G = 13.97, 11.43, 8.89     # つばの前面から 1〜5 番 (+)、6〜10 番 (−)、11〜15 番 (5 V・GND) の列まで
-DSUB_PIN_DRILL = 1.0             # 図面は Ø0.90 以上。ピンは Ø0.64
+ROW_P, ROW_N, ROW_G = 7.04, 5.06, 3.08       # つばの前面から 1〜5 番 (+)、6〜10 番 (−)、11〜15 番 (5 V・GND) の列まで
+LIB_ROW = 1.90                   # KiCad の足跡 (P2.29x1.90mm) の列の間隔。置いたあと、パッドを図面の位置 (1.98 mm) へ動かす
+DSUB_PIN_DRILL = 1.1             # 図面は Ø1.09
+BOARD_WEST = -4.8                # 基板の西の縁。つばの前面 (X −5.55) より 0.75 mm 引いて、箱の内面 (X −5.0) の手前で止める
 SH_DRILL = 3.2
 SH_PAD = (4.0, 4.4)              # 爪の穴のパッド (表・内層、裏 = 爪をはんだ付けする側)
 # ソケット (NPPN102AFCN-RC): 図面の推奨の穴は Ø0.80。穴 Ø0.8、パッド Ø1.35 (標準の足跡のまま)
@@ -60,24 +62,28 @@ MOUNT_KEEP_R = 3.0               # スペーサ (対辺 5 mm) とねじの頭が
 
 # 外形 (HAT の座標、反時計回り)。南の縁は J5 の南の電解コンデンサ (Y 44.3 まで、高さ 7.7 mm) とインダクタ
 # (X 45.3 から東、Y 45.0 まで、高さ 6.1 mm) を避ける。西のかたまりは ZED・U.FL (どれも高さ 2.5 mm 以下) の上
-OUTLINE = [(2.0, 27.1), (19.5, 27.1), (19.5, 45.3), (45.1, 45.3), (46.5, 46.7), (46.5, 49.9), (65.0, 49.9),
-           (65.0, 56.0), (21.0, 56.0), (21.0, 57.6), (2.0, 57.6)]
+# 西のかたまりは J2 の下 (爪 2 つとピン) と、LVDS が南へ下りる縦の列だけ。J2 の本体の東・南東の空きは切り欠く
+OUTLINE = [(BOARD_WEST, 27.6), (3.6, 27.6), (3.6, 36.2), (11.0, 36.2), (11.0, 48.9), (25.2, 48.9), (25.2, 45.3),
+           (45.1, 45.3), (46.5, 46.7), (46.5, 49.9), (65.0, 49.9),
+           (65.0, 56.0), (14.5, 56.0), (14.5, 57.6), (BOARD_WEST, 57.6)]
 
 # LVDS の通り道: 対 i (西のピンから TX3・CLK・TX2・TX1・TX0) は、表で Y = LANE0 + i × PITCH を西へ進み、
 # X = COL0 + i × PITCH の曲がり角でビアを通って裏へ移り、南へ下りる
-LANE0, COL0, PITCH = 49.75, 11.0, 1.3
+LANE0, COL0, PITCH = 49.75, 4.6, 1.3
 VIA_OFF = 0.5                    # 曲がり角の中心からビアまで (+ は北西、− は南東)
-PWR_Y_EAST, PWR_Y_NORTH, PWR_X_DOWN = 52.0, 56.5, 8.9
+PWR_Y_EAST, PWR_Y_NORTH, PWR_X_DOWN = 52.0, 56.5, 2.45
+PWR_Y_WEST, PWR_X_WEST = 51.0, -3.9   # 5 V が J2 のピンの北を西へ進む Y と、GND の列の西 (基板の縁とのあいだ) を南へ下りる X
 GND_SEEDS = [(48.0, 51.2), (48.0, 54.8), (53.0, 51.2), (57.0, 51.2), (57.0, 55.0)]
-PWR_X_UP = 18.0                  # 5 V が北の縁の出っ張り (X 21 より西) へ上がり終える X
+PWR_X_UP = 12.0                  # 5 V が北の縁の出っ張り (X 14.5 より西) へ上がり終える X
 
 
 # ---------------------------------------------------------------- USB の小基板 (同じ 1 枚につないで発注し、割って使う)
-# D-sub の基板の L 字の内側の空きに置く。舌の先が東 (+X)、帯の後ろの縁が D-sub の基板の縁 (X 19.5) から 2.0 mm。
+# D-sub の基板の西のかたまりの東の空きに置く。舌の先が東 (+X)、帯の後ろの縁が D-sub の基板の縁 (X 11.0) から 2.0 mm。
 # 置き場所は発注のためだけで、HAT の座標に意味は無い (使うときは DEBIX の USB の口に挿す)
-USB_ORG = (24.5, 35.2)           # 舌の付け根の中心 (usb_plug の原点)
+USB_ORG = (16.0, 37.0)           # 舌の付け根の中心 (usb_plug の原点)
 TAB_GAP = 2.0                    # 2 枚のあいだのルーターの溝
-TABS = [(28.6, 31.6), (38.8, 41.8)]   # つなぎ (Y の範囲)。帯の後ろの縁の両端。真ん中は箱のリブが当たるので空ける
+USB_EDGE = ((11.0, 36.2), (11.0, 48.9))   # つなぐ相手の D-sub の基板の縁 (OUTLINE の続いた 2 点)
+TABS = [(36.7, 39.7), (41.2, 44.2)]   # つなぎ (Y の範囲)。帯の北の半分 (南の半分は D-sub の基板の切り欠きの前で、相手が無い)
 BITE_D, BITE_PITCH, BITE_IN = 0.5, 0.75, 0.15   # 割るための穴 (メッキなし)。縁の線から BITE_IN だけつなぎの側
 
 
@@ -88,23 +94,24 @@ def usb_xy(u, v):
 
 def panel_loops():
     """Edge.Cuts の閉じた線: [D-sub の基板 + つなぎ + USB の小基板、つなぎのあいだの溝]"""
-    x0 = OUTLINE[1][0]                                   # D-sub の基板の縁 (X 19.5)
-    assert OUTLINE[1] == (19.5, 27.1) and OUTLINE[2] == (19.5, 45.3)
+    i = OUTLINE.index(USB_EDGE[0])
+    assert OUTLINE[i + 1] == USB_EDGE[1]
+    x0 = USB_EDGE[0][0]                                  # D-sub の基板の縁
     usb = [usb_xy(u, v) for u, v in usb_plug.outline()]  # 帯の後ろの縁の北の端から時計回り → 逆順にして使う
     x1 = usb[0][0]
     assert abs(x1 - x0 - TAB_GAP) < 1e-6 and usb[0][1] > usb[1][1]
     (ta0, ta1), (tb0, tb1) = TABS
-    assert usb[1][1] < ta0 < ta1 < tb0 < tb1 < usb[0][1]
+    assert max(usb[1][1], USB_EDGE[0][1]) < ta0 < ta1 < tb0 < tb1 < min(usb[0][1], USB_EDGE[1][1])
     # 反時計回り: D-sub の縁を北へ → 南のつなぎ → 小基板を反時計回りに一周 → 北のつなぎ → D-sub の縁
     ring = usb[1:] + usb[:1]                             # 帯の後ろの縁の南の端から反時計回り、北の端で終わる
-    outer = OUTLINE[:2] + [(x0, ta0), (x1, ta0)] + ring + [(x1, tb1), (x0, tb1)] + OUTLINE[2:]
+    outer = OUTLINE[:i + 1] + [(x0, ta0), (x1, ta0)] + ring + [(x1, tb1), (x0, tb1)] + OUTLINE[i + 1:]
     slot = [(x0, ta1), (x1, ta1), (x1, tb0), (x0, tb0)]
     return [outer, slot]
 
 
 def bite_holes():
     """つなぎを割るための穴の位置。D-sub の側と小基板の側の 2 列"""
-    x0 = OUTLINE[1][0]
+    x0 = USB_EDGE[0][0]
     out = []
     for t0, t1 in TABS:
         n = int((t1 - t0) / BITE_PITCH)
@@ -121,21 +128,22 @@ def board_xy(v):
     return (pcbnew.ToMM(v.x) - PAGE[0], PAGE[1] - pcbnew.ToMM(v.y))
 
 
-def dsub_pin(n):
+def dsub_pin(n, rows=None):
     """J2 のピン n の位置。1〜5 番は南から北へ 2.29 mm おき、6〜10 番はその半ピッチ南。
-    ピンの並びの中心は、口の中心 (爪の穴 2 つの中点) から 0.265 mm 北 (図面の 7.68 / 8.19 mm)"""
+    外の 2 列の中央のピンは、口の中心 (爪の穴 2 つの中点) から 0.25 mm 北 (図面の .010)"""
     n = int(n)
-    y0 = DE15_Y + 0.265 - 4.58
+    row_p, row_n, row_g = rows or (ROW_P, ROW_N, ROW_G)
+    y0 = DE15_Y + 0.25 - 4.58
     if n <= 5:
-        return (FLANGE_X + ROW_P, y0 + 2.29 * (n - 1))
+        return (FLANGE_X + row_p, y0 + 2.29 * (n - 1))
     if n <= 10:
-        return (FLANGE_X + ROW_N, y0 - 1.145 + 2.29 * (n - 6))
-    return (FLANGE_X + ROW_G, y0 + 2.29 * (n - 11))
+        return (FLANGE_X + row_n, y0 - 1.145 + 2.29 * (n - 6))
+    return (FLANGE_X + row_g, y0 + 2.29 * (n - 11))
 
 
 def dsub_holes():
-    """爪の穴 2 つの位置 (− の列の線上、口の中心から南北に 12.5 mm)"""
-    return [(FLANGE_X + ROW_N, DE15_Y - 12.5), (FLANGE_X + ROW_N, DE15_Y + 12.5)]
+    """爪の穴 2 つの位置 (− の列の線上、口の中心から南北に 12.495 mm)"""
+    return [(FLANGE_X + ROW_N, DE15_Y - 12.495), (FLANGE_X + ROW_N, DE15_Y + 12.495)]
 
 
 def hdr_pin(n):
@@ -298,10 +306,17 @@ def build_parts(board):
         elif p["ref"] == "J1":
             place_matching(fp, {str(n): hdr_pin(n) for n in (*design.J5_PINS, *design.J1_NC)}, flip=True)
         elif p["ref"] == "J2":
-            place_matching(fp, {str(n): dsub_pin(n) for n in range(1, 16)}, flip=False)
-            got = sorted(board_xy(q.GetPosition()) for q in fp.Pads() if q.GetNumber() == "SH")
-            if any(math.dist(a, b) > 0.02 for a, b in zip(got, dsub_holes())):
-                raise RuntimeError(f"J2 の爪の穴の位置が想定と違う: {got} != {dsub_holes()}")
+            lib_rows = (ROW_G + 2 * LIB_ROW, ROW_G + LIB_ROW, ROW_G)
+            place_matching(fp, {str(n): dsub_pin(n, lib_rows) for n in range(1, 16)}, flip=False)
+            # KiCad の足跡は列の間隔が 1.90 mm。パッドを 1 つずつ図面の位置へ動かす (最大 0.16 mm)
+            for q in fp.Pads():
+                if q.GetNumber() == "SH":
+                    want = min(dsub_holes(), key=lambda h: math.dist(h, board_xy(q.GetPosition())))
+                else:
+                    want = dsub_pin(q.GetNumber())
+                if math.dist(want, board_xy(q.GetPosition())) > 0.3:
+                    raise RuntimeError(f"J2.{q.GetNumber()}: 足跡のパッドが図面の位置から遠い")
+                q.SetPosition(xy(*want))
         else:
             fp.SetPosition(xy(*MOUNT[p["ref"]]))
             fp.Reference().SetVisible(False)
@@ -469,18 +484,18 @@ def route_lvds(board, nets):
 
 def route_5v(board, nets):
     """裏。J1 の 1・2・3 番をつなぎ、1 番から北の帯を西へ、LVDS の曲がり角の北を回って J2 の北の爪の東を南へ下り、
-    J2 のピンの北を西へ、GND の列 (11〜15 番) と − の列 (6〜10 番) のあいだを南へ下って 11 番へ"""
+    爪とピンのあいだを西へ、GND の列 (11〜15 番) の西 (基板の縁とのあいだ) を南へ下って 11 番へ。
+    列のあいだ (1.98 mm) はパッドのすき間が 0.38 mm しかなく、0.5 mm の線は通らない"""
     net = nets["+5V"]
     p1, p2, p3 = hdr_pin(1), hdr_pin(2), hdr_pin(3)
     track(board, net, [p2, p1, p3], PWR_W, pcbnew.B_Cu)
     d11 = dsub_pin(11)
-    x_gap = (dsub_pin(11)[0] + dsub_pin(6)[0]) / 2          # GND の列と − の列のあいだ
-    y_top = dsub_pin(5)[1] + 1.45                           # J2 のピンのいちばん北のパッドの北
     e = PWR_Y_NORTH - PWR_Y_EAST
     track(board, net, [p1, (p1[0], PWR_Y_EAST - 1.0), (p1[0] - 1.0, PWR_Y_EAST), (PWR_X_UP + e, PWR_Y_EAST),
                        (PWR_X_UP, PWR_Y_NORTH), (PWR_X_DOWN + 0.5, PWR_Y_NORTH), (PWR_X_DOWN, PWR_Y_NORTH - 0.5),
-                       (PWR_X_DOWN, y_top + 0.5), (PWR_X_DOWN - 0.5, y_top), (x_gap + 0.5, y_top),
-                       (x_gap, y_top - 0.5), (x_gap, d11[1] + 0.6), (x_gap - 0.6, d11[1]), d11], PWR_W, pcbnew.B_Cu)
+                       (PWR_X_DOWN, PWR_Y_WEST + 0.5), (PWR_X_DOWN - 0.5, PWR_Y_WEST), (PWR_X_WEST + 0.5, PWR_Y_WEST),
+                       (PWR_X_WEST, PWR_Y_WEST - 0.5), (PWR_X_WEST, d11[1] + 0.6), (PWR_X_WEST + 0.6, d11[1]), d11],
+          PWR_W, pcbnew.B_Cu)
 
 
 def keepout(board, pts, name, layers, fills=False, tracks=True, vias=False):
@@ -562,7 +577,8 @@ def stitch_vias(board, nets, pitch=2.5):
 
 # ---------------------------------------------------------------- 本体
 
-BOARD_NAME = "LVDS D-sub v2  2026-12"
+BOARD_NAME = "LVDS D-sub v2"
+BOARD_DATE = "2026-12"
 BOARD_DESC = "HAT J5 -> DE-15"
 J2_WARNING = "DO NOT CONNECT TO VGA"     # J2 は DE-15 だが VGA のピン配置ではない (5 V と LVDS が出ている)
 
@@ -588,25 +604,18 @@ def main():
         keepout(board, [(hx + r * math.cos((k + 0.5) * math.pi / 4), hy + r * math.sin((k + 0.5) * math.pi / 4))
                         for k in range(8)], f"{ref} standoff", [pcbnew.F_Cu, pcbnew.B_Cu], vias=True)
     # シルク (表 = ふたの側。箱のふたを開けると見える)。名前は J2 の本体の東の空き (縦書き)、注意書きは北の帯
-    text(board, BOARD_NAME, 13.2, 36.2, 0.8, rot=90)
-    text(board, BOARD_DESC, 15.0, 36.2, 0.8, rot=90)
+    text(board, BOARD_NAME, 6.0, 42.6, 0.8, rot=90)
+    text(board, BOARD_DATE, 7.5, 42.6, 0.8, rot=90)
+    text(board, BOARD_DESC, 9.0, 42.6, 0.8, rot=90)
     t = text(board, J2_WARNING, 34.5, 51.6, 1.0)
     bb = t.GetEffectiveTextShape().BBox()
     warning_mark(board, board_xy(bb.GetOrigin())[0] - 1.8, 51.45, side=2.4)
     p1 = hdr_pin(1)
     silk_lines(board, [(p1[0] + 1.0, p1[1] + 0.9), (p1[0] + 1.0, p1[1] - 0.9)], width=0.2)     # J1 の 1 番の脇の印
-    j1 = board.FindFootprintByReference("J1")
-    j1.Reference().SetLayer(pcbnew.F_SilkS)
-    j1.Reference().SetMirrored(False)
-    j1.Reference().SetPosition(xy(25.5, 47.45))
-    j1.Reference().SetTextAngleDegrees(0)
-    j2 = board.FindFootprintByReference("J2")
-    j2.Reference().SetPosition(xy(11.4, 30.0))
-    j2.Reference().SetTextAngleDegrees(0)
     # USB の小基板: 肩に 1 番 (VBUS) と 4 番 (GND) の印
     text(board, "V", *usb_xy(-usb_plug.STRIP_W / 2 + 0.75, -usb_plug.STRIP + 0.75), 0.8)
     text(board, "G", *usb_xy(usb_plug.STRIP_W / 2 - 0.75, -usb_plug.STRIP + 0.75), 0.8)
-    for ref in ("J3", "J4"):
+    for ref in ("J1", "J2", "J3", "J4"):
         board.FindFootprintByReference(ref).Reference().SetVisible(False)
     # 裏 (HAT の側): 組み付けのときの注意
     text(board, "HAT SIDE", 52.5, 54.5, 0.9, layer=pcbnew.B_SilkS)
