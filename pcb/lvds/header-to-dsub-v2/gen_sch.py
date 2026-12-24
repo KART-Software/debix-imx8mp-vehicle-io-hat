@@ -342,6 +342,15 @@ def custom_symbols():
         "DE-15 female (right angle, 4-40 threaded inserts, harpoon board locks) carrying DEBIX Infinity J10 LVDS0, 5 V and GND. "
         "Same pinout as the LVDS adapter J1 (male). Pin name = J10 signal",
         20.32, [de15(n) for n in J2_LEFT], [de15(n) for n in J2_RIGHT])
+    names = {"1": "VBUS", "2": "D-", "3": "D+", "4": "GND"}
+    syms["USB_A_PCB_PLUG"] = two_sided(
+        "USB_A_PCB_PLUG", "J", "USB-A plug (PCB)", "lvds_dsub:USB_A_PCB_Plug", "",
+        "USB 2.0 Type-A plug made of the board itself (four fingers on a 12.0 mm tongue)",
+        12.7, [], [(n, names[n], "passive") for n in sorted(design.USB)])
+    syms["USB_WIRES"] = two_sided(
+        "USB_WIRES", "J", "USB wires", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", "",
+        "Four wire holes for USB 2.0 (VBUS, D-, D+, GND)",
+        12.7, [(n, names[n], "passive") for n in sorted(design.USB)], [])
     return syms
 
 
@@ -391,6 +400,15 @@ def draw(S):
     S.text("J1 のピン番号は J5・J10 のピン番号と同じ。J1 は HAT の側の面 (裏)、J2 はふたの側の面 (表) に付ける", 50.8, 34.29)
     S.text("J2 のピンの割り当ては LVDS 変換基板 (../dsub-to-lcd-v1) の J1 (DE-15 オス) と同じ。"
            "DE-15 の延長ケーブル (オス・メス) でつなぐ", 50.8, 38.1)
+    # USB の小基板 (同じ 1 枚につないで発注して割る。D-sub の側とはつながない)
+    S.place("J3", (J1x, 157.48), field_at={"Reference": (0, 5.08), "Value": (8.89, 5.08)})
+    S.place("J4", (J1x + 38.1, 157.48), field_at={"Reference": (0, 5.08), "Value": (8.89, 5.08)})
+    for n in sorted(design.USB):
+        S.wire(S.P("J3", n), S.P("J4", n))
+        q = S.P("J3", n)
+        S.label(design.USB[n], (q[0] + 5.08, q[1]))
+    S.text("USB の小基板: DEBIX の USB-A のメス (下の段) に基板の舌を直に挿す。J3 = 基板の端子、J4 = モデムへ行く線の穴。"
+           "D-sub の基板につないで発注し、割って使う", 50.8, 147.32)
     # 基板の取り付け穴 (HAT の北東の取付穴に共締め、M2.5)
     S.place("H1", (J2x + 40.64, 132.08))
     S.text("H1: 基板の取り付け穴 (M2.5、HAT の北東の取付穴に 5.0 mm のスペーサで共締め)", J2x - 5.08, 124.46)
@@ -420,6 +438,13 @@ def build():
     (HERE / "sym-lib-table").write_text(
         '(sym_lib_table\n\t(version 7)\n\t(lib (name "lvds_dsub")(type "KiCad")'
         '(uri "${KIPRJMOD}/lib/header-to-dsub.kicad_sym")(options "")(descr "LVDS D-sub"))\n)\n')
+    # 自作の足跡 (USB の小基板の端子)
+    import usb_plug
+    (HERE / "lib" / "lvds_dsub.pretty").mkdir(exist_ok=True)
+    (HERE / "lib" / "lvds_dsub.pretty" / "USB_A_PCB_Plug.kicad_mod").write_text(usb_plug.footprint_text())
+    (HERE / "fp-lib-table").write_text(
+        '(fp_lib_table\n\t(version 7)\n\t(lib (name "lvds_dsub")(type "KiCad")'
+        '(uri "${KIPRJMOD}/lib/lvds_dsub.pretty")(options "")(descr "LVDS D-sub"))\n)\n')
     pro = HERE / f"{NAME}.kicad_pro"
     if not pro.exists():
         pro.write_text(json.dumps({"meta": {"filename": f"{NAME}.kicad_pro", "version": 3}}, indent=2) + "\n")

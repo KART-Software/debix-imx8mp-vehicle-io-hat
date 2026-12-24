@@ -67,6 +67,10 @@ def j1_pins():
     return pins
 
 
+# USB の小基板: USB 2.0 の A のピン番号 → ネット。J3 (基板の端子) と J4 (線の穴) は同じ番号どうしがつながる
+USB = {"1": "USB_VBUS", "2": "USB_DM", "3": "USB_DP", "4": "USB_GND"}
+
+
 def j2_pins():
     pins = {str(n): net_of_signal(s) for n, s in DSUB.items()}
     pins["SH"] = "GND"                 # 取り付けの 2 つの穴 (スペーサとボードロック) は GND
@@ -86,6 +90,12 @@ PARTS = [
          mpn="Amphenol ICD15S13E4GX00LF",
          note="DE-15 female, right angle, 4-40 UNC threaded inserts, metal bracket with harpoon board locks. Hand-solder, "
               "then trim the tails flush. Same pinout as the LVDS adapter J1 (male)"),
+    # USB の小基板 (同じ 1 枚につないで発注し、割って使う。D-sub の側とは電気的につながない)
+    part("J3", "lvds_dsub:USB_A_PCB_PLUG", "USB-A plug (PCB)", "lvds_dsub:USB_A_PCB_Plug", dict(USB),
+         note="USB 2.0 Type-A plug made of the board itself: four ENIG fingers on the top side of a 12.0 mm wide tongue. "
+              "Board is 1.6 mm, so glue a 0.5 mm plastic shim on the back of the tongue. No copper on the back of the tongue"),
+    part("J4", "lvds_dsub:USB_WIRES", "USB wires", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", dict(USB),
+         note="Four wire holes (2.54 mm pitch) on the strip that stays outside the receptacle. Solder the wires to the modem here"),
     # 基板の取り付け穴 (HAT の北東の取付穴に 5.0 mm のスペーサで共締め、M2.5)
     part("H1", "Mechanical:MountingHole", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5", {}),
 ]
@@ -136,6 +146,9 @@ def check():
             refs = sorted(r for r, _ in N.get(net, []))
             if refs != ["J1", "J2"]:
                 errs.append(f"{net} の端が J1・J2 の 1 本ずつでない: {N.get(net)}")
+    for pin, net in USB.items():
+        if sorted(N.get(net, [])) != [("J3", pin), ("J4", pin)]:
+            errs.append(f"{net} が J3 と J4 の {pin} 番どうしでない: {N.get(net)}")
     for net in ("+5V", "GND"):
         if {r for r, _ in N.get(net, [])} != {"J1", "J2"}:
             errs.append(f"{net} が J1 と J2 の両方にない")

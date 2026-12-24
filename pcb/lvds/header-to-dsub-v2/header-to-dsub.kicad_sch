@@ -1172,6 +1172,282 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "lvds_dsub:USB_A_PCB_PLUG"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "USB-A plug (PCB)"
+				(at 6.35 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "lvds_dsub:USB_A_PCB_Plug"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "USB 2.0 Type-A plug made of the board itself (four fingers on a 12.0 mm tongue)"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "USB_A_PCB_PLUG_0_1"
+				(rectangle
+					(start 0 2.54)
+					(end 12.7 -10.16)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "USB_A_PCB_PLUG_1_1"
+				(pin passive line
+					(at 17.78 0 180)
+					(length 5.08)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 17.78 -2.54 180)
+					(length 5.08)
+					(name "D-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 17.78 -5.08 180)
+					(length 5.08)
+					(name "D+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 17.78 -7.62 180)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "lvds_dsub:USB_WIRES"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "USB wires"
+				(at 6.35 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Four wire holes for USB 2.0 (VBUS, D-, D+, GND)"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "USB_WIRES_0_1"
+				(rectangle
+					(start 0 2.54)
+					(end 12.7 -10.16)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "USB_WIRES_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 5.08)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 5.08)
+					(name "D-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 5.08)
+					(name "D+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
 		(symbol "Mechanical:MountingHole"
 			(pin_names
 				(offset 1.016)
@@ -1900,6 +2176,163 @@
 		(uuid "24f8b224-d20d-553a-97de-5b228fa14b10")
 	)
 	(symbol
+		(lib_id "lvds_dsub:USB_A_PCB_PLUG")
+		(at 76.2 157.48 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "052552b6-e5d9-574c-bf3d-bb38bd37dee5")
+		(property "Reference" "J3"
+			(at 76.2 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "USB-A plug (PCB)"
+			(at 85.09 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "lvds_dsub:USB_A_PCB_Plug"
+			(at 76.2 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 76.2 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "USB 2.0 Type-A plug made of the board itself: four ENIG fingers on the top side of a 12.0 mm wide tongue. Board is 1.6 mm, so glue a 0.5 mm plastic shim on the back of the tongue. No copper on the back of the tongue"
+			(at 76.2 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d1f44df0-9569-53f0-86ce-9607760bc60f")
+		)
+		(pin "2"
+			(uuid "a4b37fb0-3a96-5533-8e0b-c8004af5dd5b")
+		)
+		(pin "3"
+			(uuid "89933bc6-667a-5918-a619-e7e4265bc2e4")
+		)
+		(pin "4"
+			(uuid "953640f8-a79c-53ca-92a1-9f5d8fba84af")
+		)
+		(instances
+			(project "header-to-dsub"
+				(path "/0df4279d-4d0e-5167-934f-bf0e16dfaea6"
+					(reference "J3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "lvds_dsub:USB_WIRES")
+		(at 114.3 157.48 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "89b61c13-491e-5a4c-89c4-01c181249002")
+		(property "Reference" "J4"
+			(at 114.3 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "USB wires"
+			(at 123.19 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+			(at 114.3 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 114.3 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Four wire holes (2.54 mm pitch) on the strip that stays outside the receptacle. Solder the wires to the modem here"
+			(at 114.3 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "75b3e50b-e8c6-5eeb-8e52-9dac37ce2cff")
+		)
+		(pin "2"
+			(uuid "f00c79aa-4131-5b88-9064-30d90bd9c7b1")
+		)
+		(pin "3"
+			(uuid "138ed054-01a3-508b-925c-0c0d2596694d")
+		)
+		(pin "4"
+			(uuid "ffb6909b-a208-5d90-b956-f0b45e80f40c")
+		)
+		(instances
+			(project "header-to-dsub"
+				(path "/0df4279d-4d0e-5167-934f-bf0e16dfaea6"
+					(reference "J4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "USB の小基板: DEBIX の USB-A のメス (下の段) に基板の舌を直に挿す。J3 = 基板の端子、J4 = モデムへ行く線の穴。D-sub の基板につないで発注し、割って使う"
+		(exclude_from_sim no)
+		(at 50.8 147.32 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b82b885a-9939-5bed-8e86-2c0ebeba9dbb")
+	)
+	(symbol
 		(lib_id "Mechanical:MountingHole")
 		(at 193.04 132.08 0)
 		(unit 1)
@@ -2490,6 +2923,94 @@
 		)
 		(uuid "3af25272-0c6c-5a8d-9ecd-e650a7c16dab")
 	)
+	(wire
+		(pts
+			(xy 93.98 157.48)
+			(xy 99.06 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f05e8124-91f9-55e2-a194-29e0aac11786")
+	)
+	(wire
+		(pts
+			(xy 99.06 157.48)
+			(xy 109.22 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "862be1db-906f-5af6-918f-b209ce154418")
+	)
+	(wire
+		(pts
+			(xy 93.98 160.02)
+			(xy 99.06 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa2d5532-4715-5f4d-9ba1-c379a3214c73")
+	)
+	(wire
+		(pts
+			(xy 99.06 160.02)
+			(xy 109.22 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "caa582af-078a-519a-9ae5-6632b35d100a")
+	)
+	(wire
+		(pts
+			(xy 93.98 162.56)
+			(xy 99.06 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "22d01951-44ac-5003-85c9-5c4ed42b0b99")
+	)
+	(wire
+		(pts
+			(xy 99.06 162.56)
+			(xy 109.22 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "73595053-f3f9-531c-9c8e-c305c84257a8")
+	)
+	(wire
+		(pts
+			(xy 93.98 165.1)
+			(xy 99.06 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8faaaed9-6e96-5a48-b82f-db0b2af9b867")
+	)
+	(wire
+		(pts
+			(xy 99.06 165.1)
+			(xy 109.22 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4560a4e7-b650-5e0e-a951-ca387d7c1c31")
+	)
 	(junction
 		(at 63.5 58.42)
 		(diameter 0)
@@ -2665,6 +3186,50 @@
 			(justify left bottom)
 		)
 		(uuid "83737ea4-e218-55a9-abc5-0aeaa6c14e24")
+	)
+	(label "USB_VBUS"
+		(at 99.06 157.48 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9abae3c9-4897-508a-b297-61779ee6da1b")
+	)
+	(label "USB_DM"
+		(at 99.06 160.02 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0ba3a4e6-0913-567d-a0e1-a1b0def5a171")
+	)
+	(label "USB_DP"
+		(at 99.06 162.56 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c70355d9-e144-5f95-b560-be42e9e17ed3")
+	)
+	(label "USB_GND"
+		(at 99.06 165.1 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f68fef48-d488-5c4b-9139-0c482e2bf7ad")
 	)
 	(sheet_instances
 		(path "/"

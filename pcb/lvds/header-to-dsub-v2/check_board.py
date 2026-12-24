@@ -27,6 +27,8 @@ PAGE = (110.0, 170.0)            # この基板のファイルでの HAT の原�
 FLANGE_X, DE15_Y = -5.55, 42.6   # 箱の西の壁で決まる J2 の位置 (box/box-v1/params.py)
 ROW_G = 8.89                     # つばの前面から 11〜15 番の列まで (Amphenol C-CD-0019)
 HAT_GAP = 5.0                    # HAT の上面からこの基板の裏面まで
+DSUB_NOTCH = (19.5, 45.3)        # D-sub の基板の L 字の内側の角。その南東の空きに USB の小基板をつないである
+TAB_GAP = 2.0                    # 2 枚のあいだの溝
 SOCKET_BODY = (20.60, 4.00)      # NPPN102AFCN-RC の本体の長さと幅 (Sullins の図面 10497)
 MOUNT_HOLE = (61.5, 52.5)        # HAT の北東の取付穴 (docs/mechanical.md)
 MOUNT_CLEAR_R = 3.0
@@ -61,6 +63,60 @@ def rect_poly_gap(rect, poly):
     for p in poly:
         d = min(d, math.hypot(max(x0 - p[0], 0, p[0] - x1), max(y0 - p[1], 0, p[1] - y1)))
     return d
+
+
+def check_usb(b, here, usb):
+    """USB の小基板 (基板の舌を USB 2.0 の A のオスにする)。規格の寸法 (USB 2.0 図 6-9、USB 3.0 図 5-1) と比べる"""
+    errs = []
+    mm = pcbnew.ToMM
+    xs, ys = [p[0] for p in usb], [p[1] for p in usb]
+    tip = max(xs)                                            # 舌の先 (東)
+    tongue = [p for p in usb if p[0] > tip - 3.0]
+    ty = [p[1] for p in tongue]
+    width, cy = max(ty) - min(ty), (max(ty) + min(ty)) / 2
+    face = sorted(set(round(x, 3) for x in xs))[1]           # 肩 (口の面に当たる線)
+    print(f"  USB: 舌の幅 {width:.2f} mm、長さ {tip - face:.2f} mm、帯の奥行き {face - min(xs):.2f} mm")
+    if abs(width - 12.0) > 0.11:
+        errs.append(f"USB: 舌の幅が 12.00 ±0.10 mm でない ({width:.2f})")
+    if not 8.5 <= tip - face <= 11.75:
+        errs.append(f"USB: 舌の長さがおかしい ({tip - face:.2f} mm)")
+    j3 = b.FindFootprintByReference("J3")
+    want_u = {"1": -3.5, "2": -1.0, "3": 1.0, "4": 3.5}      # 端子の面を手前・舌の先を上にして右が +
+    net_of = {"1": "USB_VBUS", "2": "USB_DM", "3": "USB_DP", "4": "USB_GND"}
+    front = {}
+    for p in j3.Pads():
+        n = p.GetNumber()
+        x, y = here(p.GetPosition())
+        sx, sy = mm(p.GetSize(pcbnew.F_Cu).x), mm(p.GetSize(pcbnew.F_Cu).y)
+        u = cy - y                                           # 舌の先が東のとき、舌の先を上にして右 = 南
+        front[n] = tip - (x + sx / 2)
+        rear = tip - (x - sx / 2)
+        if p.GetNetname().lstrip("/") != net_of[n]:
+            errs.append(f"J3.{n}: ネットが {p.GetNetname()}、期待は {net_of[n]}")
+        if abs(u - want_u[n]) > 0.05 or abs(sy - 1.0) > 0.05:
+            errs.append(f"J3.{n}: 端子の中心 {u:+.2f}・幅 {sy:.2f} mm が規格 ({want_u[n]:+.1f}、1.00) と違う")
+        if not (front[n] <= 3.5 and rear >= 5.0):
+            errs.append(f"J3.{n}: メスのばねが当たる所 (舌の先から約 4.15 mm) を端子が覆っていない ({front[n]:.2f}〜{rear:.2f})")
+        if rear > 6.45:
+            errs.append(f"J3.{n}: 端子が SuperSpeed の接点の所 (舌の先から 6.5 mm より奥) に掛かる ({rear:.2f})")
+        if p.IsOnLayer(pcbnew.B_Cu):
+            errs.append(f"J3.{n}: 舌の裏に銅がある")
+    if not (front["1"] < front["2"] - 0.5 and front["4"] < front["3"] - 0.5):
+        errs.append(f"J3: VBUS・GND が D−・D+ より先に当たる長さになっていない {front}")
+    print("  USB: 端子の先 (舌の先から) " + "、".join(f"{n} 番 {front[n]:.2f}" for n in sorted(front)))
+    # 舌 (口に入る所) には、表の端子と線のほかに銅が無い
+    for t_ in b.GetTracks():
+        pts = [here(t_.GetPosition())] if t_.GetClass() == "PCB_VIA" else [here(t_.GetStart()), here(t_.GetEnd())]
+        if any(q[0] > face + 0.05 and inside(q, usb) for q in pts) and (t_.GetClass() == "PCB_VIA" or t_.GetLayer() != pcbnew.F_Cu):
+            errs.append(f"USB: 舌の中に表の線以外の銅がある ({t_.GetNetname()})")
+    j4 = b.FindFootprintByReference("J4")
+    for p in j4.Pads():
+        x, y = here(p.GetPosition())
+        if p.GetNetname().lstrip("/") != net_of[p.GetNumber()]:
+            errs.append(f"J4.{p.GetNumber()}: ネットが {p.GetNetname()}")
+        if not (min(xs) < x < face - 0.5):
+            errs.append(f"J4.{p.GetNumber()}: 線の穴が口の外の帯に無い")
+    return errs
 
 
 def main():
@@ -175,16 +231,23 @@ def main():
             errs.append(f"H1: 穴のまわり {MOUNT_CLEAR_R} mm に {t.GetNetname()} の線かビアがある ({near:.2f} mm)")
 
     # 外形・ソケットの本体と、HAT の背の高い部品
-    outline = []
     segs = [(here(s.GetStart()), here(s.GetEnd())) for s in b.GetDrawings()
             if s.GetClass() == "PCB_SHAPE" and s.GetLayer() == pcbnew.Edge_Cuts]
-    cur = segs.pop(0)
-    outline.append(cur[0])
+    loops = []
     while segs:
-        nxt = next(s for s in segs if math.dist(s[0], cur[1]) < 1e-3)
-        segs.remove(nxt)
-        outline.append(nxt[0])
-        cur = nxt
+        cur = segs.pop(0)
+        loop = [cur[0]]
+        while math.dist(cur[1], loop[0]) > 1e-3:
+            nxt = next(s for s in segs if math.dist(s[0], cur[1]) < 1e-3)
+            segs.remove(nxt)
+            loop.append(nxt[0])
+            cur = nxt
+        loops.append(loop)
+    panel = max(loops, key=lambda l: max(p[0] for p in l) - min(p[0] for p in l))
+    # D-sub の基板だけの外形: つないである USB の小基板とつなぎ (L 字の内側、X > 19.5・Y < 45.3) の頂点を除く
+    outline = [p for p in panel if not (p[0] > DSUB_NOTCH[0] + 1e-3 and p[1] < DSUB_NOTCH[1] - 1e-3)]
+    usb = [p for p in panel if p[0] > DSUB_NOTCH[0] + TAB_GAP - 1e-3 and p[1] < DSUB_NOTCH[1] - 1e-3]
+    errs += check_usb(b, here, usb)
     cx = sum(v[0] for v in body_pads.values()) / len(body_pads)
     cy = sum(v[1] for v in body_pads.values()) / len(body_pads)
     socket = (cx - SOCKET_BODY[0] / 2, cy - SOCKET_BODY[1] / 2, cx + SOCKET_BODY[0] / 2, cy + SOCKET_BODY[1] / 2)

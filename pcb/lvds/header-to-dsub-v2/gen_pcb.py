@@ -25,6 +25,7 @@ import pcbnew
 
 import design
 import gen_sch
+import usb_plug
 
 HERE = Path(__file__).resolve().parent
 NAME = gen_sch.NAME
@@ -69,6 +70,47 @@ VIA_OFF = 0.5                    # 曲がり角の中心からビアまで (+ �
 PWR_Y_EAST, PWR_Y_NORTH, PWR_X_DOWN = 52.0, 56.5, 8.9
 GND_SEEDS = [(48.0, 51.2), (48.0, 54.8), (53.0, 51.2), (57.0, 51.2), (57.0, 55.0)]
 PWR_X_UP = 18.0                  # 5 V が北の縁の出っ張り (X 21 より西) へ上がり終える X
+
+
+# ---------------------------------------------------------------- USB の小基板 (同じ 1 枚につないで発注し、割って使う)
+# D-sub の基板の L 字の内側の空きに置く。舌の先が東 (+X)、帯の後ろの縁が D-sub の基板の縁 (X 19.5) から 2.0 mm。
+# 置き場所は発注のためだけで、HAT の座標に意味は無い (使うときは DEBIX の USB の口に挿す)
+USB_ORG = (24.5, 35.2)           # 舌の付け根の中心 (usb_plug の原点)
+TAB_GAP = 2.0                    # 2 枚のあいだのルーターの溝
+TABS = [(28.6, 31.6), (38.8, 41.8)]   # つなぎ (Y の範囲)。帯の後ろの縁の両端。真ん中は箱のリブが当たるので空ける
+BITE_D, BITE_PITCH, BITE_IN = 0.5, 0.75, 0.15   # 割るための穴 (メッキなし)。縁の線から BITE_IN だけつなぎの側
+
+
+def usb_xy(u, v):
+    """小基板の座標 (u, v) → HAT の座標。舌の先 (+v) が東、u (舌の先を上にして右) が南"""
+    return (USB_ORG[0] + v, USB_ORG[1] - u)
+
+
+def panel_loops():
+    """Edge.Cuts の閉じた線: [D-sub の基板 + つなぎ + USB の小基板、つなぎのあいだの溝]"""
+    x0 = OUTLINE[1][0]                                   # D-sub の基板の縁 (X 19.5)
+    assert OUTLINE[1] == (19.5, 27.1) and OUTLINE[2] == (19.5, 45.3)
+    usb = [usb_xy(u, v) for u, v in usb_plug.outline()]  # 帯の後ろの縁の北の端から時計回り → 逆順にして使う
+    x1 = usb[0][0]
+    assert abs(x1 - x0 - TAB_GAP) < 1e-6 and usb[0][1] > usb[1][1]
+    (ta0, ta1), (tb0, tb1) = TABS
+    assert usb[1][1] < ta0 < ta1 < tb0 < tb1 < usb[0][1]
+    # 反時計回り: D-sub の縁を北へ → 南のつなぎ → 小基板を反時計回りに一周 → 北のつなぎ → D-sub の縁
+    ring = usb[1:] + usb[:1]                             # 帯の後ろの縁の南の端から反時計回り、北の端で終わる
+    outer = OUTLINE[:2] + [(x0, ta0), (x1, ta0)] + ring + [(x1, tb1), (x0, tb1)] + OUTLINE[2:]
+    slot = [(x0, ta1), (x1, ta1), (x1, tb0), (x0, tb0)]
+    return [outer, slot]
+
+
+def bite_holes():
+    """つなぎを割るための穴の位置。D-sub の側と小基板の側の 2 列"""
+    x0 = OUTLINE[1][0]
+    out = []
+    for t0, t1 in TABS:
+        n = int((t1 - t0) / BITE_PITCH)
+        ys = [(t0 + t1) / 2 + (i - (n - 1) / 2) * BITE_PITCH for i in range(n)]
+        out += [(x, y) for x in (x0 + BITE_IN, x0 + TAB_GAP - BITE_IN) for y in ys]
+    return out
 
 
 def xy(x, y):
@@ -140,7 +182,8 @@ def write_project():
 
 def load_fp(fpid):
     lib, name = fpid.split(":")
-    return pcbnew.FootprintLoad(str(FP / f"{lib}.pretty"), name)
+    root = HERE / "lib" if lib == "lvds_dsub" else FP
+    return pcbnew.FootprintLoad(str(root / f"{lib}.pretty"), name)
 
 
 def pads_of(fp):
@@ -233,12 +276,26 @@ def build_parts(board):
         for it in fp.GraphicalItems():
             if it.GetClass() == "PCB_SHAPE" and it.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
                 it.SetLayer(pcbnew.F_Fab)
+        if p["ref"] == "J4":
+            # 線の穴として使う (ピンヘッダの本体は載らない)。コートヤードは帯の後ろのつなぎの穴に掛かるので外す
+            for it in list(fp.GraphicalItems()):
+                if it.GetLayer() in (pcbnew.F_CrtYd, pcbnew.B_CrtYd):
+                    fp.Remove(it)
+            fp.Models().clear()
         for pad in fp.Pads():
             net = pin_net.get((p["ref"], pad.GetNumber()))
             if net:
                 pad.SetNet(nets[net])
         board.Add(fp)
-        if p["ref"] == "J1":
+        if p["ref"] == "J3":
+            fp.SetPosition(xy(*USB_ORG))
+            got = pads_of(fp)
+            for pin, u, v0, v1 in usb_plug.fingers():
+                if math.dist(got[pin], usb_xy(u, (v0 + v1) / 2)) > 1e-3:
+                    raise RuntimeError(f"J3.{pin}: 端子の位置が usb_plug と違う")
+        elif p["ref"] == "J4":
+            place_matching(fp, {pin: usb_xy(u, v) for pin, u, v in usb_plug.wire_holes()}, flip=False)
+        elif p["ref"] == "J1":
             place_matching(fp, {str(n): hdr_pin(n) for n in (*design.J5_PINS, *design.J1_NC)}, flip=True)
         elif p["ref"] == "J2":
             place_matching(fp, {str(n): dsub_pin(n) for n in range(1, 16)}, flip=False)
@@ -254,13 +311,42 @@ def build_parts(board):
 # ---------------------------------------------------------------- 図形・文字
 
 def draw_outline(board):
-    for a, b in zip(OUTLINE, OUTLINE[1:] + OUTLINE[:1]):
-        s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
-        s.SetStart(xy(*a))
-        s.SetEnd(xy(*b))
-        s.SetLayer(pcbnew.Edge_Cuts)
-        s.SetWidth(pcbnew.FromMM(0.1))
-        board.Add(s)
+    for loop in panel_loops():
+        for a, b in zip(loop, loop[1:] + loop[:1]):
+            s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
+            s.SetStart(xy(*a))
+            s.SetEnd(xy(*b))
+            s.SetLayer(pcbnew.Edge_Cuts)
+            s.SetWidth(pcbnew.FromMM(0.1))
+            board.Add(s)
+    # つなぎを割るための穴 (回路図に無い、基板だけの足跡)
+    fp = pcbnew.FOOTPRINT(board)
+    fp.SetReference("MB1")
+    fp.SetValue("mouse bites")
+    fp.Reference().SetVisible(False)
+    fp.Value().SetVisible(False)
+    fp.SetAttributes(pcbnew.FP_BOARD_ONLY | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
+    fp.SetPosition(xy(*bite_holes()[0]))
+    for q in bite_holes():
+        pad = pcbnew.PAD(fp)
+        pad.SetAttribute(pcbnew.PAD_ATTRIB_NPTH)
+        pad.SetShape(pcbnew.F_Cu, pcbnew.PAD_SHAPE_CIRCLE)
+        pad.SetSize(pcbnew.F_Cu, size(BITE_D))
+        pad.SetDrillSize(size(BITE_D))
+        pad.SetLayerSet(pcbnew.PAD.UnplatedHoleMask())
+        pad.SetPosition(xy(*q))
+        fp.Add(pad)
+    board.Add(fp)
+
+
+def route_usb(board, nets):
+    """小基板。表だけ: 端子の口の面の側の端 → 線の穴。舌の裏と内層には銅を置かない"""
+    holes = {pin: usb_xy(u, v) for pin, u, v in usb_plug.wire_holes()}
+    for pin, u, v0, _ in usb_plug.fingers():
+        w = PWR_W if pin in ("1", "4") else 0.25
+        lane = usb_plug.LANE_U[pin]
+        track(board, nets[design.USB[pin]],
+              [usb_xy(u, v0 + 0.3 + abs(lane - u)), usb_xy(lane, v0 + 0.3), usb_xy(lane, 0.2), holes[pin]], w, pcbnew.F_Cu)
 
 
 def text(board, s, x, y, size_=1.0, layer=pcbnew.F_SilkS, rot=0):
@@ -495,6 +581,7 @@ def main():
     nets = build_parts(board)
     route_lvds(board, nets)
     route_5v(board, nets)
+    route_usb(board, nets)
     # 取り付け穴のまわり (表と裏): スペーサとねじの頭が乗るので、線とビアを通さない
     for ref, (hx, hy) in MOUNT.items():
         r = MOUNT_KEEP_R / math.cos(math.pi / 8)
@@ -516,6 +603,11 @@ def main():
     j2 = board.FindFootprintByReference("J2")
     j2.Reference().SetPosition(xy(11.4, 30.0))
     j2.Reference().SetTextAngleDegrees(0)
+    # USB の小基板: 肩に 1 番 (VBUS) と 4 番 (GND) の印
+    text(board, "V", *usb_xy(-usb_plug.STRIP_W / 2 + 0.75, -usb_plug.STRIP + 0.75), 0.8)
+    text(board, "G", *usb_xy(usb_plug.STRIP_W / 2 - 0.75, -usb_plug.STRIP + 0.75), 0.8)
+    for ref in ("J3", "J4"):
+        board.FindFootprintByReference(ref).Reference().SetVisible(False)
     # 裏 (HAT の側): 組み付けのときの注意
     text(board, "HAT SIDE", 52.5, 54.5, 0.9, layer=pcbnew.B_SilkS)
     text(board, "SPACER 5.0 mm", 52.5, 52.9, 0.8, layer=pcbnew.B_SilkS)
