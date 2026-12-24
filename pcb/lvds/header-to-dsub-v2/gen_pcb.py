@@ -449,12 +449,13 @@ def silk_lines(board, pts, layer=pcbnew.F_SilkS, width=0.12):
         board.Add(s)
 
 
-def warning_mark(board, x, y, side=2.0, layer=pcbnew.F_SilkS):
-    """三角の中に「!」の注意の印 (KiCad の線の文字には ⚠ が無いので線で描く)"""
+def warning_mark(board, x, y, side=2.0, layer=pcbnew.F_SilkS, rot=0):
+    """三角の中に「!」の注意の印 (KiCad の線の文字には ⚠ が無いので線で描く)。rot=90 で縦書きの文字と同じ向き"""
     h = side * math.sqrt(3) / 2
-    top, bl, br = (x, y + h * 2 / 3), (x - side / 2, y - h / 3), (x + side / 2, y - h / 3)
+    turn = (lambda dx, dy: (x - dy, y + dx)) if rot == 90 else (lambda dx, dy: (x + dx, y + dy))
+    top, bl, br = turn(0, h * 2 / 3), turn(-side / 2, -h / 3), turn(side / 2, -h / 3)
     silk_lines(board, [top, br, bl, top], layer, 0.15)
-    text(board, "!", x, y - 0.05, 0.8, layer=layer)
+    text(board, "!", *turn(0, -0.05), 0.8, layer=layer, rot=rot)
 
 
 # ---------------------------------------------------------------- 配線
@@ -667,7 +668,7 @@ def main():
     # 北の帯はロゴと、その東に名前・日付・説明
     for k, line in enumerate(J2_WARNING):
         text(board, line, 5.7 + 1.8 * k, 45.7, 0.9, rot=90)
-    warning_mark(board, 6.6, 37.8, side=2.2)
+    warning_mark(board, 6.75, 37.9, side=2.2, rot=90)
     text(board, f"{BOARD_NAME}  {BOARD_DATE}", 41.6, 53.4, 0.8)
     text(board, BOARD_DESC, 41.6, 51.8, 0.8)
     # KART のロゴ (HAT と同じ画像と道具 pcb/tools/logo.py)。北の帯の西寄り
