@@ -246,7 +246,7 @@ def main():
             cur = nxt
         loops.append(loop)
     panel = max(loops, key=lambda l: max(p[0] for p in l) - min(p[0] for p in l))
-    # D-sub の基板だけの外形: つないである USB の小基板とつなぎ (L 字の内側、X > 19.5・Y < 45.3) の頂点を除く
+    # D-sub の基板だけの外形: つないである USB の小基板とつなぎ (西のかたまりの東の空き) の頂点を除く
     in_box = lambda p, x0: x0 + 1e-3 < p[0] < USB_BOX[1] - 1e-3 and p[1] < USB_BOX[2] - 1e-3
     outline = [p for p in panel if not in_box(p, USB_BOX[0])]
     usb = [p for p in panel if in_box(p, USB_BOX[0] + TAB_GAP - 2e-3)]
