@@ -64,7 +64,7 @@ MOUNT_KEEP_R = 3.0               # スペーサ (対辺 5 mm) とねじの頭が
 # (X 45.3 から東、Y 45.0 まで、高さ 6.1 mm) を避ける。西のかたまりは ZED・U.FL (どれも高さ 2.5 mm 以下) の上
 # J1 のまわりは J1 の中心 (X 35.8) で左右対称 (X 25.2〜46.4。ソケットの本体の両端より 0.3 mm 外)
 # 西のかたまりは J2 の下 (爪 2 つとピン) と、LVDS が南へ下りる縦の列だけ。J2 の本体の東・南東の空きは切り欠く
-OUTLINE = [(BOARD_WEST, 27.6), (3.6, 27.6), (3.6, 36.2), (9.7, 36.2), (9.7, 48.9), (25.2, 48.9), (25.2, 45.3),
+OUTLINE = [(BOARD_WEST, 27.6), (3.6, 27.6), (3.6, 36.2), (7.6, 36.2), (7.6, 48.9), (25.2, 48.9), (25.2, 45.3),
            (46.4, 45.3), (46.4, 49.3), (65.0, 49.3),
            (65.0, 56.0), (3.6, 56.0), (3.6, 57.6), (BOARD_WEST, 57.6)]
 
@@ -96,21 +96,22 @@ def fillets(loop, radius):
 
 
 # LVDS の通り道: 対 i (西のピンから TX3・CLK・TX2・TX1・TX0) は、表で Y = LANE0 + i × PITCH を西へ進み、
-# X = COL0 + i × PITCH の曲がり角でビアを通って裏へ移り、南へ下りる
-LANE0, COL0, PITCH = 49.55, 3.3, 1.2
-VIA_OFF = 0.4                    # 曲がり角の中心からビアまで (+ は北西、− は南東)
-PWR_Y_EAST, PWR_Y_NORTH, PWR_X_DOWN = 52.0, 55.45, 2.45
+# X = COL0 + i × COL_PITCH の曲がり角でビアを通って裏へ移り、南へ下りる。裏の縦の列は表より詰める
+# (ビアは相手の線から 0.15 mm 離すのに 0.325 mm 以上ずらす。そのビアと隣の列の線のすきまで、列の間隔は 1.005 mm が下限)
+LANE0, COL0, PITCH, COL_PITCH = 49.55, 2.8, 1.2, 1.02
+VIA_OFF = 0.33                   # 曲がり角の中心からビアまで (+ は北西、− は南東)
+PWR_Y_EAST, PWR_Y_NORTH, PWR_X_DOWN = 52.0, 55.45, 3.65   # PWR_X_DOWN: 北の爪のパッドの東で、南西へ斜めに下り始める X
 PWR_Y_WEST, PWR_X_WEST = 51.0, -3.9   # 5 V が J2 のピンの北を西へ進む Y と、GND の列の西 (基板の縁とのあいだ) を南へ下りる X
 GND_SEEDS = [(48.0, 51.2), (48.0, 54.8), (53.0, 51.2), (57.0, 51.2), (57.0, 55.0)]
-PWR_X_UP = 10.7                  # 5 V が LVDS の曲がり角の北 (北の縁とのあいだ) へ上がり終える X
+PWR_X_UP = 8.2                   # 5 V が LVDS の曲がり角の北 (北の縁とのあいだ) へ上がり終える X
 
 
 # ---------------------------------------------------------------- USB の小基板 (同じ 1 枚につないで発注し、割って使う)
-# D-sub の基板の西のかたまりの東の空きに置く。舌の先が東 (+X)、帯の後ろの縁が D-sub の基板の縁 (X 9.7) から 2.0 mm。
+# D-sub の基板の西のかたまりの東の空きに置く。舌の先が東 (+X)、帯の後ろの縁が D-sub の基板の縁 (X 7.6) から 2.0 mm。
 # 置き場所は発注のためだけで、HAT の座標に意味は無い (使うときは DEBIX の USB の口に挿す)
-USB_ORG = (14.7, 39.4)           # 舌の付け根の中心 (usb_plug の原点)
+USB_ORG = (12.6, 39.4)           # 舌の付け根の中心 (usb_plug の原点)
 TAB_GAP = 2.0                    # 2 枚のあいだのルーターの溝
-USB_EDGE = ((9.7, 36.2), (9.7, 48.9))   # つなぐ相手の D-sub の基板の縁 (OUTLINE の続いた 2 点)
+USB_EDGE = ((7.6, 36.2), (7.6, 48.9))   # つなぐ相手の D-sub の基板の縁 (OUTLINE の続いた 2 点)
 TABS = [(37.7, 40.7), (42.4, 45.4)]   # つなぎ (Y の範囲)。どちらの基板の角からも 1.5 mm 離す (帯の南の半分は D-sub の基板の切り欠きの前で、相手が無い)
 BITE_D, BITE_PITCH, BITE_IN = 0.5, 0.75, 0.15   # 割るための穴 (メッキなし)。縁の線から BITE_IN だけつなぎの側
 
@@ -504,7 +505,7 @@ def lvds_paths():
     paths = {}
     d = 0.3                                      # 45° の角の大きさ
     for i, (n_net, p_net, x) in enumerate(lvds_order()):
-        lane, col = LANE0 + i * PITCH, COL0 + i * PITCH
+        lane, col = LANE0 + i * PITCH, COL0 + i * COL_PITCH
         (hn,), (dn,) = [[pin for r, pin in design.nets()[n_net] if r == ref] for ref in ("J1", "J2")]
         (hp,), (dp,) = [[pin for r, pin in design.nets()[p_net] if r == ref] for ref in ("J1", "J2")]
         a_n, a_p, b_n, b_p = hdr_pin(hn), hdr_pin(hp), dsub_pin(dn), dsub_pin(dp)
@@ -539,14 +540,14 @@ def route_lvds(board, nets):
         via(board, nets[net], *p["via"])
     # 曲がり角ごとに、戻り電流の GND のビアを 1 つ (曲がり角の北西。そこは表も裏も線が無い)
     for i in range(len(design.PAIRS)):
-        via(board, nets["GND"], COL0 + i * PITCH - 1.3, LANE0 + i * PITCH + 0.4)
+        via(board, nets["GND"], COL0 + i * COL_PITCH - 1.1, LANE0 + i * PITCH + 0.4)
     # 北東の帯 (取り付け穴の側) は格子のビアが乗らないので、表と裏のベタをつなぐビアを先に置く
     for q in GND_SEEDS:
         via(board, nets["GND"], *q)
 
 
 def route_5v(board, nets):
-    """裏。J1 の 1・2・3 番をつなぎ、1 番から北の帯を西へ、LVDS の曲がり角の北を回って J2 の北の爪の東を南へ下り、
+    """裏。J1 の 1・2・3 番をつなぎ、1 番から北の帯を西へ、LVDS の曲がり角の北を回って J2 の北の爪のパッドに沿って南西へ斜めに下り、
     爪とピンのあいだを西へ、GND の列 (11〜15 番) の西 (基板の縁とのあいだ) を南へ下って 11 番へ。
     列のあいだ (1.98 mm) はパッドのすき間が 0.38 mm しかなく、0.5 mm の線は通らない"""
     net = nets["+5V"]
@@ -555,8 +556,8 @@ def route_5v(board, nets):
     d11 = dsub_pin(11)
     e = PWR_Y_NORTH - PWR_Y_EAST
     track(board, net, [p1, (p1[0], PWR_Y_EAST - 1.0), (p1[0] - 1.0, PWR_Y_EAST), (PWR_X_UP + e, PWR_Y_EAST),
-                       (PWR_X_UP, PWR_Y_NORTH), (PWR_X_DOWN + 0.5, PWR_Y_NORTH), (PWR_X_DOWN, PWR_Y_NORTH - 0.5),
-                       (PWR_X_DOWN, PWR_Y_WEST + 0.5), (PWR_X_DOWN - 0.5, PWR_Y_WEST), (PWR_X_WEST + 0.5, PWR_Y_WEST),
+                       (PWR_X_UP, PWR_Y_NORTH), (PWR_X_DOWN, PWR_Y_NORTH),
+                       (PWR_X_DOWN - (PWR_Y_NORTH - PWR_Y_WEST), PWR_Y_WEST), (PWR_X_WEST + 0.5, PWR_Y_WEST),
                        (PWR_X_WEST, PWR_Y_WEST - 0.5), (PWR_X_WEST, d11[1] + 0.6), (PWR_X_WEST + 0.6, d11[1]), d11],
           PWR_W, pcbnew.B_Cu)
 
@@ -669,8 +670,8 @@ def main():
     # シルク (表 = ふたの側。箱のふたを開けると見える)。注意書きは J2 の本体の東の空き (縦書き 2 行、南に注意の印)、
     # 北の帯はロゴと、その東に名前・日付・説明
     for k, line in enumerate(J2_WARNING):
-        text(board, line, 5.4 + 1.8 * k, 47.5, 0.9, rot=90)
-    warning_mark(board, 6.45, 39.8, side=2.2, rot=90)
+        text(board, line, 4.8 + 1.55 * k, 46.9, 0.8, rot=90)
+    warning_mark(board, 5.6, 39.9, side=2.0, rot=90)
     text(board, f"{BOARD_NAME}  {BOARD_DATE}", 41.6, 53.4, 0.8)
     text(board, BOARD_DESC, 41.6, 51.8, 0.8)
     # KART のロゴ (HAT と同じ画像と道具 pcb/tools/logo.py)。北の帯の西寄り
