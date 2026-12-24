@@ -362,7 +362,7 @@ def build_parts(board):
 
 # ---------------------------------------------------------------- 図形・文字
 
-LOGO = (34.5, 53.85, 21.0)       # ロゴの中心 (HAT の座標) と幅 (mm)。HAT と同じ幅。高さは画像の比で 3.5 mm
+LOGO = (22.5, 52.6, 21.0)        # ロゴの中心 (HAT の座標) と幅 (mm)。HAT と同じ幅。高さは画像の比で 3.5 mm
 
 
 def kart_logo(board, x, y, width):
@@ -640,7 +640,7 @@ def stitch_vias(board, nets, pitch=2.5):
 BOARD_NAME = "LVDS D-sub v2"
 BOARD_DATE = "2026-12"
 BOARD_DESC = "HAT J5 -> DE-15"
-J2_WARNING = "DO NOT CONNECT TO VGA"     # J2 は DE-15 だが VGA のピン配置ではない (5 V と LVDS が出ている)
+J2_WARNING = ("DO NOT", "CONNECT TO", "VGA DISPLAY")   # J2 は DE-15 だが VGA のピン配置ではない (5 V と LVDS が出ている)
 
 
 def main():
@@ -663,14 +663,15 @@ def main():
         r = MOUNT_KEEP_R / math.cos(math.pi / 8)
         keepout(board, [(hx + r * math.cos((k + 0.5) * math.pi / 4), hy + r * math.sin((k + 0.5) * math.pi / 4))
                         for k in range(8)], f"{ref} standoff", [pcbnew.F_Cu, pcbnew.B_Cu], vias=True)
-    # シルク (表 = ふたの側。箱のふたを開けると見える)。名前は J2 の本体の東の空き (縦書き)、注意書きは北の帯
-    text(board, BOARD_NAME, 5.2, 42.6, 0.8, rot=90)
-    text(board, BOARD_DATE, 6.6, 42.6, 0.8, rot=90)
-    text(board, BOARD_DESC, 8.0, 42.6, 0.8, rot=90)
-    t = text(board, J2_WARNING, 34.5, 50.7, 1.0)
-    bb = t.GetEffectiveTextShape().BBox()
-    warning_mark(board, board_xy(bb.GetOrigin())[0] - 1.8, 50.55, side=2.4)
-    # KART のロゴ (HAT と同じ画像と道具 pcb/tools/logo.py)。北の帯の、注意書きの上
+    # シルク (表 = ふたの側。箱のふたを開けると見える)。注意書きは J2 の本体の東の空き (縦書き 3 行、南に注意の印)、
+    # 北の帯はロゴと、その東に名前・日付・説明
+    for k, line in enumerate(J2_WARNING):
+        text(board, line, 4.8 + 1.5 * k, 44.1, 0.9, rot=90)
+    warning_mark(board, 6.3, 37.9, side=2.4)
+    text(board, BOARD_NAME, 40.6, 54.1, 0.9)
+    text(board, BOARD_DATE, 40.6, 52.6, 0.9)
+    text(board, BOARD_DESC, 40.6, 51.1, 0.9)
+    # KART のロゴ (HAT と同じ画像と道具 pcb/tools/logo.py)。北の帯の西寄り
     for s in kart_logo(board, *LOGO):
         board.Add(s)
     p1 = hdr_pin(1)
