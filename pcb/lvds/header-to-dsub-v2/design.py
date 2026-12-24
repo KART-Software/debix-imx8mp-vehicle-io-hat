@@ -98,7 +98,7 @@ PARTS = [
     part("J4", "lvds_dsub:USB_WIRES", "USB wires", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", dict(USB),
          note="Four wire holes (2.54 mm pitch) on the strip that stays outside the receptacle. Solder the wires to the modem here"),
     # 基板の取り付け穴 (HAT の北東の取付穴に 5.0 mm のスペーサで共締め、M2.5)。HAT の取付穴と同じく、
-    # メッキした穴と両面の露出したパッド (基板の縁が近いので Ø4.6) を GND につなぐ
+    # メッキした穴と両面の露出したパッド (Ø5.4) を GND につなぐ
     part("H1", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {"1": "GND"}),
 ]
 

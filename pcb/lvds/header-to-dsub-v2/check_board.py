@@ -219,8 +219,8 @@ def main():
     hx, hy = here(pad.GetPosition())
     if math.dist((hx, hy), MOUNT_HOLE) > 0.01 or abs(mm(pad.GetDrillSize().x) - 2.7) > 1e-3 or \
             pad.GetAttribute() != pcbnew.PAD_ATTRIB_PTH or pad.GetNetname() != "GND" or \
-            abs(mm(pad.GetSize(pcbnew.F_Cu).x) - 4.6) > 1e-3:
-        errs.append(f"H1: HAT の北東の取付穴の真上の、GND につないだ Ø2.7 のメッキ穴 (パッド Ø4.6) でない ({hx:.2f}, {hy:.2f})")
+            abs(mm(pad.GetSize(pcbnew.F_Cu).x) - 5.4) > 1e-3:
+        errs.append(f"H1: HAT の北東の取付穴の真上の、GND につないだ Ø2.7 のメッキ穴 (パッド Ø5.4) でない ({hx:.2f}, {hy:.2f})")
     hat_hole = min((on_hat(p.GetPosition()) for fp in hat.GetFootprints() if fp.GetReference().startswith("H")
                     for p in fp.Pads()), key=lambda q: math.dist(q, MOUNT_HOLE))
     if math.dist(hat_hole, MOUNT_HOLE) > 0.01:
