@@ -362,7 +362,7 @@ def build_parts(board):
 
 # ---------------------------------------------------------------- 図形・文字
 
-LOGO = (52.9, 52.65, 10.0)       # ロゴの中心 (HAT の座標) と幅 (mm)。高さは画像の比で 1.66 mm
+LOGO = (34.5, 53.85, 21.0)       # ロゴの中心 (HAT の座標) と幅 (mm)。HAT と同じ幅。高さは画像の比で 3.5 mm
 
 
 def kart_logo(board, x, y, width):
@@ -667,10 +667,10 @@ def main():
     text(board, BOARD_NAME, 5.2, 42.6, 0.8, rot=90)
     text(board, BOARD_DATE, 6.6, 42.6, 0.8, rot=90)
     text(board, BOARD_DESC, 8.0, 42.6, 0.8, rot=90)
-    t = text(board, J2_WARNING, 34.5, 51.6, 1.0)
+    t = text(board, J2_WARNING, 34.5, 50.7, 1.0)
     bb = t.GetEffectiveTextShape().BBox()
-    warning_mark(board, board_xy(bb.GetOrigin())[0] - 1.8, 51.45, side=2.4)
-    # KART のロゴ (HAT と同じ画像と道具 pcb/tools/logo.py)。北の帯の東、注意書きと取り付け穴のあいだ
+    warning_mark(board, board_xy(bb.GetOrigin())[0] - 1.8, 50.55, side=2.4)
+    # KART のロゴ (HAT と同じ画像と道具 pcb/tools/logo.py)。北の帯の、注意書きの上
     for s in kart_logo(board, *LOGO):
         board.Add(s)
     p1 = hdr_pin(1)
