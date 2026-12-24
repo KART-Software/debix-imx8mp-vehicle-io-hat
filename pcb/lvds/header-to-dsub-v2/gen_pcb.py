@@ -667,8 +667,8 @@ def main():
     # シルク (表 = ふたの側。箱のふたを開けると見える)。注意書きは J2 の本体の東の空き (縦書き 2 行、南に注意の印)、
     # 北の帯はロゴと、その東に名前・日付・説明
     for k, line in enumerate(J2_WARNING):
-        text(board, line, 5.4 + 1.8 * k, 46.3, 0.9, rot=90)
-    warning_mark(board, 6.45, 38.6, side=2.2, rot=90)
+        text(board, line, 5.4 + 1.8 * k, 47.5, 0.9, rot=90)
+    warning_mark(board, 6.45, 39.8, side=2.2, rot=90)
     text(board, f"{BOARD_NAME}  {BOARD_DATE}", 41.6, 53.4, 0.8)
     text(board, BOARD_DESC, 41.6, 51.8, 0.8)
     # KART のロゴ (HAT と同じ画像と道具 pcb/tools/logo.py)。北の帯の西寄り
