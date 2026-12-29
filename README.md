@@ -68,6 +68,17 @@
 - メインコネクタのピン配置は [docs/spec.md](docs/spec.md) の 3.8 節。
 - DEBIX の側のピンの対応は [docs/pinmap-debix.md](docs/pinmap-debix.md)。
 
+## LVDS の液晶の基板
+
+HAT とは別に、LVDS の液晶をつなぐ基板が `pcb/lvds/` にある。HAT の J5 に挿す D-sub の基板と、液晶の側の変換基板を、DE-15 の延長ケーブルでつなぐ。
+
+| 基板 | 内容 |
+|---|---|
+| [pcb/lvds/header-to-dsub-v2](pcb/lvds/header-to-dsub-v2) | DEBIX の側。HAT の J5 のピンに直に挿し、箱の壁の DE-15 メスに出す。HAT の 5.0 mm 上に置く。69.8 × 30.0 mm、2 層。DEBIX の USB-A に挿す小基板をつないだ 1 枚で発注して割る。未発注 |
+| [pcb/lvds/dsub-to-lcd-v1](pcb/lvds/dsub-to-lcd-v1) | 液晶の側。DE-15 オス → Riverdi の液晶の FPC。3.3 V とバックライトの電源。58 × 21 mm、2 層 |
+
+![LVDS D-sub 基板 v2](pcb/lvds/header-to-dsub-v2/img/board-top.png)
+
 ## 開き方
 
 生成した KiCad のファイルがリポジトリに入っているので、見るだけなら KiCad 10 で `pcb/hat-v1/board/hat.kicad_pro` を開く。
